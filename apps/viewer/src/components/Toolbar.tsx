@@ -11,6 +11,7 @@ import {
   modelManager
 } from '@trikomi/core';
 import { EighthWallSlamSDK } from '@trikomi/core/8thwall';
+import { pullBackForPortrait, shrinkModelForAR, restoreModelAfterAR } from '../utils/cameraFit';
 
 declare global {
   interface Window {
@@ -37,6 +38,7 @@ export const Toolbar: React.FC = observer(() => {
         const instance = slamSdkRef.current || window.__SLAM_SDK_INSTANCE__;
         instance?.stop();
       }
+      restoreModelAfterAR(viewer);
       viewerStore.setIsArActive(false);
     } else {
       const win = typeof window !== 'undefined' ? (window as WindowWithXR8) : null;
@@ -48,6 +50,7 @@ export const Toolbar: React.FC = observer(() => {
         slamSdkRef.current = new EighthWallSlamSDK(viewer);
         window.__SLAM_SDK_INSTANCE__ = slamSdkRef.current;
       }
+      shrinkModelForAR(viewer);
       slamSdkRef.current.initialize();
       viewerStore.setIsArActive(true);
     }
@@ -116,6 +119,7 @@ export const Toolbar: React.FC = observer(() => {
     const orbitPlugin = viewer?.getPlugin(OrbitControlsPlugin);
     if (orbitPlugin && typeof orbitPlugin.resetView === 'function') {
       orbitPlugin.resetView();
+      pullBackForPortrait(viewer);
     }
   };
 
