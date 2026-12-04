@@ -50,6 +50,8 @@ export interface ProductLandingTemplateProps {
   children?: React.ReactNode;
   /** Whether to show the Light/Dark mode toggle in the navbar. Defaults to true. */
   showThemeModeToggle?: boolean;
+  /** Optional custom footer element replacing the default LandingFooter. */
+  footer?: React.ReactNode;
   /** Additional CSS class names for the template wrapper. */
   className?: string;
 }
@@ -82,6 +84,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   ctaProps,
   children,
   showThemeModeToggle = true,
+  footer,
   className = ''
 }) => {
   return (
@@ -96,6 +99,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
       exploreDemoLabel={exploreDemoLabel}
       navLinks={navLinks}
       showThemeModeToggle={showThemeModeToggle}
+      footer={footer}
       className={`vs-product-landing-template ${className}`.trim()}
     >
       {/* 1. Hero Section */}

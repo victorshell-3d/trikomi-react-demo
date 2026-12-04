@@ -1,0 +1,133 @@
+.vs-logo.vs-logo {
+  --vs-logo-size: 40px;
+  --vs-logo-wordmark-start: #8f7bff;
+  --vs-logo-wordmark-end: #c4a7ff;
+  --vs-logo-tagline-color: #9b88f6;
+
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 0.24em;
+  height: 1em !important;
+  width: auto !important;
+  max-width: 100%;
+  font-size: var(--vs-logo-size);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  background: transparent;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.vs-logo--mobile.vs-logo {
+  --vs-logo-size: 32px;
+}
+
+.vs-logo--footer.vs-logo {
+  --vs-logo-size: 46px;
+}
+
+/* Light theme contrast */
+[data-theme='light'] .vs-logo:not([data-vs-logo-theme='dark']),
+.vs-logo[data-vs-logo-theme='light'] {
+  --vs-logo-wordmark-start: #4c35d6;
+  --vs-logo-wordmark-end: #7c3aed;
+  --vs-logo-tagline-color: #4b3d99;
+}
+
+.vs-logo__mark {
+  display: block;
+  height: 0.86em;
+  width: auto;
+  aspect-ratio: 841 / 650;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.vs-logo__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.06em;
+  min-width: 0;
+}
+
+.vs-logo__wordmark {
+  display: block;
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.5em;
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--vs-logo-wordmark-start) 0%, var(--vs-logo-wordmark-end) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.vs-logo__tagline {
+  display: block;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.145em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.235em;
+  text-transform: uppercase;
+  color: var(--vs-logo-tagline-color);
+  padding-left: 0.04em;
+}
+
+/* Context-specific sizing */
+.tk-main-logo.vs-logo {
+  --vs-logo-size: 42px;
+}
+
+.tk-jw-brand__logo.vs-logo,
+.tk-bx-brand__logo.vs-logo,
+.tk-sw-brand__logo.vs-logo,
+.tk-vp02-brand__logo.vs-logo {
+  --vs-logo-size: 40px;
+}
+
+.tk-ey02-brand__logo.vs-logo,
+.tk-fm02-brand__logo.vs-logo,
+.tk-p360-brand__logo.vs-logo {
+  --vs-logo-size: 36px;
+}
+
+.vs-brand-footer__logo.vs-logo,
+.vs-showcase-footer__logo.vs-logo {
+  --vs-logo-size: 46px;
+}
+
+@media (max-width: 767px) {
+  .vs-logo.vs-logo {
+    --vs-logo-size: 34px;
+  }
+
+  .tk-main-logo.vs-logo {
+    --vs-logo-size: 35px;
+  }
+
+  .vs-brand-footer__logo.vs-logo,
+  .vs-showcase-footer__logo.vs-logo {
+    --vs-logo-size: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tk-jw-brand__logo.vs-logo,
+  .tk-bx-brand__logo.vs-logo,
+  .tk-sw-brand__logo.vs-logo,
+  .tk-vp02-brand__logo.vs-logo,
+  .tk-ey02-brand__logo.vs-logo,
+  .tk-fm02-brand__logo.vs-logo,
+  .tk-p360-brand__logo.vs-logo {
+    --vs-logo-size: 32px;
+  }
+}

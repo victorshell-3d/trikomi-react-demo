@@ -1,0 +1,289 @@
+/* ==========================================================================
+   VictorShell Unified Configurator Landing Section Surfaces
+   Alternating Deep Obsidian, Charcoal Slate, Matte Carbon, and Graphite
+   surfaces with controlled #FF7900 ambient lighting & hairline separators
+   across all 7 configurator landing pages.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Hero Sections — Deep Obsidian (#050608 -> #07080B) + Stage Orange Glow
+   -------------------------------------------------------------------------- */
+.tk-jw-hero,
+.tk-ey02-hero,
+.tk-sw-hero,
+.tk-bx-hero,
+.tk-fm02-hero,
+.tk-vp02-hero,
+.tk-p360-hero {
+  background:
+    radial-gradient(ellipse 58% 60% at 75% 48%, rgba(255, 121, 0, 0.14) 0%, rgba(255, 121, 0, 0.04) 40%, transparent 72%),
+    linear-gradient(180deg, #050608 0%, #07080B 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   2. Categories Strip — Elevated Charcoal Slate (#0D0F14 -> #12151D)
+   -------------------------------------------------------------------------- */
+.tk-jw-categories-section,
+.tk-ey03-categories,
+.tk-sw-categories-section,
+.tk-bx-categories-section,
+.tk-fm03-categories,
+.tk-vp03-categories,
+.tk-p360-categories {
+  background:
+    radial-gradient(ellipse 68% 90% at 50% 50%, rgba(255, 121, 0, 0.065) 0%, transparent 70%),
+    linear-gradient(180deg, #0D0F14 0%, #12151D 50%, #0C0E13 100%);
+  border-top: 1px solid rgba(255, 121, 0, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 40px;
+  padding-bottom: 44px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Studio Capabilities & Showcase — Deep Matte Carbon (#07080B -> #090B0F)
+   -------------------------------------------------------------------------- */
+.tk-jw-capabilities-section,
+.tk-ey04-showcase-section,
+.tk-sw-capabilities-exact-section,
+.tk-bx-capabilities-section,
+.tk-fm04-showcase-section,
+.tk-vp04-showcase-section,
+.tk-viewer-page .tk-vp04-showcase-section,
+.tk-p360-showcase-section {
+  background:
+    radial-gradient(ellipse 46% 58% at 24% 50%, rgba(255, 121, 0, 0.095) 0%, rgba(255, 121, 0, 0.025) 45%, transparent 72%),
+    linear-gradient(180deg, #07080B 0%, #090B0F 50%, #07080B 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   4. Real-Time 3D Studio — Rich Slate-Graphite (#10131B -> #151923)
+   -------------------------------------------------------------------------- */
+.tk-jw-studio-section,
+.tk-ey05-studio-section,
+.tk-sw-studio-exact-section,
+.tk-bx-studio-section,
+.tk-fm05-studio-section,
+.tk-vp05-studio-section,
+.tk-viewer-page .tk-vp05-studio-section,
+.tk-p360-studio-section {
+  background:
+    radial-gradient(ellipse 50% 62% at 28% 54%, rgba(255, 121, 0, 0.13) 0%, rgba(255, 121, 0, 0.035) 46%, transparent 74%),
+    linear-gradient(180deg, #10131B 0%, #151923 52%, #0E1117 100%);
+  border-top: 1px solid rgba(255, 121, 0, 0.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   5. Final CTA Section — Deep Midnight Obsidian (#08090D -> #050608)
+   -------------------------------------------------------------------------- */
+.tk-jw-cta-section,
+.tk-ey06-cta-section,
+.tk-sw-cta-section,
+.tk-bx-cta-section,
+.tk-fm06-cta-section,
+.tk-vp06-cta-section,
+.tk-viewer-page .tk-vp06-cta-section,
+.tk-p360-cta-section {
+  background:
+    radial-gradient(ellipse 55% 65% at 72% 65%, rgba(255, 121, 0, 0.105) 0%, rgba(255, 121, 0, 0.03) 44%, transparent 72%),
+    linear-gradient(180deg, #08090D 0%, #050608 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   Light Theme Overrides (when page container sets data-theme="light")
+   -------------------------------------------------------------------------- */
+.tk-viewer-page[data-theme="light"] .tk-vp02-hero,
+.tk-jw-page[data-theme="light"] .tk-jw-hero,
+.tk-ey-page[data-theme="light"] .tk-ey02-hero,
+.tk-sw-page[data-theme="light"] .tk-sw-hero,
+.tk-bx-page[data-theme="light"] .tk-bx-hero,
+.tk-fm-page[data-theme="light"] .tk-fm02-hero,
+.tk-p360-page[data-theme="light"] .tk-p360-hero {
+  background:
+    radial-gradient(ellipse 58% 60% at 75% 48%, rgba(255, 121, 0, 0.09) 0%, transparent 70%),
+    linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.tk-viewer-page[data-theme="light"] .tk-vp03-categories,
+.tk-jw-page[data-theme="light"] .tk-jw-categories-section,
+.tk-ey-page[data-theme="light"] .tk-ey03-categories,
+.tk-sw-page[data-theme="light"] .tk-sw-categories-section,
+.tk-bx-page[data-theme="light"] .tk-bx-categories-section,
+.tk-fm-page[data-theme="light"] .tk-fm03-categories,
+.tk-p360-page[data-theme="light"] .tk-p360-categories {
+  background:
+    radial-gradient(ellipse 68% 90% at 50% 50%, rgba(255, 121, 0, 0.05) 0%, transparent 70%),
+    linear-gradient(180deg, #F1F5F9 0%, #E8EDF4 100%);
+  border-top: 1px solid rgba(255, 121, 0, 0.14);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.tk-viewer-page[data-theme="light"] .tk-vp04-showcase-section,
+.tk-jw-page[data-theme="light"] .tk-jw-capabilities-section,
+.tk-ey-page[data-theme="light"] .tk-ey04-showcase-section,
+.tk-sw-page[data-theme="light"] .tk-sw-capabilities-exact-section,
+.tk-bx-page[data-theme="light"] .tk-bx-capabilities-section,
+.tk-fm-page[data-theme="light"] .tk-fm04-showcase-section,
+.tk-p360-page[data-theme="light"] .tk-p360-showcase-section {
+  background:
+    radial-gradient(ellipse 46% 58% at 24% 50%, rgba(255, 121, 0, 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.tk-viewer-page[data-theme="light"] .tk-vp05-studio-section,
+.tk-jw-page[data-theme="light"] .tk-jw-studio-section,
+.tk-ey-page[data-theme="light"] .tk-ey05-studio-section,
+.tk-sw-page[data-theme="light"] .tk-sw-studio-exact-section,
+.tk-bx-page[data-theme="light"] .tk-bx-studio-section,
+.tk-fm-page[data-theme="light"] .tk-fm05-studio-section,
+.tk-p360-page[data-theme="light"] .tk-p360-studio-section {
+  background:
+    radial-gradient(ellipse 50% 62% at 28% 54%, rgba(255, 121, 0, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #EEF2F7 0%, #E5EAF2 100%);
+  border-top: 1px solid rgba(255, 121, 0, 0.16);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.tk-viewer-page[data-theme="light"] .tk-vp06-cta-section,
+.tk-jw-page[data-theme="light"] .tk-jw-cta-section,
+.tk-ey-page[data-theme="light"] .tk-ey06-cta-section,
+.tk-sw-page[data-theme="light"] .tk-sw-cta-section,
+.tk-bx-page[data-theme="light"] .tk-bx-cta-section,
+.tk-fm-page[data-theme="light"] .tk-fm06-cta-section,
+.tk-p360-page[data-theme="light"] .tk-p360-cta-section {
+  background:
+    radial-gradient(ellipse 55% 65% at 72% 65%, rgba(255, 121, 0, 0.07) 0%, transparent 70%),
+    linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Vertical Rhythm Polish
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .tk-jw-categories-section,
+  .tk-ey03-categories,
+  .tk-sw-categories-section,
+  .tk-bx-categories-section,
+  .tk-fm03-categories,
+  .tk-vp03-categories,
+  .tk-p360-categories {
+    padding-top: 28px;
+    padding-bottom: 32px;
+  }
+}
+
+/* ==========================================================================
+   Unified Image Integration Across All 7 Configurator Landing Pages
+   Borderless stages, standalone laptops, object-fit: contain proportions,
+   and natural dark-edge blending.
+   ========================================================================== */
+
+/* 1. Hero Visual Stages — Borderless & Naturally Blended */
+.tk-jw-stage-wrap,
+.tk-ey02-scene,
+.tk-sw-stage-wrap,
+.tk-bx-stage-wrap,
+.tk-fm02-scene,
+.tk-vp02-scene,
+.tk-p360-scene {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.tk-jw-stage-wrap:hover,
+.tk-jw-stage-wrap:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.tk-jw-product-img {
+  object-fit: contain;
+  transform: scale(1);
+  border-radius: 24px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 72%, rgba(0, 0, 0, 0.86) 88%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 72%, rgba(0, 0, 0, 0.86) 88%, transparent 100%);
+}
+
+.tk-jw-stage-wrap:hover .tk-jw-product-img,
+.tk-jw-stage-wrap:focus-visible .tk-jw-product-img {
+  transform: scale(1.025);
+}
+
+/* 2. Real-Time 3D Studio Laptops — Standalone, Sharp & Unclipped */
+.tk-jw-laptop-wrap,
+.tk-ey05-laptop-visual,
+.tk-sw-laptop-mockup-wrap,
+.tk-fm05-laptop-visual,
+.tk-vp05-laptop-visual,
+.tk-p360-laptop-visual {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.tk-jw-studio-laptop-img {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  object-fit: contain;
+  transform: scale(1);
+  border-radius: 16px;
+  box-shadow: none;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 32px rgba(255, 121, 0, 0.14));
+  -webkit-mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, #000 76%, rgba(0, 0, 0, 0.9) 90%, transparent 100%);
+  mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, #000 76%, rgba(0, 0, 0, 0.9) 90%, transparent 100%);
+}
+
+.tk-jw-laptop-wrap:hover .tk-jw-studio-laptop-img,
+.tk-jw-laptop-wrap:focus-visible .tk-jw-studio-laptop-img {
+  transform: scale(1.015);
+}
+
+.tk-p360-laptop-img {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 32px rgba(255, 121, 0, 0.14));
+}
+
+/* 3. CTA Artwork — Smooth Edge Blending */
+.tk-jw-cta-wave-img,
+.tk-ey06-cta-wave,
+.tk-sw-cta-wave-img,
+.tk-bx-cta-wave-img,
+.tk-fm06-cta-wave,
+.tk-vp06-cta-wave {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 22%, #000 58%, rgba(0, 0, 0, 0.7) 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 22%, #000 58%, rgba(0, 0, 0, 0.7) 92%, transparent 100%);
+}
+
+/* 4. Mobile Touch Target Accessibility (>= 44px) */
+@media (max-width: 768px) {
+  .tk-jw-search-btn,
+  .tk-jw-mobile-toggle,
+  .tk-ey02-icon-btn,
+  .tk-ey02-mobile-toggle,
+  .tk-sw-search-btn,
+  .tk-sw-mobile-toggle,
+  .tk-bx-search-btn,
+  .tk-bx-mobile-toggle,
+  .tk-fm02-icon-btn,
+  .tk-fm02-mobile-toggle,
+  .tk-vp02-icon-btn,
+  .tk-vp02-mobile-toggle,
+  .tk-p360-icon-btn,
+  .tk-p360-mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

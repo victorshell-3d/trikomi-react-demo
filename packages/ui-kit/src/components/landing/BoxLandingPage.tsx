@@ -1,824 +1,980 @@
-import React, { useState } from 'react';
-import { ProductLandingTemplate } from './ProductLandingTemplate';
-import type { FeatureItem } from './LandingFeatures';
-import type { BenefitItem } from './LandingBenefits';
-import type { ShowcaseItem } from './LandingVisualShowcase';
-import type { LandingNavLink } from './LandingNav';
+import React, { useState, useEffect } from 'react';
+import { VictorShellLogo } from './VictorShellLogo';
+import { VictorShellBrandFooter } from './VictorShellBrandFooter';
 
 export interface BoxLandingPageProps {
   /** Callback to launch the actual Box Configurator 3D demo. */
   onExploreDemo: () => void;
-  /** Destination route for the demo. Defaults to '/apps/box-configurator/index.html#demo'. */
+  /** Destination route for the demo. Defaults to '#demo'. */
   exploreDemoHref?: string;
-  /** Active theme accent. Defaults to 'violet'. */
+  /** Active theme key preserved for backward compatibility with existing callers. */
   theme?: 'violet' | 'indigo' | 'orchid';
   /** Additional CSS class names. */
   className?: string;
 }
 
+interface BoxCategoryItem {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+}
+
+const BOX_CATEGORIES: BoxCategoryItem[] = [
+  {
+    id: 'box-packaging',
+    name: 'Box Packaging',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+        <path d="m3.3 7 8.7 5 8.7-5" />
+        <path d="M12 22V12" />
+        <path d="m7.5 4.27 9 5.15" />
+      </svg>
+    )
+  },
+  {
+    id: 'folding-carton',
+    name: 'Folding Carton',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9l8-4 8 4v10l-8 4-8-4V9z" />
+        <path d="M4 9l8 4 8-4" />
+        <path d="M12 13v10" />
+        <path d="M7.5 4.2 12 2l4.5 2.2" />
+      </svg>
+    )
+  },
+  {
+    id: 'rigid-box',
+    name: 'Rigid Box',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z" />
+        <path d="M4 10.5 12 15l8-4.5" />
+        <path d="M12 15v6" />
+      </svg>
+    )
+  },
+  {
+    id: 'mailer-box',
+    name: 'Mailer Box',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 10l9-5 9 5v6l-9 5-9-5v-6z" />
+        <path d="M3 10l9 4.5L21 10" />
+        <path d="M7 16.5v-2.8l4 2" />
+      </svg>
+    )
+  },
+  {
+    id: 'subscription-box',
+    name: 'Subscription Box',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 8.5 12 3.5 3 8.5v7L12 20.5l9-5v-7z" />
+        <path d="M3 8.5 12 13l9-4.5" />
+        <circle cx="12" cy="8.5" r="2.1" />
+      </svg>
+    )
+  },
+  {
+    id: 'custom-packaging',
+    name: 'Custom Packaging',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 3 3 7.5 12 12 21 7.5 12 3" />
+        <polyline points="3 12 12 16.5 21 12" />
+        <polyline points="3 16.5 12 21 21 16.5" />
+      </svg>
+    )
+  }
+];
+
+interface BoxShowcaseCard {
+  id: string;
+  title: string;
+  variantClass: string;
+  ariaLabel: string;
+  imageSrc: string;
+  imageAlt: string;
+}
+
+interface BoxCapabilityFeature {
+  id: string;
+  labelLines: [string, string];
+  icon: React.ReactNode;
+}
+
+const BOX_SHOWCASE_CARDS: BoxShowcaseCard[] = [
+  {
+    id: 'mailer-box',
+    title: 'Mailer Box',
+    variantClass: 'tk-bx-showcase-card--1 tk-bx-showcase-card--orange',
+    ariaLabel: 'Mailer Box — Open in 3D Studio',
+    imageSrc: '/images/box-hero-showcase.png',
+    imageAlt: 'Open premium black mailer box with a soft ivory insert'
+  },
+  {
+    id: 'folding-carton',
+    title: 'Folding Carton',
+    variantClass: 'tk-bx-showcase-card--2 tk-bx-showcase-card--dark',
+    ariaLabel: 'Folding Carton — Open in 3D Studio',
+    imageSrc: '/images/box-card-carton.jpg',
+    imageAlt: 'Ivory folding carton with botanical print'
+  },
+  {
+    id: 'premium-printed-box',
+    title: 'Premium Printed Box',
+    variantClass: 'tk-bx-showcase-card--3 tk-bx-showcase-card--orange',
+    ariaLabel: 'Premium Printed Box — Open in 3D Studio',
+    imageSrc: '/images/box-card-printed.jpg',
+    imageAlt: 'Matte black premium carton with vivid orange accents'
+  },
+  {
+    id: 'rigid-drawer-box',
+    title: 'Rigid Drawer Box',
+    variantClass: 'tk-bx-showcase-card--4 tk-bx-showcase-card--dark',
+    ariaLabel: 'Rigid Drawer Box — Open in 3D Studio',
+    imageSrc: '/images/box-card-drawer.jpg',
+    imageAlt: 'Black rigid drawer box with a contrasting orange tray'
+  }
+];
+
+const BOX_STUDIO_CAPABILITIES: BoxCapabilityFeature[] = [
+  {
+    id: 'material-selection',
+    labelLines: ['Material', 'Selection'],
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </svg>
+    )
+  },
+  {
+    id: 'print-artwork',
+    labelLines: ['Print &', 'Artwork'],
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2.5" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <polyline points="21 15 16 10 5 21" />
+      </svg>
+    )
+  },
+  {
+    id: 'size-dimensions',
+    labelLines: ['Size &', 'Dimensions'],
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+        <line x1="12" y1="22.08" x2="12" y2="12" />
+      </svg>
+    )
+  }
+];
+
 /**
  * BoxLandingPage
  *
- * Dedicated, luxury single-product landing page for the VictorShell 3D Box Configurator.
- * Built strictly according to the approved VictorShell reference design (media_1795149511293_11fa0203.jpg).
- * Features:
- * - Matching VictorShell header with Box Configurator badge
- * - 3-Column hero layout:
- *   - Left: Heading, description, dual CTAs, and 3 feature badges
- *   - Center: Large 3D mailer box preview with vertical floating toolbar, fullscreen button, and bottom carousel
- *   - Right: Floating glass customizer with Style/Material/Print/Finishing tabs, 4 box types, dimensions, and 5 material swatches
- * - 4 Bottom Feature Cards matching approved design
- * - Full Overview, Features, Use Cases, Performance, and Tech Specs sections
+ * Dedicated dark obsidian (#08090B) and luminous orange (#FF7900 / #FF9A32)
+ * landing page for the VictorShell 3D Box Packaging Configurator.
+ * Exact visual match to Neon Box Packaging Studio approved reference.
  */
 export const BoxLandingPage: React.FC<BoxLandingPageProps> = ({
   onExploreDemo,
-  exploreDemoHref = '/apps/box-configurator/index.html#demo',
+  exploreDemoHref = '#demo',
   theme = 'violet',
   className = ''
 }) => {
-  // Navigation anchors matching reference design
-  const navLinks: LandingNavLink[] = [
-    { label: 'Overview', href: '#overview', active: true },
-    { label: 'Features', href: '#features' },
-    { label: 'Use Cases', href: '#use-cases' },
-    { label: 'Performance', href: '#benefits' },
-    { label: 'Tech Specs', href: '#cta' }
-  ];
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>('box-packaging');
 
-  // Interactive customizer state
-  const [activeTab, setActiveTab] = useState<'style' | 'material' | 'print' | 'finishing'>('style');
-  const [boxType, setBoxType] = useState<'mailer' | 'tuck' | 'rigid' | 'sleeve'>('mailer');
-  const [dimensions, setDimensions] = useState({ length: 200, width: 150, height: 80 });
-  const [material, setMaterial] = useState<'cardboard' | 'kraft' | 'rigid' | 'corrugated' | 'luxury'>('cardboard');
-  const [activeThumbIndex, setActiveThumbIndex] = useState<number>(0);
-  const [activeTool, setActiveTool] = useState<'rotate' | 'pan' | 'zoom-in' | 'zoom-out' | 'view'>('rotate');
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Trigger feedback toast on action
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 2500);
+  const handleSelectCategory = (categoryId: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    setActiveCategory(categoryId);
+    e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   };
 
-  // 5 Carousel thumbnails
-  const thumbnails = [
-    { id: 'mailer', label: 'Mailer Box', src: '/images/box-thumb-mailer.png', boxType: 'mailer' as const },
-    { id: 'tuck', label: 'Tuck Box', src: '/images/box-thumb-tuck.png', boxType: 'tuck' as const },
-    { id: 'rigid', label: 'Rigid Box', src: '/images/box-thumb-rigid.png', boxType: 'rigid' as const },
-    { id: 'kraft', label: 'Kraft Box', src: '/images/box-thumb-kraft.png', boxType: 'mailer' as const },
-    { id: 'pattern', label: 'Pattern Box', src: '/images/box-thumb-pattern.png', boxType: 'mailer' as const }
-  ];
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 18);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-  const handlePrevThumb = () => {
-    const nextIdx = (activeThumbIndex - 1 + thumbnails.length) % thumbnails.length;
-    setActiveThumbIndex(nextIdx);
-    setBoxType(thumbnails[nextIdx].boxType);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleLaunchStudio = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    onExploreDemo();
   };
 
-  const handleNextThumb = () => {
-    const nextIdx = (activeThumbIndex + 1) % thumbnails.length;
-    setActiveThumbIndex(nextIdx);
-    setBoxType(thumbnails[nextIdx].boxType);
+  const handleScrollTo = (id: string, e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    if (typeof document !== 'undefined') {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
   };
-
-  // 4 Box Types in customizer
-  const boxTypes = [
-    { id: 'mailer', label: 'Mailer Box', img: '/images/box-type-mailer.png', thumbIdx: 0 },
-    { id: 'tuck', label: 'Tuck Box', img: '/images/box-type-tuck.png', thumbIdx: 1 },
-    { id: 'rigid', label: 'Rigid Box', img: '/images/box-type-rigid.png', thumbIdx: 2 },
-    { id: 'sleeve', label: 'Sleeve Box', img: '/images/box-type-sleeve.png', thumbIdx: 0 }
-  ];
-
-  // 5 Materials with swatches
-  const materials = [
-    { id: 'cardboard', label: 'Cardboard', color: '#C29B68', border: '#8C6737' },
-    { id: 'kraft', label: 'Kraft', color: '#D7A774', border: '#A67746' },
-    { id: 'rigid', label: 'Rigid', color: '#E2E2E6', border: '#BDBDC4' },
-    { id: 'corrugated', label: 'Corrugated', color: '#B58756', border: '#7E562A', background: 'repeating-linear-gradient(90deg, #B58756, #B58756 3px, #8D6236 4px)' },
-    { id: 'luxury', label: 'Luxury', color: '#242428', border: '#101014' }
-  ];
-
-  // Verified Features for Features section
-  const features: FeatureItem[] = [
-    {
-      id: 'parametric-kinematics',
-      title: 'Real-Time Carton Kinematics',
-      description:
-        'Smoothly animate continuous folding sequences from 2D flat dielines into closed 3D cartons with physics-backed hinge constraints.',
-      badge: 'Hierarchical Fold',
-      highlight: true
-    },
-    {
-      id: 'vector-decals',
-      title: 'Interactive 2D Decal Projection',
-      description:
-        'Place, scale, and rotate high-resolution brand logos, vector typography, and graphics across packaging panels using Konva 2D.',
-      badge: 'Vector Mapping'
-    },
-    {
-      id: 'standard-templates',
-      title: 'Standard Packaging Library',
-      description:
-        'Pre-engineered industry standards including Roll-End Mailers, Reverse Tuck End cartons, and Point-of-Sale display trays.',
-      badge: 'FEFCO / ECMA'
-    },
-    {
-      id: 'dieline-export',
-      title: 'Production Vector Dieline Export',
-      description:
-        'Generate precision CAD/CAM dielines with separated vector layers for through-cuts, crease scores, bleeds, and dimension callouts.',
-      badge: 'PDF / SVG / DXF'
-    },
-    {
-      id: 'parametric-sizing',
-      title: 'Dynamic Dimension Grading',
-      description:
-        'Adjust width, height, and depth dynamically while internal packaging algorithms recalculate tuck flaps, dust flaps, and glue tabs.',
-      badge: 'Auto-Grading'
-    },
-    {
-      id: 'material-finishes',
-      title: 'Substrate & Foil Shaders',
-      description:
-        'Physically simulate authentic packaging substrates including kraft board, corrugated flute, bleached white SBS, and metallic foil stamping.',
-      badge: 'PBR Shaders'
-    }
-  ];
-
-  // Visual Showcase Items
-  const showcaseItems: ShowcaseItem[] = [
-    {
-      id: 'mailer-view',
-      label: 'E-Commerce Mailer',
-      badge: 'box-mailer',
-      description:
-        'Roll-End Tuck-Front (RETF) mailer box with self-locking dust flaps and reinforced side walls, engineered for premium unboxing experiences.',
-      visual: (
-        <div className="vs-box-preview-card">
-          <div className="vs-box-preview-card__badge-row">
-            <span className="vs-box-chip">box-mailer</span>
-            <span className="vs-box-chip vs-box-chip--accent">Roll-End Tuck-Front</span>
-          </div>
-          <div className="vs-box-preview-card__visual">
-            <img src="/images/box-hero-showcase.png" alt="VictorShell Mailer Box" className="vs-box-preview-card__img" loading="lazy" />
-          </div>
-          <div className="vs-box-preview-card__meta">
-            <span className="vs-box-preview-card__title">E-Commerce Mailer Box</span>
-            <span className="vs-box-preview-card__spec">Self-Locking Flaps · E-Flute Corrugated · 200×150×80mm</span>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'tuck-end-view',
-      label: 'Reverse Tuck End',
-      badge: 'box-tuck-end',
-      description:
-        'Classic folding carton with friction-lock tuck flaps on opposite sides, ideal for cosmetics, pharmaceuticals, and retail retail goods.',
-      visual: (
-        <div className="vs-box-preview-card">
-          <div className="vs-box-preview-card__badge-row">
-            <span className="vs-box-chip">box-tuck-end</span>
-            <span className="vs-box-chip vs-box-chip--accent">Reverse Tuck Style</span>
-          </div>
-          <div className="vs-box-preview-card__visual">
-            <img src="/images/box-type-tuck.png" alt="VictorShell Tuck End Box" className="vs-box-preview-card__img" loading="lazy" />
-          </div>
-          <div className="vs-box-preview-card__meta">
-            <span className="vs-box-preview-card__title">Reverse Tuck End Carton</span>
-            <span className="vs-box-preview-card__spec">Dual Tuck Closures · 18pt SBS Paperboard · 80×50×140mm</span>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'rigid-view',
-      label: 'Rigid Box Tray',
-      badge: 'box-rigid',
-      description:
-        'Two-piece setup box with base tray and friction lid for premium luxury consumer electronics, jewelry, and gift packaging.',
-      visual: (
-        <div className="vs-box-preview-card">
-          <div className="vs-box-preview-card__badge-row">
-            <span className="vs-box-chip">box-rigid</span>
-            <span className="vs-box-chip vs-box-chip--accent">Two-Piece Setup</span>
-          </div>
-          <div className="vs-box-preview-card__visual">
-            <img src="/images/box-type-rigid.png" alt="VictorShell Rigid Box" className="vs-box-preview-card__img" loading="lazy" />
-          </div>
-          <div className="vs-box-preview-card__meta">
-            <span className="vs-box-preview-card__title">Luxury Rigid Setup Box</span>
-            <span className="vs-box-preview-card__spec">Heavy Chipboard · Embossed Linen Wrap · 180×120×45mm</span>
-          </div>
-        </div>
-      )
-    }
-  ];
-
-  // Benefits & Performance Metrics
-  const benefits: BenefitItem[] = [
-    {
-      id: 'dieline-speed',
-      title: 'Instant Dieline Computation',
-      description:
-        'Structural kinematics recalculate folding creases, cut perimeters, and glue flaps in sub-milliseconds as dimensions change.',
-      metric: '0 sec',
-      metricLabel: 'Calculation Delay',
-      tag: 'Real-Time CAD'
-    },
-    {
-      id: 'cut-accuracy',
-      title: '100% Vector Precision',
-      description:
-        'Mathematical bezier contours ensure exported dielines match die-maker cutting rules with zero polygon tessellation error.',
-      metric: '100%',
-      metricLabel: 'Vector Accuracy',
-      tag: 'Factory Grade'
-    },
-    {
-      id: 'render-speed',
-      title: '60 FPS 3D Kinematics',
-      description:
-        'Hierarchical scene graph calculates multi-panel folding angles smoothly in real-time WebGPU on any mobile or desktop screen.',
-      metric: '60 FPS',
-      metricLabel: 'Folding Simulation',
-      tag: 'WebGL / WebGPU'
-    },
-    {
-      id: 'export-formats',
-      title: 'Universal CAD/CAM Formats',
-      description:
-        'Export production dielines in PDF, SVG, DXF, and PNG with separated cut lines, score creases, and dimension annotations.',
-      metric: '4+ Formats',
-      metricLabel: 'Production Outputs',
-      tag: 'CNC Ready'
-    }
-  ];
-
-  // Center Hero Visual Showcase: 3D Box Preview + Transparent Interactive Hotspots + Right Customizer
-  const heroVisual = (
-    <div className="vs-box-hero-showcase" data-testid="box-hero-showcase">
-      {/* Center 3D Box Preview Column */}
-      <div className="vs-box-hero-stage__viewport">
-        <div className="vs-box-hero-image-wrap">
-          <img
-            src="/images/box-hero-showcase.png"
-            alt="VictorShell 3D Box Packaging Configurator - Custom Packaging Mailer Box"
-            className="vs-box-hero-image"
-            loading="eager"
-          />
-
-          {/* Transparent Interactive Hotspot for Floating Vertical Toolbar */}
-          <div className="vs-box-hotspot-toolbar" role="toolbar" aria-label="3D Viewport Controls">
-            <button
-              type="button"
-              className="vs-box-hotspot-btn"
-              title="Rotate 3D View"
-              aria-label="Rotate 3D View"
-              onClick={() => {
-                setActiveTool('rotate');
-                showToast('3D Orbit Rotation Active');
-              }}
-            />
-            <button
-              type="button"
-              className="vs-box-hotspot-btn"
-              title="Pan 3D View"
-              aria-label="Pan 3D View"
-              onClick={() => {
-                setActiveTool('pan');
-                showToast('3D Pan Active');
-              }}
-            />
-            <button
-              type="button"
-              className="vs-box-hotspot-btn"
-              title="Zoom In"
-              aria-label="Zoom In"
-              onClick={() => {
-                setActiveTool('zoom-in');
-                showToast('Zoomed In');
-              }}
-            />
-            <button
-              type="button"
-              className="vs-box-hotspot-btn"
-              title="Zoom Out"
-              aria-label="Zoom Out"
-              onClick={() => {
-                setActiveTool('zoom-out');
-                showToast('Zoomed Out');
-              }}
-            />
-            <button
-              type="button"
-              className="vs-box-hotspot-btn"
-              title="Reset 3D Camera View"
-              aria-label="Reset 3D Camera View"
-              onClick={() => {
-                setActiveTool('view');
-                showToast('Camera View Reset');
-              }}
-            />
-          </div>
-
-          {/* Transparent Interactive Hotspot for Fullscreen Button */}
-          <button
-            type="button"
-            className="vs-box-hotspot-fullscreen"
-            title={isFullscreen ? 'Exit Fullscreen' : 'View Fullscreen'}
-            aria-label="Toggle Fullscreen"
-            onClick={() => {
-              setIsFullscreen(!isFullscreen);
-              showToast(isFullscreen ? 'Exited Fullscreen' : 'Entered Fullscreen');
-            }}
-          />
-
-          {/* Transparent Interactive Hotspot for Bottom Thumbnail Carousel */}
-          <div className="vs-box-hotspot-carousel" role="region" aria-label="Box Variations Carousel">
-            <button
-              type="button"
-              className="vs-box-hotspot-carousel-arrow vs-box-hotspot-carousel-prev"
-              title="Previous Variation"
-              aria-label="Previous Box Variation"
-              onClick={handlePrevThumb}
-            />
-
-            {thumbnails.map((thumb, idx) => (
-              <button
-                key={thumb.id}
-                type="button"
-                className={`vs-box-hotspot-carousel-item ${activeThumbIndex === idx ? 'is-active' : ''}`}
-                title={thumb.label}
-                aria-label={thumb.label}
-                onClick={() => {
-                  setActiveThumbIndex(idx);
-                  setBoxType(thumb.boxType);
-                  showToast(`Selected ${thumb.label}`);
-                }}
-              />
-            ))}
-
-            <button
-              type="button"
-              className="vs-box-hotspot-carousel-arrow vs-box-hotspot-carousel-next"
-              title="Next Variation"
-              aria-label="Next Box Variation"
-              onClick={handleNextThumb}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Right Column: Floating Glass Customizer Panel (Customize Your Box) */}
-      <div className="vs-box-customizer-card" data-testid="box-customizer-card">
-        <h3 className="vs-box-customizer-title">Customize Your Box</h3>
-
-        {/* 4 Tabs: Style, Material, Print, Finishing */}
-        <div className="vs-box-customizer-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'style'}
-            className={`vs-box-tab-btn ${activeTab === 'style' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('style')}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-            <span>Style</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'material'}
-            className={`vs-box-tab-btn ${activeTab === 'material' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('material')}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-            <span>Material</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'print'}
-            className={`vs-box-tab-btn ${activeTab === 'print' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('print')}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <span>Print</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'finishing'}
-            className={`vs-box-tab-btn ${activeTab === 'finishing' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('finishing')}
-          >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            <span>Finishing</span>
-          </button>
-        </div>
-
-        {/* Box Type Section with 4 Options */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <h4 className="vs-box-section-label">Box Type</h4>
-          <div className="vs-box-type-grid">
-            {boxTypes.map((type) => (
-              <button
-                key={type.id}
-                type="button"
-                className={`vs-box-type-card ${boxType === type.id ? 'is-active' : ''}`}
-                onClick={() => {
-                  setBoxType(type.id as any);
-                  setActiveThumbIndex(type.thumbIdx);
-                  showToast(`Switched to ${type.label}`);
-                }}
-              >
-                <img src={type.img} alt={type.label} className="vs-box-type-img" />
-                <span className="vs-box-type-name">{type.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Size (mm) Inputs: L 200, W 150, H 80 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <h4 className="vs-box-section-label">Size (mm)</h4>
-          <div className="vs-box-dimensions-row">
-            <div className="vs-box-dim-input-group">
-              <span className="vs-box-dim-label">L</span>
-              <input
-                type="number"
-                value={dimensions.length}
-                onChange={(e) => setDimensions({ ...dimensions, length: Number(e.target.value) || 0 })}
-                className="vs-box-dim-input"
-                aria-label="Length in millimeters"
-              />
-            </div>
-            <div className="vs-box-dim-input-group">
-              <span className="vs-box-dim-label">W</span>
-              <input
-                type="number"
-                value={dimensions.width}
-                onChange={(e) => setDimensions({ ...dimensions, width: Number(e.target.value) || 0 })}
-                className="vs-box-dim-input"
-                aria-label="Width in millimeters"
-              />
-            </div>
-            <div className="vs-box-dim-input-group">
-              <span className="vs-box-dim-label">H</span>
-              <input
-                type="number"
-                value={dimensions.height}
-                onChange={(e) => setDimensions({ ...dimensions, height: Number(e.target.value) || 0 })}
-                className="vs-box-dim-input"
-                aria-label="Height in millimeters"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Material Selection Swatches: Cardboard, Kraft, Rigid, Corrugated, Luxury */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <h4 className="vs-box-section-label">Material</h4>
-          <div className="vs-box-materials-row">
-            {materials.map((mat) => (
-              <div
-                key={mat.id}
-                className={`vs-box-material-item ${material === mat.id ? 'is-active' : ''}`}
-                onClick={() => {
-                  setMaterial(mat.id as any);
-                  showToast(`Selected ${mat.label} Material`);
-                }}
-              >
-                <div
-                  className="vs-box-material-swatch"
-                  style={{
-                    backgroundColor: mat.color,
-                    background: mat.background || mat.color,
-                    borderColor: mat.border
-                  }}
-                  title={mat.label}
-                />
-                <span className="vs-box-material-label">{mat.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Action Button: Update in 3D ↗ */}
-        <button
-          type="button"
-          className="vs-box-update-btn"
-          onClick={() => {
-            showToast('Parametric Box Updated in 3D');
-            onExploreDemo();
-          }}
-        >
-          <span>Update in 3D</span>
-          <span aria-hidden="true">↗</span>
-        </button>
-
-        {/* Optional Action Toast */}
-        {toastMessage && (
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '-36px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              background: 'rgba(23, 17, 38, 0.92)',
-              color: '#FFFFFF',
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              fontSize: '11px',
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              boxShadow: '0 4px 12px rgba(121, 0, 255, 0.25)',
-              zIndex: 99
-            }}
-          >
-            {toastMessage}
-          </div>
-        )}
-      </div>
-    </div>
-  );
 
   return (
-    <ProductLandingTemplate
-      productTitle="Box Configurator"
-      productBadge="Box Configurator"
-      productTagline="Real-time parametric folding, 2D vector decal projection, and production-ready dieline export."
-      brandName="VictorShell™"
-      brandLogo={
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '8px',
-            background: 'linear-gradient(135deg, #7900FF, #A020F0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(121, 0, 255, 0.3)'
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-            <line x1="12" y1="22.08" x2="12" y2="12" />
-          </svg>
-        </div>
-      }
-      theme={theme}
-      onExploreDemo={onExploreDemo}
-      exploreDemoLabel="Try Live Demo"
-      exploreDemoHref={exploreDemoHref}
-      navLinks={navLinks}
-      className={`vs-box-landing-page ${className}`.trim()}
-      heroProps={{
-        title: (
-          <>
-            Design, Customize &amp;<br />
-            Visualize Packaging<br />
-            <span className="vs-gradient-text">in 3D</span>
-          </>
-        ),
-        badge: (
-          <span className="vs-box-hero-badge">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-            <span>3D Box Packaging</span>
-          </span>
-        ) as any,
-        description:
-          'Create, customize and preview box packaging in real-time 3D with size, material, print and finishing options.',
-        exploreDemoLabel: 'Try Live Demo',
-        secondaryCta: {
-          label: 'Book a Demo',
-          href: '#cta',
-          icon: (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-          )
-        },
-        // 3 Technical Badges below CTAs matching reference
-        techBadges: [
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                <line x1="12" y1="22.08" x2="12" y2="12" />
-              </svg>
-            ),
-            label: 'Real-Time',
-            sublabel: '3D Preview'
-          },
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
-              </svg>
-            ),
-            label: 'Custom',
-            sublabel: 'Dimensions'
-          },
-          {
-            icon: (
-              <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--vs-primary, #7900FF)', letterSpacing: '-0.02em', lineHeight: '1' }}>
-                HD
-              </div>
-            ),
-            label: 'High-Quality',
-            sublabel: 'Render'
-          }
-        ],
-        // 4 Feature Cards at the bottom matching reference
-        featureHighlights: [
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                <line x1="12" y1="22.08" x2="12" y2="12" />
-              </svg>
-            ),
-            title: 'Interactive 3D Preview',
-            description: 'See your box design in real time with full 3D rotation and zoom.'
-          },
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14" />
-                <line x1="4" y1="10" x2="4" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12" y2="3" />
-                <line x1="20" y1="21" x2="20" y2="16" />
-                <line x1="20" y1="12" x2="20" y2="3" />
-                <line x1="1" y1="14" x2="7" y2="14" />
-                <line x1="9" y1="8" x2="15" y2="8" />
-                <line x1="17" y1="16" x2="23" y2="16" />
-              </svg>
-            ),
-            title: 'Fully Customizable',
-            description: 'Change size, material, print and finishing with ease.'
-          },
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-            ),
-            title: 'Production Ready',
-            description: 'Create accurate, print-ready packaging designs.'
-          },
-          {
-            icon: (
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
-              </svg>
-            ),
-            title: 'Multi-Use Packaging',
-            description: 'Works for retail, eCommerce, subscription and gift boxes.'
-          }
-        ],
-        visual: heroVisual,
-        visualPosition: 'right'
-      }}
-      overviewProps={{
-        id: 'overview',
-        badge: 'Structural Packaging Engineering',
-        title: 'Precision Carton Kinematics from 2D Vector Cut Paths to 3D Assembly',
-        subtitle: 'Real-time mathematical propagation of box depth, flap angles, and scoring rules',
-        description:
-          'The VictorShell Box Configurator provides mathematical parametric modeling for commercial packaging. Every panel, dust flap, tuck tab, and glue joint is linked to length, width, and depth parameters for instant CAD precision.',
-        highlights: [
-          {
-            title: 'Automatic Flap & Tab Grading',
-            text: 'Tuck flap lengths, finger notches, and glue flap angles scale proportionally according to standard FEFCO/ECMA paperboard manufacturing rules.'
-          },
-          {
-            title: 'Sub-Millimeter Crease Scoring',
-            text: 'Accurately distinguishes through-cut perimeters, perforations, and 180° bidirectional crease score rules with dedicated color codes.'
-          },
-          {
-            title: 'Live 2D Artwork Mapping',
-            text: 'Seamless Konva 2D canvas overlay maps graphics, vector text, and barcodes directly onto individual box panels without UV seam tearing.'
-          }
-        ]
-      }}
-      featuresProps={{
-        id: 'features',
-        badge: 'Packaging Engineering',
-        sectionTitle: 'Production-Grade Packaging Tools in Your Browser',
-        sectionSubtitle: 'From initial dimensional concept to manufacturing-ready dielines without external CAD plugins.',
-        layout: 'grid',
-        columns: 3,
-        features
-      }}
-      showcaseProps={{
-        id: 'showcase',
-        badge: 'Box Architectures',
-        sectionTitle: 'Explore Industry Packaging Models',
-        sectionSubtitle: 'Switch between e-commerce mailers, cosmetic tuck-end cartons, and retail counter display trays.',
-        items: showcaseItems
-      }}
-      benefitsProps={{
-        id: 'benefits',
-        badge: 'Manufacturing & Speed',
-        sectionTitle: 'Why Packaging Manufacturers Choose Box Configurator',
-        sectionSubtitle: 'Zero design turnaround latency, 100% vector accuracy, and direct die-cutting export.',
-        variant: 'metrics',
-        items: benefits
-      }}
-      ctaProps={{
-        id: 'cta',
-        badge: 'Interactive Packaging Studio',
-        title: 'Start Designing Your Custom Box in Real-Time 3D',
-        description:
-          'Select a template, customize length, width, and depth, place your brand graphics, and export production-ready vector dielines instantly.',
-        exploreDemoLabel: 'Launch Box Studio',
-        exploreDemoHref: exploreDemoHref,
-        note: 'Zero CAD software installation · Runs on any browser · Instant vector export'
-      }}
+    <div
+      className={`tk-bx-page ${className}`.trim()}
+      data-theme="dark"
+      data-accent={theme}
+      data-testid="victorshell-box-landing"
     >
-      {/* Dedicated Industry Use Cases Section */}
-      <section className="vs-landing-use-cases" id="use-cases" data-testid="box-use-cases-section">
-        <div className="vs-landing-use-cases__container">
-          <div className="vs-landing-use-cases__header">
-            <span className="vs-landing-use-cases__badge">Packaging Verticals</span>
-            <h2 className="vs-landing-use-cases__title">Engineered for Brands, Printers &amp; Die-Makers</h2>
-            <p className="vs-landing-use-cases__subtitle">
-              From direct-to-consumer unboxing boxes to mass-production retail packaging lines.
-            </p>
-          </div>
+      {/* Ambient Dark Architectural Background */}
+      <div className="tk-bx-ambient" aria-hidden="true">
+        <div className="tk-bx-ambient__top" />
+        <div className="tk-bx-ambient__stage" />
+        <div className="tk-bx-ambient__left" />
+        <div className="tk-bx-ambient__arch" />
+      </div>
 
-          <div className="vs-landing-use-cases__grid">
-            <div className="vs-use-case-card" data-testid="use-case-ecommerce">
-              <div className="vs-use-case-card__icon" aria-hidden="true">📦</div>
-              <span className="vs-use-case-card__tag">E-Commerce &amp; D2C</span>
-              <h3 className="vs-use-case-card__title">Custom Branded Mailers</h3>
-              <p className="vs-use-case-card__desc">
-                Enable online retailers and subscription box brands to design personalized unboxing packages with dynamic double-sided artwork and custom inserts.
-              </p>
-            </div>
+      {/* ----------------------------------------------------------------------
+          1. Header / Floating Transparent Dark Navbar
+          ---------------------------------------------------------------------- */}
+      <header
+        className={`tk-bx-navbar ${isScrolled ? 'is-scrolled' : ''}`}
+        data-testid="box-navbar"
+      >
+        <div className="tk-bx-container">
+          <div className="tk-bx-navbar__inner">
+            {/* Official VictorShell Logo */}
+            <a
+              href="#/"
+              className="tk-bx-brand"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              title="VictorShell"
+              aria-label="VictorShell"
+              data-testid="box-header-logo-link"
+            >
+              <VictorShellLogo
+                variant="navbar"
+                className="tk-bx-brand__logo"
+                data-testid="box-header-logo"
+              />
+            </a>
 
-            <div className="vs-use-case-card" data-testid="use-case-cosmetics">
-              <div className="vs-use-case-card__icon" aria-hidden="true">💄</div>
-              <span className="vs-use-case-card__tag">Cosmetics &amp; Pharma</span>
-              <h3 className="vs-use-case-card__title">Reverse Tuck Folding Cartons</h3>
-              <p className="vs-use-case-card__desc">
-                Design lightweight paperboard cartons for perfumes, skincare bottles, and medicine packaging with tight friction-lock closures and safety tabs.
-              </p>
-            </div>
+            {/* Center Navigation Links */}
+            <nav className="tk-bx-nav" aria-label="Main Navigation">
+              <ul className="tk-bx-nav-links">
+                <li className="tk-bx-nav-item">
+                  <a
+                    href={exploreDemoHref}
+                    onClick={handleLaunchStudio}
+                    className="tk-bx-nav-link"
+                    data-testid="box-nav-studio"
+                  >
+                    3D Studio
+                  </a>
+                </li>
+                <li className="tk-bx-nav-item">
+                  <a
+                    href="#industries"
+                    onClick={(e) => handleScrollTo('industries', e)}
+                    className="tk-bx-nav-link"
+                    data-testid="box-nav-industries"
+                  >
+                    Industries
+                  </a>
+                </li>
+                <li className="tk-bx-nav-item">
+                  <a
+                    href="#resources"
+                    onClick={(e) => handleScrollTo('resources', e)}
+                    className="tk-bx-nav-link"
+                    data-testid="box-nav-resources"
+                  >
+                    Resources
+                  </a>
+                </li>
+              </ul>
+            </nav>
 
-            <div className="vs-use-case-card" data-testid="use-case-retail">
-              <div className="vs-use-case-card__icon" aria-hidden="true">🏪</div>
-              <span className="vs-use-case-card__tag">Retail &amp; POS</span>
-              <h3 className="vs-use-case-card__title">Point-of-Sale Counter Trays</h3>
-              <p className="vs-use-case-card__desc">
-                Create sturdy corrugated open display boxes for checkout counters and supermarket shelves with integrated header cards and tear-away lips.
-              </p>
-            </div>
+            {/* Right Actions: Search Icon, Launch Studio CTA & Mobile Drawer Toggle */}
+            <div className="tk-bx-nav-actions">
+              <button
+                type="button"
+                className="tk-bx-search-btn"
+                aria-label="Explore packaging studio capabilities"
+                title="Explore packaging studio capabilities"
+                onClick={(e) => handleScrollTo('capabilities', e)}
+                data-testid="box-navbar-search-btn"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </button>
 
-            <div className="vs-use-case-card" data-testid="use-case-diemakers">
-              <div className="vs-use-case-card__icon" aria-hidden="true">📐</div>
-              <span className="vs-use-case-card__tag">Print Production</span>
-              <h3 className="vs-use-case-card__title">Direct CNC Die-Cutter Export</h3>
-              <p className="vs-use-case-card__desc">
-                Deliver clean 1:1 scale DXF and vector PDF files directly into Zünd, Kongsberg, and laser die-cutting software with zero manual redraw overhead.
-              </p>
+              <button
+                type="button"
+                className="tk-bx-btn-launch"
+                onClick={handleLaunchStudio}
+                data-testid="box-navbar-launch-btn"
+              >
+                <span>Launch Studio</span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="tk-bx-mobile-toggle"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                data-testid="box-navbar-mobile-toggle"
+              >
+                {mobileMenuOpen ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                  </svg>
+                )}
+              </button>
             </div>
           </div>
         </div>
-      </section>
-    </ProductLandingTemplate>
+      </header>
+
+      {/* Responsive Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="tk-bx-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+          data-testid="box-mobile-drawer"
+        >
+          <div
+            className="tk-bx-mobile-drawer__backdrop"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="tk-bx-mobile-drawer__panel">
+            <div className="tk-bx-mobile-drawer__header">
+              <div className="tk-bx-brand">
+                <VictorShellLogo
+                  variant="mobile"
+                  className="tk-bx-brand__logo"
+                  data-testid="box-drawer-logo"
+                />
+              </div>
+              <button
+                type="button"
+                className="tk-bx-mobile-drawer__close"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <nav className="tk-bx-mobile-drawer__nav" aria-label="Mobile Navigation Links">
+              <a
+                href={exploreDemoHref}
+                className="tk-bx-mobile-drawer__link"
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleLaunchStudio(e);
+                }}
+              >
+                3D Studio
+              </a>
+              <a
+                href="#industries"
+                className="tk-bx-mobile-drawer__link"
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleScrollTo('industries', e);
+                }}
+              >
+                Industries
+              </a>
+              <a
+                href="#resources"
+                className="tk-bx-mobile-drawer__link"
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleScrollTo('resources', e);
+                }}
+              >
+                Resources
+              </a>
+            </nav>
+
+            <div className="tk-bx-mobile-drawer__footer">
+              <button
+                type="button"
+                className="tk-bx-btn-primary"
+                style={{ width: '100%', justifyContent: 'center' }}
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleLaunchStudio(e);
+                }}
+                data-testid="box-drawer-launch-btn"
+              >
+                <span>Launch Studio</span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ----------------------------------------------------------------------
+          2. Hero Section (Left: Copy & CTAs | Right: Dual Box Packaging Stage)
+          ---------------------------------------------------------------------- */}
+      <main>
+        <section className="tk-bx-hero" id="hero" data-testid="box-hero-section">
+          <div className="tk-bx-container">
+            <div className="tk-bx-hero__grid">
+              {/* Left Content Column */}
+              <div className="tk-bx-hero__content">
+                <div className="tk-bx-badge" data-testid="box-hero-badge">
+                  <svg
+                    className="tk-bx-badge__icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                  </svg>
+                  <span>INTERACTIVE 3D BOX PACKAGING MOCKUPS</span>
+                </div>
+
+                <h1 className="tk-bx-hero__title" data-testid="box-hero-title">
+                  Design, Customize &amp;
+                  <br />
+                  Visualize Box Packaging
+                  <br />
+                  in <span className="tk-bx-hero__highlight">Real-Time 3D</span>
+                </h1>
+
+                <p className="tk-bx-hero__desc" data-testid="box-hero-desc">
+                  Create, customize and preview box packaging mockups with realistic materials, prints, dimensions and finishes in an interactive 3D environment.
+                </p>
+
+                <div className="tk-bx-hero__actions">
+                  <button
+                    type="button"
+                    className="tk-bx-btn-primary"
+                    onClick={handleLaunchStudio}
+                    data-testid="box-hero-launch-btn"
+                  >
+                    <span>Launch Studio</span>
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+
+                  <a
+                    href="#capabilities"
+                    className="tk-bx-btn-secondary"
+                    onClick={(e) => handleScrollTo('capabilities', e)}
+                    data-testid="box-hero-capabilities-btn"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                      <polyline points="2 17 12 22 22 17" />
+                      <polyline points="2 12 12 17 22 12" />
+                    </svg>
+                    <span>Explore Capabilities</span>
+                  </a>
+                </div>
+
+                {/* Three Feature Indicators */}
+                <div className="tk-bx-indicators" data-testid="box-hero-indicators">
+                  <div className="tk-bx-indicator">
+                    <div className="tk-bx-indicator__icon" aria-hidden="true">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                        <line x1="12" y1="22.08" x2="12" y2="12" />
+                      </svg>
+                    </div>
+                    <span className="tk-bx-indicator__text">Real-Time 3D</span>
+                  </div>
+
+                  <div className="tk-bx-indicator">
+                    <div className="tk-bx-indicator__icon" aria-hidden="true">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                        <polyline points="2 17 12 22 22 17" />
+                        <polyline points="2 12 12 17 22 12" />
+                      </svg>
+                    </div>
+                    <span className="tk-bx-indicator__text">Material &amp; Print Options</span>
+                  </div>
+
+                  <div className="tk-bx-indicator">
+                    <div className="tk-bx-indicator__icon" aria-hidden="true">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </div>
+                    <span className="tk-bx-indicator__text">Live Preview</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Seamless Architectural Dual Black & Orange Box Stage */}
+              <div className="tk-bx-hero__visual" data-testid="box-hero-visual">
+                <div
+                  className="tk-bx-stage-wrap"
+                  onClick={handleLaunchStudio}
+                  title="Click to launch Box Packaging 3D Studio"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleLaunchStudio();
+                    }
+                  }}
+                  data-testid="box-hero-stage"
+                >
+                  <div
+                    className="tk-bx-hero-render-slot"
+                    data-testid="box-hero-composition"
+                    aria-label="Photorealistic open premium packaging box displayed on a studio pedestal"
+                  >
+                    <img
+                      src="/images/box-hero-orange.webp"
+                      alt="Open matte-black VictorShell luxury packaging box with orange diagonal detailing, black satin interior, and glowing orange base"
+                      className="tk-bx-hero-render-image"
+                      fetchPriority="high"
+                      data-testid="box-hero-render-image"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------------------
+            3. Packaging Category Navigation Bar (Prompt 03)
+            ---------------------------------------------------------------------- */}
+        <section
+          className="tk-bx-categories-section"
+          id="categories"
+          data-testid="box-categories-section"
+          aria-label="Packaging Categories"
+        >
+          <div className="tk-bx-container">
+            <div className="tk-bx-categories-strip" data-testid="box-categories-strip">
+              <div className="tk-bx-categories-header">
+                <h2 className="tk-bx-categories-title" data-testid="box-categories-title">
+                  One Studio,{' '}<br />Multiple Packaging Styles
+                </h2>
+              </div>
+
+              <div className="tk-bx-categories-divider" aria-hidden="true" />
+
+              <div
+                className="tk-bx-categories-list"
+                role="tablist"
+                aria-label="Packaging Style Categories"
+                data-testid="box-categories-list"
+              >
+                {BOX_CATEGORIES.map((category) => {
+                  const isActive = activeCategory === category.id;
+                  return (
+                    <button
+                      key={category.id}
+                      id={`bx-cat-tab-${category.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      tabIndex={0}
+                      className={`tk-bx-category-item ${isActive ? 'is-active' : ''}`}
+                      onClick={(e) => handleSelectCategory(category.id, e)}
+                      data-testid={`box-category-${category.id}`}
+                    >
+                      <span className="tk-bx-category-icon" aria-hidden="true">
+                        {category.icon}
+                      </span>
+                      <span className="tk-bx-category-name">{category.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------------------
+            4. Product Showcase & Studio Capabilities (Prompt 04)
+            ---------------------------------------------------------------------- */}
+        <section
+          className="tk-bx-capabilities-section"
+          id="capabilities"
+          data-testid="box-capabilities-section"
+          aria-label="Product Showcase and Studio Capabilities"
+        >
+          <div className="tk-bx-container">
+            <div className="tk-bx-capabilities-row">
+              {/* Left Side: 4 Asymmetric Floating Packaging Product Cards */}
+              <div className="tk-bx-showcase-col" data-testid="box-showcase-col">
+                <div className="tk-bx-showcase-stage" data-testid="box-showcase-stage">
+                  <div className="tk-bx-showcase-grid" data-testid="box-showcase-grid">
+                    {BOX_SHOWCASE_CARDS.map((card) => (
+                      <article
+                        key={card.id}
+                        className={`tk-bx-showcase-card ${card.variantClass}`}
+                        data-testid={`box-showcase-card-${card.id}`}
+                        onClick={handleLaunchStudio}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={card.ariaLabel}
+                        title={card.title}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleLaunchStudio();
+                          }
+                        }}
+                      >
+                        <div className="tk-bx-showcase-card__media" data-testid={`box-showcase-visual-${card.id}`}>
+                          <img
+                            src={card.imageSrc}
+                            alt={card.imageAlt}
+                            className="tk-bx-showcase-product-image"
+                            loading="lazy"
+                            decoding="async"
+                            data-testid={`box-showcase-img-${card.id}`}
+                          />
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="tk-bx-showcase-floor-glow" aria-hidden="true" />
+                </div>
+              </div>
+
+              {/* Right Side: Studio Capabilities + Compact 3-Column Horizontal Bar */}
+              <div className="tk-bx-capabilities-col" data-testid="box-capabilities-col">
+                <span className="tk-bx-section-label" data-testid="box-capabilities-label">
+                  STUDIO CAPABILITIES
+                </span>
+
+                <h2 className="tk-bx-capabilities-title" data-testid="box-capabilities-title">
+                  From Concept to
+                  <br />
+                  Production-Ready Mockups
+                </h2>
+
+                <p className="tk-bx-capabilities-desc" data-testid="box-capabilities-desc">
+                  A complete set of 3D tools to design, customize, inspect and export box packaging mockups in real-time.
+                </p>
+
+                <div className="tk-bx-features-box" data-testid="box-capabilities-features">
+                  {BOX_STUDIO_CAPABILITIES.map((feature, idx) => (
+                    <React.Fragment key={feature.id}>
+                      <div
+                        className="tk-bx-feature-col"
+                        data-testid={`box-feature-${feature.id}`}
+                      >
+                        <div className="tk-bx-feature-icon" aria-hidden="true">
+                          {feature.icon}
+                        </div>
+                        <span className="tk-bx-feature-title">
+                          {feature.labelLines[0]}
+                          <br />
+                          {feature.labelLines[1]}
+                        </span>
+                      </div>
+                      {idx < BOX_STUDIO_CAPABILITIES.length - 1 && (
+                        <div className="tk-bx-feature-sep" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ----------------------------------------------------------------------
+            5. Real-Time 3D Studio Section (Prompt 05)
+            ---------------------------------------------------------------------- */}
+        <section
+          className="tk-bx-studio-section"
+          id="studio"
+          data-testid="box-studio-section"
+          aria-label="Real-Time 3D Studio"
+        >
+          <div className="tk-bx-container">
+            <div className="tk-bx-studio-row">
+              {/* Left Side: Supplied VictorShell Packaging Studio Laptop Mockup */}
+              <div className="tk-bx-studio-preview-col" data-testid="box-studio-visual">
+                <img
+                  src="/images/box-studio-laptop.webp"
+                  alt="VictorShell Packaging Configurator studio laptop mockup displaying open luxury black packaging box with material, print, and 200/150/100 mm size controls"
+                  className="tk-bx-studio-laptop-img"
+                  onClick={handleLaunchStudio}
+                  data-testid="box-studio-render-image"
+                />
+              </div>
+
+              {/* Right Side: Concise Supporting Copy & Launch CTA */}
+              <div className="tk-bx-studio-content-col" data-testid="box-studio-content">
+                <span className="tk-bx-section-label" data-testid="box-studio-label">
+                  REAL-TIME 3D STUDIO
+                </span>
+
+                <h2 className="tk-bx-studio-title" data-testid="box-studio-title">
+                  Customize with <span className="tk-bx-highlight-orange">Confidence</span>
+                </h2>
+
+                <p className="tk-bx-studio-desc" data-testid="box-studio-desc">
+                  Edit materials, apply artwork, change dimensions and preview your packaging from every angle.
+                </p>
+
+                <button
+                  type="button"
+                  className="tk-bx-btn-primary tk-bx-studio-launch-btn"
+                  onClick={handleLaunchStudio}
+                  data-testid="box-studio-launch-btn"
+                >
+                  <span>Launch Studio</span>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            6. Final CTA Banner
+            ================================================================ */}
+        <section
+          id="cta"
+          className="tk-bx-cta-section"
+          aria-labelledby="box-cta-heading"
+          data-testid="box-cta-section"
+        >
+          <div className="tk-bx-container">
+            <div className="tk-bx-cta-card">
+              <div className="tk-bx-cta-content">
+                <span className="tk-bx-cta-badge">
+                  READY TO CREATE YOUR BOX PACKAGING?
+                </span>
+                <h2 id="box-cta-heading" className="tk-bx-cta-title">
+                  Bring Your Packaging Ideas to Life in 3D
+                </h2>
+                <button
+                  type="button"
+                  className="tk-bx-btn-primary tk-bx-cta-btn"
+                  onClick={handleLaunchStudio}
+                  data-testid="box-cta-launch-btn"
+                >
+                  <span>Launch Studio</span>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="tk-bx-cta-wave-wrap" aria-hidden="true">
+                <img
+                  src="/images/sportswear-cta-wave.jpg"
+                  alt=""
+                  className="tk-bx-cta-wave-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ==================================================================
+          7. VictorShell Official Brand Footer
+          ================================================================== */}
+      <VictorShellBrandFooter
+        id="footer"
+        footerTestId="box-footer"
+        logoLinkTestId="box-footer-logo-link"
+        logoTestId="box-footer-logo"
+        copyrightTestId="box-footer-copyright"
+        socialTestIdPrefix="box-footer-social"
+      />
+    </div>
   );
 };
+
+export default BoxLandingPage;

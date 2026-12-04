@@ -17,6 +17,13 @@ export {
 } from './LandingFooter';
 
 export {
+  VictorShellLogo,
+  type VictorShellLogoProps,
+  type VictorShellLogoTheme,
+  type VictorShellLogoVariant
+} from './VictorShellLogo';
+
+export {
   VictorShellBrandFooter,
   VICTORSHELL_SOCIAL_LINKS,
   type VictorShellBrandFooterProps,
@@ -112,6 +119,11 @@ export {
 } from './ViewerLandingPage';
 
 export {
+  Product360LandingPage,
+  type Product360LandingPageProps
+} from './Product360LandingPage';
+
+export {
   SportswearLandingPage,
   type SportswearLandingPageProps
 } from './SportswearLandingPage';
@@ -122,5 +134,11 @@ export {
   ViewerPreviewStudio,
   type ViewerPreviewStudioProps
 } from './Viewer3DCanvas';
+
+export {
+  VictorShellMainLandingPage,
+  VICTORSHELL_CONFIGURATORS,
+  type ConfiguratorCardItem
+} from './VictorShellMainLandingPage';
 
 

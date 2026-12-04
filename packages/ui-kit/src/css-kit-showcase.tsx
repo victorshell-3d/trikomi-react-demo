@@ -4,7 +4,7 @@ import {
   VictorShellThemeProvider,
   useVictorShellTheme
 } from '@trikomi/ui-kit';
-import victorshellLogoUrl from './assets/victorshell-logo.png';
+import { VictorShellLogo } from './components/landing/VictorShellLogo';
 
 type ConfiguratorPreset = 'showcase-dark' | 'showcase-cobalt' | 'dark-indigo' | 'dark-cyan';
 
@@ -1664,11 +1664,8 @@ function CssModuleKitShowcase() {
                 aria-label="VictorShell Official Website"
                 data-testid="showcase-footer-logo-link"
               >
-                <img
-                  src={victorshellLogoUrl}
-                  alt="VictorShell"
-                  width={369}
-                  height={84}
+                <VictorShellLogo
+                  variant="footer"
                   className="vs-showcase-footer__logo"
                   data-testid="showcase-footer-logo"
                 />

@@ -31,6 +31,8 @@ export interface ProductLandingLayoutProps {
   showThemeModeToggle?: boolean;
   /** Footer custom link columns. */
   footerLinkColumns?: LandingFooterColumn[];
+  /** Optional custom footer element replacing the default LandingFooter. */
+  footer?: React.ReactNode;
   /** Secondary action element in header (e.g. documentation link). */
   secondaryHeaderAction?: React.ReactNode;
   /** Page content children. */
@@ -53,6 +55,7 @@ export const ProductLandingLayout: React.FC<ProductLandingLayoutProps> = ({
   showThemeSwitcher = true,
   showThemeModeToggle = true,
   footerLinkColumns,
+  footer,
   secondaryHeaderAction,
   children,
   className = ''
@@ -93,14 +96,16 @@ export const ProductLandingLayout: React.FC<ProductLandingLayoutProps> = ({
       </main>
 
       {/* Shared Futuristic Frosted Glass Footer */}
-      <LandingFooter
-        productTitle={productTitle}
-        productTagline={productTagline}
-        brandName={brandName}
-        onExploreDemo={onExploreDemo}
-        exploreDemoLabel={exploreDemoLabel}
-        linkColumns={footerLinkColumns}
-      />
+      {footer ?? (
+        <LandingFooter
+          productTitle={productTitle}
+          productTagline={productTagline}
+          brandName={brandName}
+          onExploreDemo={onExploreDemo}
+          exploreDemoLabel={exploreDemoLabel}
+          linkColumns={footerLinkColumns}
+        />
+      )}
     </div>
   );
 

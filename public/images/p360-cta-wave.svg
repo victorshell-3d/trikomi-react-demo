@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 440" fill="none">
+  <defs>
+    <linearGradient id="wave" x1="620" y1="410" x2="1580" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF7900" stop-opacity=".08"/>
+      <stop offset=".48" stop-color="#FF7900" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#FFB45F"/>
+    </linearGradient>
+    <radialGradient id="spark" cx="0" cy="0" r="1" gradientTransform="matrix(0 240 -670 0 1270 170)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF9A32" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FF7900" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#FF9A32"/>
+    </pattern>
+    <mask id="particle-band">
+      <path d="M520 455C800 325 855 270 1050 277c207 8 300-117 590-301" stroke="#fff" stroke-width="210"/>
+    </mask>
+    <filter id="glow" x="420" y="-80" width="1280" height="600" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="440" fill="url(#spark)"/>
+  <g stroke="url(#wave)" stroke-linecap="round">
+    <path d="M530 436C786 317 868 292 1041 292c218 0 337-143 552-287" stroke-width="2"/>
+    <path d="M565 450C820 335 894 309 1064 310c218 2 349-141 551-289" stroke-width="1.5" opacity=".8"/>
+    <path d="M601 462C842 353 923 329 1095 328c209-1 365-141 549-276" stroke-width="1.5" opacity=".72"/>
+    <path d="M652 472C869 374 952 348 1125 346c203-2 373-127 534-251" stroke-width="1.25" opacity=".62"/>
+    <path d="M704 482C897 394 982 368 1151 365c200-3 379-113 521-224" stroke-width="1.25" opacity=".52"/>
+    <path d="M756 491C927 412 1012 387 1180 384c196-4 379-99 509-196" stroke-width="1" opacity=".45"/>
+    <path d="M764 421C890 285 959 245 1103 237c179-10 299-89 443-216" stroke-width="1" opacity=".52"/>
+    <path d="M782 384C897 245 970 209 1109 199c166-12 271-76 410-199" stroke-width="1" opacity=".4"/>
+  </g>
+  <path d="M520 455C800 325 855 270 1050 277c207 8 300-117 590-301" stroke="#FF7900" stroke-width="16" opacity=".4" filter="url(#glow)"/>
+  <rect x="480" y="0" width="1120" height="440" fill="url(#dots)" mask="url(#particle-band)" opacity=".78"/>
+  <g fill="#FFB45F">
+    <circle cx="820" cy="330" r="2.2"/>
+    <circle cx="878" cy="302" r="1.8"/>
+    <circle cx="943" cy="286" r="2.4"/>
+    <circle cx="1010" cy="287" r="1.8"/>
+    <circle cx="1078" cy="276" r="2.6"/>
+    <circle cx="1142" cy="256" r="1.8"/>
+    <circle cx="1204" cy="226" r="2.2"/>
+    <circle cx="1274" cy="197" r="1.8"/>
+    <circle cx="1332" cy="157" r="2.5"/>
+    <circle cx="1408" cy="120" r="1.8"/>
+    <circle cx="1478" cy="75" r="2.4"/>
+    <circle cx="1532" cy="35" r="1.8"/>
+  </g>
+</svg>

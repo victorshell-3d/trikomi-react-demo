@@ -145,15 +145,13 @@ for (const app of apps) {
 }
 console.log('✔ Created /apps/ routing aliases in dist/\n');
 
-// Copy and adjust root index.html to dist/index.html
-const rootIndexHtml = path.resolve('index.html');
-if (fs.existsSync(rootIndexHtml)) {
-  let htmlContent = fs.readFileSync(rootIndexHtml, 'utf8');
-  // Replace links like /apps/viewer/index.html with relative viewer/index.html
-  htmlContent = htmlContent.replace(/(?:\/|\.\/)?apps\/([^\/]+)\/index\.html/g, '$1/index.html');
-  fs.writeFileSync(path.join(rootDist, 'index.html'), htmlContent);
-  console.log('✔ Copied and updated root index.html to dist/index.html\n');
-}
+// Build root VictorShell 3D Studios main landing page into dist/ without emptying dist/
+console.log('Building root VictorShell 3D Studios main landing page...');
+execSync('npx vite build --emptyOutDir=false', {
+  stdio: 'inherit',
+  env: { ...process.env, USE_LOCAL_SDK: process.env.USE_LOCAL_SDK }
+});
+console.log('✔ Built root main landing page to dist/index.html\n');
 
 // Copy docs/ into dist/docs/
 const docsDir = path.resolve('docs');

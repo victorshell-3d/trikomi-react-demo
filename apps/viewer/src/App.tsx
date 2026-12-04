@@ -9,7 +9,7 @@ import { AnimationTimeline } from './components/AnimationTimeline';
 import { CameraViews } from './components/CameraViews';
 import { MeasurementOverlay } from './components/MeasurementOverlay';
 import { DiamondExtractor } from './components/DiamondExtractor';
-import { ViewerLandingPage, VictorShellThemeProvider } from '@trikomi/ui-kit';
+import { ViewerLandingPage, Product360LandingPage, VictorShellThemeProvider } from '@trikomi/ui-kit';
 import '@trikomi/ui-kit/styles.css';
 
 const App = observer(() => {
@@ -29,11 +29,20 @@ const App = observer(() => {
     viewerStore.setIsArActive(false);
   };
 
-  const isDemo = route.includes('demo') || route.includes('diamond-extractor') || route.includes('viewer');
+  const isDemo = route.includes('demo') || route.includes('diamond-extractor') || route.includes('viewer') && !route.includes('360-viewer');
+  const isProduct360 = route.includes('360-viewer');
 
   return (
     <VictorShellThemeProvider initialAccent="violet">
-      {!isDemo ? (
+      {isProduct360 ? (
+        <Product360LandingPage
+          onExploreDemo={() => {
+            window.location.hash = '#demo';
+          }}
+          exploreDemoHref="#demo"
+          theme="violet"
+        />
+      ) : !isDemo ? (
         <ViewerLandingPage
           onExploreDemo={() => {
             window.location.hash = '#demo';

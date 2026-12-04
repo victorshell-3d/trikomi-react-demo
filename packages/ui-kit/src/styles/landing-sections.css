@@ -23,14 +23,19 @@
 
 .vs-landing-hero__main {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 3.5rem;
   align-items: center;
   width: 100%;
 }
 
+.vs-landing-hero__content {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .vs-landing-hero--visual-left .vs-landing-hero__main {
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
 .vs-landing-hero--visual-left .vs-landing-hero__visual {
@@ -315,7 +320,12 @@
 
 @media (max-width: 1024px) {
   .vs-landing-hero__main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .vs-landing-overview__container {
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
   }
 }
@@ -330,8 +340,11 @@
 /* Hero Stats Bar */
 .vs-landing-hero__stats {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2rem;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.85rem 1.5rem;
   border-radius: var(--vs-radius-card);
   background: var(--vs-glass-subtle);
@@ -370,6 +383,8 @@
 .vs-landing-hero__visual {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vs-landing-hero__visual-frame {
@@ -662,13 +677,19 @@
   max-width: 1360px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 3.5rem;
   align-items: center;
 }
 
+.vs-landing-overview__content,
+.vs-landing-overview__visual {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .vs-landing-overview--reversed .vs-landing-overview__container {
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 }
 
 .vs-landing-overview--reversed .vs-landing-overview__visual {
@@ -1374,7 +1395,7 @@
   }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 480px) {
   .vs-landing-hero__title {
     font-size: 1.85rem;
   }
@@ -1399,6 +1420,11 @@
   .vs-landing-cta-card__secondary-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .vs-tour-hero-stage__scenes {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 }
 

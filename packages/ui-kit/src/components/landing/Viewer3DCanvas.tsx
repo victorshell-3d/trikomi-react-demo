@@ -215,7 +215,7 @@ export const ViewerHero3DCanvas: React.FC<ViewerHero3DCanvasProps> = ({
     window.addEventListener('resize', handleResize);
 
     // Animation Loop
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
@@ -544,7 +544,7 @@ export const ViewerPreviewStudio: React.FC<ViewerPreviewStudioProps> = ({
     resizeObserver.observe(container);
 
     // Animation Loop
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();

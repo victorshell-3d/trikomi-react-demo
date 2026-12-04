@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 
@@ -16,7 +16,7 @@ import path from 'path';
 const localSdkRoot = path.resolve(__dirname, '../trikomi/packages');
 const localCoreEntry = path.resolve(localSdkRoot, 'core/src/index.ts');
 
-const getDynamicAlias = (useLocalSdk: boolean) => (useLocalSdk ? {
+const getDynamicAlias = (useLocalSdk: boolean): Record<string, string> => (useLocalSdk ? {
   '@trikomi/core/8thwall': path.resolve(localSdkRoot, '8thwall/src/index.ts'),
   '@trikomi/core/sportswear': path.resolve(localSdkRoot, 'sportswear/src/index.ts'),
   '@trikomi/core/face-mocap': path.resolve(localSdkRoot, 'face-mocap/src/index.ts'),
@@ -29,9 +29,9 @@ const getDynamicAlias = (useLocalSdk: boolean) => (useLocalSdk ? {
   '@runtime-sdk/core': path.resolve(__dirname, '../trikomi-runtime/packages/core/src/index.ts')
 } : {});
 
-const serveSecurityTxtPlugin = () => ({
+const serveSecurityTxtPlugin = (): Plugin => ({
   name: 'serve-security-txt',
-  configureServer(server) {
+  configureServer(server: ViteDevServer) {
     server.middlewares.use((req, res, next) => {
       if (req.url === '/packages/core/dist/security.txt') {
         const targetPath = path.resolve(__dirname, '../trikomi/packages/core/dist/security.txt');
@@ -47,10 +47,10 @@ const serveSecurityTxtPlugin = () => ({
   }
 });
 
-const appRouteRewritePlugin = () => ({
+const appRouteRewritePlugin = (): Plugin => ({
   name: 'app-route-rewrite',
-  configureServer(server) {
-    server.middlewares.use((req, res, next) => {
+  configureServer(server: ViteDevServer) {
+    server.middlewares.use((req, _res, next) => {
       const apps = [
         'jewelry-configurator',
         'eyewear-tryon',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { VictorShellBrandFooter } from './VictorShellBrandFooter';
-import victorshellLogoUrl from '../../assets/victorshell-logo.png';
+import { VictorShellLogo } from './VictorShellLogo';
 
 export interface SportswearLandingPageProps {
   /** Callback to launch the actual 3D Sportswear Configurator application. */
@@ -181,11 +181,8 @@ export const SportswearLandingPage: React.FC<SportswearLandingPageProps> = ({
               aria-label="VictorShell"
               data-testid="sportswear-header-logo-link"
             >
-              <img
-                src={victorshellLogoUrl}
-                alt="VictorShell"
-                width={369}
-                height={84}
+              <VictorShellLogo
+                variant="navbar"
                 className="tk-sw-brand__logo"
                 data-testid="sportswear-header-logo"
               />
@@ -342,11 +339,8 @@ export const SportswearLandingPage: React.FC<SportswearLandingPageProps> = ({
           <div className="tk-sw-mobile-drawer__panel">
             <div className="tk-sw-mobile-drawer__header">
               <div className="tk-sw-brand">
-                <img
-                  src={victorshellLogoUrl}
-                  alt="VictorShell"
-                  width={369}
-                  height={84}
+                <VictorShellLogo
+                  variant="mobile"
                   className="tk-sw-brand__logo"
                   data-testid="sportswear-drawer-header-logo"
                 />

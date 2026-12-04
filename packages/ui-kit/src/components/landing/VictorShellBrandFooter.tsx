@@ -1,5 +1,5 @@
 import React from 'react';
-import victorshellLogoUrl from '../../assets/victorshell-logo.png';
+import { VictorShellLogo } from './VictorShellLogo';
 
 export interface VictorShellSocialLink {
   id: 'linkedin' | 'github' | 'youtube' | 'twitter' | 'facebook';
@@ -114,11 +114,8 @@ export const VictorShellBrandFooter: React.FC<VictorShellBrandFooterProps> = ({
               aria-label="VictorShell Official Website"
               data-testid={logoLinkTestId}
             >
-              <img
-                src={victorshellLogoUrl}
-                alt="VictorShell"
-                width={369}
-                height={84}
+              <VictorShellLogo
+                variant="footer"
                 className="vs-brand-footer__logo"
                 data-testid={logoTestId}
               />

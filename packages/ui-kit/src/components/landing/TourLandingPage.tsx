@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ProductLandingTemplate } from './ProductLandingTemplate';
+import { VictorShellBrandFooter } from './VictorShellBrandFooter';
 import { Hero3DCanvas } from './Hero3DCanvas';
 import type { FeatureItem } from './LandingFeatures';
 import type { BenefitItem } from './LandingBenefits';
@@ -471,6 +472,19 @@ export const TourLandingPage: React.FC<TourLandingPageProps> = ({
         },
         note: 'Instant client-side rendering · WebGPU / WebGL2 · Responsive on all devices'
       }}
+      footer={
+        <VictorShellBrandFooter
+          id="footer"
+          ariaLabel="Site Footer"
+          socialHeading="Connect with VictorShell"
+          copyrightText="© 2026 VictorShell. All rights reserved."
+          footerTestId="tour-footer"
+          logoLinkTestId="tour-footer-logo-link"
+          logoTestId="tour-footer-logo"
+          copyrightTestId="tour-footer-copyright"
+          socialTestIdPrefix="tour-footer-social"
+        />
+      }
     >
       {/* 9. Dedicated Virtual Verticals Use Cases Section */}
       <section className="vs-landing-use-cases" id="use-cases" data-testid="tour-use-cases-section">
