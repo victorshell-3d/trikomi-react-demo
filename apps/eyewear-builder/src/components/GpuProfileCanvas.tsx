@@ -13,6 +13,8 @@ const FRAG_SRC = `
 precision highp float;
 
 uniform vec2 u_resolution;
+uniform vec2 u_pan;
+uniform float u_zoom;
 uniform float u_lensWidth;
 uniform float u_lensHeight;
 uniform float u_bridgeWidth;
@@ -28,15 +30,14 @@ float sdRoundBox(vec2 p, vec2 b, float r) {
 }
 
 void main() {
-  // Map pixel coordinates to millimeter space centered at (0, 0)
-  // 180mm fits across the smaller dimension
-  float scale = 180.0 / min(u_resolution.x, u_resolution.y);
-  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) * scale;
+  // Map pixel coordinates to millimeter space centered at u_pan
+  float scale = (180.0 / min(u_resolution.x, u_resolution.y)) / max(u_zoom, 0.1);
+  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) * scale + u_pan;
 
-  // Subtle millimeter grid
-  vec2 grid10 = abs(fract(p / 10.0 - 0.5) - 0.5) / (fwidth(p / 10.0) + 1e-4);
+  // Subtle millimeter grid (using scale instead of fwidth for universal WebGL1 compatibility)
+  vec2 grid10 = abs(fract(p / 10.0 - 0.5) - 0.5) / max(scale * 0.1, 1e-4);
   float line10 = 1.0 - min(min(grid10.x, grid10.y), 1.0);
-  vec2 axis = abs(p) / (fwidth(p) + 1e-4);
+  vec2 axis = abs(p) / max(scale, 1e-4);
   float axisLine = 1.0 - min(min(axis.x, axis.y), 1.0);
 
   vec3 bg = vec3(0.035, 0.051, 0.078);
@@ -92,13 +93,7 @@ function hexToRgb(hex: string): [number, number, number] {
 
 export const GpuProfileCanvas: React.FC = observer(() => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dragRef = useRef<{ active: boolean; startX: number; startY: number; startW: number; startH: number }>({
-    active: false,
-    startX: 0,
-    startY: 0,
-    startW: 50,
-    startH: 42
-  });
+  const viewRef = useRef({ panX: 0, panY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -128,6 +123,8 @@ export const GpuProfileCanvas: React.FC = observer(() => {
 
     const locs = {
       res: gl.getUniformLocation(prog, 'u_resolution'),
+      pan: gl.getUniformLocation(prog, 'u_pan'),
+      zoom: gl.getUniformLocation(prog, 'u_zoom'),
       lensWidth: gl.getUniformLocation(prog, 'u_lensWidth'),
       lensHeight: gl.getUniformLocation(prog, 'u_lensHeight'),
       bridgeWidth: gl.getUniformLocation(prog, 'u_bridgeWidth'),
@@ -149,6 +146,8 @@ export const GpuProfileCanvas: React.FC = observer(() => {
       }
       gl.viewport(0, 0, w, h);
       gl.uniform2f(locs.res, w, h);
+      gl.uniform2f(locs.pan, viewRef.current.panX, viewRef.current.panY);
+      gl.uniform1f(locs.zoom, viewRef.current.zoom);
       gl.uniform1f(locs.lensWidth, eyewearStore.lensWidth);
       gl.uniform1f(locs.lensHeight, eyewearStore.lensHeight);
       gl.uniform1f(locs.bridgeWidth, eyewearStore.bridgeWidth);
@@ -165,7 +164,18 @@ export const GpuProfileCanvas: React.FC = observer(() => {
     };
 
     rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      viewRef.current.zoom = Math.min(6.0, Math.max(0.3, viewRef.current.zoom * factor));
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      canvas.removeEventListener('wheel', onWheel);
+    };
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -193,13 +203,95 @@ export const GpuProfileCanvas: React.FC = observer(() => {
 
   return (
     <div className="pane pane-left">
-      <div className="pane-label">GPU SDF Profile Canvas (Drag to resize lens)</div>
+      <div className="pane-label">GPU SDF Profile Canvas (Ctrl+Shift+Drag to pan, Scroll to zoom)</div>
+      <div
+        style={{
+          position: 'absolute',
+          top: 12,
+          right: 12,
+          zIndex: 10,
+          display: 'flex',
+          gap: 6
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            viewRef.current.zoom = Math.max(0.3, viewRef.current.zoom * 0.85);
+          }}
+          style={{
+            padding: '4px 9px',
+            borderRadius: 6,
+            border: '1px solid rgba(148,163,184,0.25)',
+            background: 'rgba(15,23,42,0.85)',
+            color: '#e2e8f0',
+            fontSize: 12,
+            cursor: 'pointer'
+          }}
+        >
+          -
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            viewRef.current.zoom = Math.min(6.0, viewRef.current.zoom * 1.15);
+          }}
+          style={{
+            padding: '4px 9px',
+            borderRadius: 6,
+            border: '1px solid rgba(148,163,184,0.25)',
+            background: 'rgba(15,23,42,0.85)',
+            color: '#e2e8f0',
+            fontSize: 12,
+            cursor: 'pointer'
+          }}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            viewRef.current.zoom = 1;
+            viewRef.current.panX = 0;
+            viewRef.current.panY = 0;
+          }}
+          style={{
+            padding: '4px 9px',
+            borderRadius: 6,
+            border: '1px solid rgba(148,163,184,0.25)',
+            background: 'rgba(15,23,42,0.85)',
+            color: '#e2e8f0',
+            fontSize: 11,
+            cursor: 'pointer'
+          }}
+        >
+          Reset View
+        </button>
+      </div>
       <canvas
         ref={canvasRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        style={{ width: '100%', height: '100%', display: 'block', cursor: 'crosshair' }}
+        onPointerDown={(e) => {
+          if (!e.ctrlKey || !e.shiftKey) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          viewRef.current.dragging = true;
+          viewRef.current.lastX = e.clientX;
+          viewRef.current.lastY = e.clientY;
+        }}
+        onPointerMove={(e) => {
+          if (!viewRef.current.dragging || !canvasRef.current) return;
+          const dx = e.clientX - viewRef.current.lastX;
+          const dy = e.clientY - viewRef.current.lastY;
+          viewRef.current.lastX = e.clientX;
+          viewRef.current.lastY = e.clientY;
+          const minDim = Math.min(canvasRef.current.clientWidth, canvasRef.current.clientHeight) || 1;
+          const mmPerPx = (180.0 / minDim) / viewRef.current.zoom;
+          viewRef.current.panX -= dx * mmPerPx;
+          viewRef.current.panY += dy * mmPerPx;
+        }}
+        onPointerUp={() => {
+          viewRef.current.dragging = false;
+        }}
+        style={{ width: '100%', height: '100%', display: 'block', cursor: 'grab' }}
       />
       <div className="controls-bar">
         <label className="control-item">
