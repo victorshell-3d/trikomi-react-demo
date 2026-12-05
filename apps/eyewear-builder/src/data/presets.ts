@@ -7,6 +7,7 @@ export interface FramePreset {
   thumbPaths: { d: string; role: 'frame' | 'lens' | 'detail' }[];
   lensPoints: PathPoint[];
   framePoints: PathPoint[];
+  rimCenterX: number;
   hasSeparateBridge: boolean;
   bridgePoints?: PathPoint[];
 }
@@ -122,11 +123,39 @@ function makeFramePreset(
   lensD: string,
   cx: number,
   cy: number,
-  thumbPaths: FramePreset['thumbPaths'],
-  hasSeparateBridge = true
+  thumbPaths: FramePreset['thumbPaths']
 ): FramePreset {
   const lensPoints = svgPathToPathPoints(lensD, 0.42, cx, cy);
-  const framePoints = offsetOutward(lensPoints, 3.2);
+  const framePaths = thumbPaths.filter((p) => p.role === 'frame');
+  const framePath = framePaths[framePaths.length - 1]?.d || lensD;
+  const allFramePts = svgPathToPathPoints(framePath, 0.42, 0, 0);
+  const rightHalf = allFramePts.filter((p) => p.x >= -0.05);
+  let framePoints = rightHalf.length >= 3 ? rightHalf : allFramePts;
+
+  // Ensure start and end meet x = 0 cleanly for symmetrical mirroring
+  if (framePoints.length >= 3) {
+    const first = framePoints[0];
+    const last = framePoints[framePoints.length - 1];
+    const topBridgeY = id === 'round' ? 8.0 : first.y;
+    const botBridgeY = id === 'round' ? 4.5 : last.y;
+    const bridgeOutDx = id === 'round' ? 4.5 : 0;
+    const bridgeOutDy = id === 'round' ? -1.5 : 0;
+    if (Math.abs(first.x) > 0.1) {
+      framePoints = [
+        { x: 0, y: topBridgeY, type: id === 'round' ? 'smooth' : 'corner', inDx: 0, inDy: 0, outDx: bridgeOutDx, outDy: bridgeOutDy },
+        ...framePoints
+      ];
+    }
+    if (Math.abs(last.x) > 0.1) {
+      framePoints = [
+        ...framePoints,
+        { x: 0, y: botBridgeY, type: id === 'round' ? 'smooth' : 'corner', inDx: bridgeOutDx, inDy: bridgeOutDy, outDx: 0, outDy: 0 }
+      ];
+    }
+    framePoints[0] = { ...framePoints[0], inDx: 0, inDy: 0 };
+    framePoints[framePoints.length - 1] = { ...framePoints[framePoints.length - 1], outDx: 0, outDy: 0 };
+  }
+
   return {
     id,
     name,
@@ -134,8 +163,8 @@ function makeFramePreset(
     thumbPaths,
     lensPoints,
     framePoints,
-    hasSeparateBridge,
-    bridgePoints: hasSeparateBridge ? DEFAULT_BRIDGE : undefined
+    rimCenterX: cx * 0.42,
+    hasSeparateBridge: false
   };
 }
 

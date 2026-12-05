@@ -23,6 +23,7 @@ export interface EyewearParams {
   lensTint: string;
   lensOpacity: number;    // 0.05 - 0.90
   frameCrop: number;      // 0.00 - 0.85 (crop frame from bottom)
+  presetRimCenterX?: number | null;
   lensPoints: PathPoint[];
   framePoints: PathPoint[];
   templePoints: PathPoint[];
@@ -81,7 +82,7 @@ function createDefaultTemplePoints(len: number, rimT: number): PathPoint[] {
   ];
 }
 
-function createOffsetFramePoints(lensPts: PathPoint[], rimT: number, bridgeW = 18, lensH = 42): PathPoint[] {
+export function createOffsetFramePoints(lensPts: PathPoint[], rimT: number, bridgeW = 18, lensH = 42): PathPoint[] {
   let cx = 0;
   let cy = 0;
   for (const p of lensPts) {
@@ -170,6 +171,7 @@ class EyewearStore {
   lensTint = '#38bdf8';
   lensOpacity = 0.3;
   frameCrop = 0;
+  presetRimCenterX: number | null = null;
 
   lensPoints: PathPoint[] = createDefaultLensPoints(50, 42, 0.28);
   framePoints: PathPoint[] = createOffsetFramePoints(createDefaultLensPoints(50, 42, 0.28), 3.2);
@@ -319,9 +321,10 @@ class EyewearStore {
     this.pushHistory();
   }
 
-  applyFramePreset(lensPts: PathPoint[], framePts: PathPoint[]) {
+  applyFramePreset(lensPts: PathPoint[], framePts: PathPoint[], rimCenterX?: number) {
     this.lensPoints = lensPts.map((p) => ({ ...p }));
     this.framePoints = framePts.map((p) => ({ ...p }));
+    this.presetRimCenterX = rimCenterX ?? null;
     this.pointsVersion++;
     this.pushHistory();
   }
@@ -343,6 +346,7 @@ class EyewearStore {
     this.lensTint = '#38bdf8';
     this.lensOpacity = 0.3;
     this.frameCrop = 0;
+    this.presetRimCenterX = null;
     this.lensPoints = createDefaultLensPoints(50, 42, 0.28);
     this.framePoints = createOffsetFramePoints(this.lensPoints, 3.2);
     this.templePoints = createDefaultTemplePoints(142, 3.2);

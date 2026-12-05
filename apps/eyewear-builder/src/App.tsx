@@ -100,7 +100,7 @@ export const App: React.FC = observer(() => {
             key={fp.id}
             type="button"
             title={fp.name}
-            onClick={() => eyewearStore.applyFramePreset(fp.lensPoints, fp.framePoints)}
+            onClick={() => eyewearStore.applyFramePreset(fp.lensPoints, fp.framePoints, fp.rimCenterX)}
             style={{
               display: 'flex',
               alignItems: 'center',

@@ -55,6 +55,16 @@ export class EyewearBuilder {
     });
   }
 
+  reversePoints(points: PathPoint[]): PathPoint[] {
+    return [...points].reverse().map((p) => ({
+      ...p,
+      inDx: p.outDx,
+      inDy: p.outDy,
+      outDx: p.inDx,
+      outDy: p.inDy
+    }));
+  }
+
   mirrorPoints(points: PathPoint[]): PathPoint[] {
     return [...points].reverse().map((p) => ({
       ...p,
@@ -161,20 +171,29 @@ export class EyewearBuilder {
       transmission: 0.6
     });
 
-    const rimCenterX = bridgeW * 0.5 + rimT + lensW * 0.5;
+    const rimCenterX =
+      params.presetRimCenterX != null
+        ? params.presetRimCenterX * MM_TO_VIEWER
+        : bridgeW * 0.5 + rimT + lensW * 0.5;
     const templeThickness = rimT * 0.85;
 
     // Build unified symmetrical front frame (right half + mirrored left half) with both lens holes
     const leftFramePoints = this.mirrorPoints(params.framePoints);
-    const fullFramePoints = [...params.framePoints, ...leftFramePoints];
+    let fullFramePoints = [...params.framePoints, ...leftFramePoints];
+    const outerSample = this.shapeFromPoints(fullFramePoints).getPoints(16);
+    if (THREE.ShapeUtils.isClockWise(outerSample)) {
+      fullFramePoints = this.reversePoints(fullFramePoints);
+    }
     const fullFrameShape = this.shapeFromPoints(fullFramePoints);
 
     [-1, 1].forEach((side) => {
       const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
-      const hole = this.createLensShape(
-        sideLensPoints.map((p) => ({ ...p, x: p.x + side * (rimCenterX / MM_TO_VIEWER) }))
-      );
-      fullFrameShape.holes.push(hole);
+      let shifted = sideLensPoints.map((p) => ({ ...p, x: p.x + side * (rimCenterX / MM_TO_VIEWER) }));
+      const holeSample = this.shapeFromPoints(shifted).getPoints(16);
+      if (!THREE.ShapeUtils.isClockWise(holeSample)) {
+        shifted = this.reversePoints(shifted);
+      }
+      fullFrameShape.holes.push(this.createLensShape(shifted));
     });
 
     const frameGeo = new THREE.ExtrudeGeometry(fullFrameShape, {

@@ -151,7 +151,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             y: ch * 0.5 - (yMm - viewRef.current.panY) / mmPerPx
           });
 
-          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const rimCenterX =
+            eyewearStore.presetRimCenterX ??
+            eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
           const bridgeY = eyewearStore.lensHeight * 0.25;
           const templeOffsetX = -eyewearStore.templeLength * 0.5;
           const templeOffsetY = -52;
@@ -489,7 +491,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           const ch = overlay.clientHeight;
           const minDim = Math.min(cw, ch) || 1;
           const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
-          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const rimCenterX =
+            eyewearStore.presetRimCenterX ??
+            eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
           const bridgeY = eyewearStore.lensHeight * 0.25;
           const templeOffsetX = -eyewearStore.templeLength * 0.5;
           const templeOffsetY = -52;
@@ -530,7 +534,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
           const worldX = (sx - cw * 0.5) * mmPerPx + viewRef.current.panX;
           const worldY = (ch * 0.5 - sy) * mmPerPx + viewRef.current.panY;
-          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const rimCenterX =
+            eyewearStore.presetRimCenterX ??
+            eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
           const bridgeY = eyewearStore.lensHeight * 0.25;
           const templeOffsetX = -eyewearStore.templeLength * 0.5;
           const templeOffsetY = -52;
