@@ -10,7 +10,7 @@ export interface PathPoint {
   outDy: number;
 }
 
-export type ShapeKind = 'lens' | 'bridge' | 'temple';
+export type ShapeKind = 'lens' | 'frame' | 'bridge' | 'temple';
 
 export interface EyewearParams {
   lensWidth: number;      // mm (38 - 64)
@@ -23,6 +23,7 @@ export interface EyewearParams {
   lensTint: string;
   lensOpacity: number;    // 0.05 - 0.90
   lensPoints: PathPoint[];
+  framePoints: PathPoint[];
   bridgePoints: PathPoint[];
   templePoints: PathPoint[];
 }
@@ -80,6 +81,25 @@ function createDefaultTemplePoints(len: number, rimT: number): PathPoint[] {
   ];
 }
 
+function createOffsetFramePoints(lensPts: PathPoint[], rimT: number): PathPoint[] {
+  let cx = 0;
+  let cy = 0;
+  for (const p of lensPts) {
+    cx += p.x;
+    cy += p.y;
+  }
+  cx /= lensPts.length || 1;
+  cy /= lensPts.length || 1;
+  return lensPts.map((p) => {
+    const theta = Math.atan2(p.y - cy, p.x - cx);
+    return {
+      ...p,
+      x: p.x + rimT * Math.cos(theta),
+      y: p.y + rimT * Math.sin(theta)
+    };
+  });
+}
+
 function scalePoints(pts: PathPoint[], sx: number, sy: number): PathPoint[] {
   return pts.map((p) => ({
     ...p,
@@ -104,6 +124,7 @@ class EyewearStore {
   lensOpacity = 0.3;
 
   lensPoints: PathPoint[] = createDefaultLensPoints(50, 42, 0.28);
+  framePoints: PathPoint[] = createOffsetFramePoints(createDefaultLensPoints(50, 42, 0.28), 3.2);
   bridgePoints: PathPoint[] = createDefaultBridgePoints(18, 3.2);
   templePoints: PathPoint[] = createDefaultTemplePoints(142, 3.2);
   pointsVersion = 0;
@@ -118,6 +139,7 @@ class EyewearStore {
 
   private getShapeArray(shape: ShapeKind): PathPoint[] {
     if (shape === 'lens') return this.lensPoints;
+    if (shape === 'frame') return this.framePoints;
     if (shape === 'bridge') return this.bridgePoints;
     return this.templePoints;
   }
@@ -133,6 +155,7 @@ class EyewearStore {
       lensTint: this.lensTint,
       lensOpacity: this.lensOpacity,
       lensPoints: this.lensPoints.map((p) => ({ ...p })),
+      framePoints: this.framePoints.map((p) => ({ ...p })),
       bridgePoints: this.bridgePoints.map((p) => ({ ...p })),
       templePoints: this.templePoints.map((p) => ({ ...p }))
     };
@@ -148,6 +171,7 @@ class EyewearStore {
     this.lensTint = s.lensTint;
     this.lensOpacity = s.lensOpacity;
     this.lensPoints = s.lensPoints.map((p) => ({ ...p }));
+    this.framePoints = s.framePoints.map((p) => ({ ...p }));
     this.bridgePoints = s.bridgePoints.map((p) => ({ ...p }));
     this.templePoints = s.templePoints.map((p) => ({ ...p }));
     this.pointsVersion++;
@@ -186,9 +210,15 @@ class EyewearStore {
 
   setParam<K extends keyof EyewearParams>(key: K, value: EyewearParams[K]) {
     if (key === 'lensWidth' && typeof value === 'number' && this.lensWidth > 0) {
-      this.lensPoints = scalePoints(this.lensPoints, value / this.lensWidth, 1);
+      const sx = value / this.lensWidth;
+      this.lensPoints = scalePoints(this.lensPoints, sx, 1);
+      this.framePoints = scalePoints(this.framePoints, sx, 1);
     } else if (key === 'lensHeight' && typeof value === 'number' && this.lensHeight > 0) {
-      this.lensPoints = scalePoints(this.lensPoints, 1, value / this.lensHeight);
+      const sy = value / this.lensHeight;
+      this.lensPoints = scalePoints(this.lensPoints, 1, sy);
+      this.framePoints = scalePoints(this.framePoints, 1, sy);
+    } else if (key === 'rimThickness' && typeof value === 'number') {
+      this.framePoints = createOffsetFramePoints(this.lensPoints, value);
     } else if (key === 'bridgeWidth' && typeof value === 'number' && this.bridgeWidth > 0) {
       this.bridgePoints = scalePoints(this.bridgePoints, value / this.bridgeWidth, 1);
     } else if (key === 'templeLength' && typeof value === 'number' && this.templeLength > 0) {
@@ -256,6 +286,7 @@ class EyewearStore {
     this.lensTint = '#38bdf8';
     this.lensOpacity = 0.3;
     this.lensPoints = createDefaultLensPoints(50, 42, 0.28);
+    this.framePoints = createOffsetFramePoints(this.lensPoints, 3.2);
     this.bridgePoints = createDefaultBridgePoints(18, 3.2);
     this.templePoints = createDefaultTemplePoints(142, 3.2);
     this.pointsVersion++;

@@ -70,9 +70,8 @@ export class EyewearBuilder {
     return this.shapeFromPoints(lensPoints);
   }
 
-  createRimShape(lensPoints: PathPoint[], rimThicknessMm: number): THREE.Shape {
-    const outerPoints = this.offsetPointsOutward(lensPoints, rimThicknessMm);
-    const outer = this.shapeFromPoints(outerPoints);
+  createRimShape(framePoints: PathPoint[], lensPoints: PathPoint[]): THREE.Shape {
+    const outer = this.shapeFromPoints(framePoints);
     const hole = this.createLensShape(lensPoints);
     outer.holes.push(hole);
     return outer;
@@ -116,8 +115,9 @@ export class EyewearBuilder {
 
     [-1, 1].forEach((side) => {
       const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
+      const sideFramePoints = side === -1 ? this.mirrorPoints(params.framePoints) : params.framePoints;
 
-      const rimShape = this.createRimShape(sideLensPoints, params.rimThickness);
+      const rimShape = this.createRimShape(sideFramePoints, sideLensPoints);
       const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
         depth: this.depth,
         bevelEnabled: true,
