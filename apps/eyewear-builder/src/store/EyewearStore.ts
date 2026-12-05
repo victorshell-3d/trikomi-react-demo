@@ -109,8 +109,74 @@ class EyewearStore {
   templePoints: Point2D[] = createDefaultTemplePoints(142, 3.2);
   pointsVersion = 0;
 
+  private history: Omit<EyewearParams, 'cornerRadius'>[] = [];
+  private historyIndex = -1;
+
   constructor() {
     makeAutoObservable(this);
+    this.pushHistory();
+  }
+
+  private createSnapshot(): Omit<EyewearParams, 'cornerRadius'> {
+    return {
+      lensWidth: this.lensWidth,
+      lensHeight: this.lensHeight,
+      bridgeWidth: this.bridgeWidth,
+      rimThickness: this.rimThickness,
+      templeLength: this.templeLength,
+      frameColor: this.frameColor,
+      lensTint: this.lensTint,
+      lensOpacity: this.lensOpacity,
+      lensPoints: this.lensPoints.map((p) => ({ ...p })),
+      bridgePoints: this.bridgePoints.map((p) => ({ ...p })),
+      templePoints: this.templePoints.map((p) => ({ ...p }))
+    };
+  }
+
+  private applySnapshot(s: Omit<EyewearParams, 'cornerRadius'>) {
+    this.lensWidth = s.lensWidth;
+    this.lensHeight = s.lensHeight;
+    this.bridgeWidth = s.bridgeWidth;
+    this.rimThickness = s.rimThickness;
+    this.templeLength = s.templeLength;
+    this.frameColor = s.frameColor;
+    this.lensTint = s.lensTint;
+    this.lensOpacity = s.lensOpacity;
+    this.lensPoints = s.lensPoints.map((p) => ({ ...p }));
+    this.bridgePoints = s.bridgePoints.map((p) => ({ ...p }));
+    this.templePoints = s.templePoints.map((p) => ({ ...p }));
+    this.pointsVersion++;
+  }
+
+  get canUndo() {
+    return this.historyIndex > 0;
+  }
+
+  get canRedo() {
+    return this.historyIndex < this.history.length - 1;
+  }
+
+  pushHistory() {
+    const snap = this.createSnapshot();
+    this.history = this.history.slice(0, this.historyIndex + 1);
+    this.history.push(snap);
+    if (this.history.length > 50) {
+      this.history.shift();
+    } else {
+      this.historyIndex++;
+    }
+  }
+
+  undo() {
+    if (!this.canUndo) return;
+    this.historyIndex--;
+    this.applySnapshot(this.history[this.historyIndex]);
+  }
+
+  redo() {
+    if (!this.canRedo) return;
+    this.historyIndex++;
+    this.applySnapshot(this.history[this.historyIndex]);
   }
 
   setParam<K extends keyof EyewearParams>(key: K, value: EyewearParams[K]) {
@@ -158,6 +224,7 @@ class EyewearStore {
     this.bridgePoints = createDefaultBridgePoints(18, 3.2);
     this.templePoints = createDefaultTemplePoints(142, 3.2);
     this.pointsVersion++;
+    this.pushHistory();
   }
 }
 

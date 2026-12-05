@@ -458,6 +458,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           }
         }}
         onPointerUp={() => {
+          if (activePointRef.current) {
+            eyewearStore.pushHistory();
+          }
           viewRef.current.dragging = false;
           activePointRef.current = null;
         }}
