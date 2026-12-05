@@ -291,45 +291,39 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           const leftLensPts = mirrorPts(eyewearStore.lensPoints);
           const leftFramePts = mirrorPts(eyewearStore.framePoints);
 
-          // Left & Right Lens fill + Rim fill
+          // Left & Right Lens fill
           [
-            { rx: -rimCenterX, inner: leftLensPts, outer: leftFramePts },
-            { rx: rimCenterX, inner: eyewearStore.lensPoints, outer: eyewearStore.framePoints }
-          ].forEach(({ rx, inner, outer }) => {
+            { rx: -rimCenterX, inner: leftLensPts },
+            { rx: rimCenterX, inner: eyewearStore.lensPoints }
+          ].forEach(({ rx, inner }) => {
             ctx.beginPath();
             tracePoints(inner, rx, 0);
             ctx.fillStyle = eyewearStore.lensTint;
             ctx.globalAlpha = eyewearStore.lensOpacity;
             ctx.fill();
             ctx.globalAlpha = 1;
-
-            ctx.save();
-            if (eyewearStore.frameCrop > 0) {
-              const minY = Math.min(...outer.map((p) => p.y));
-              const maxY = Math.max(...outer.map((p) => p.y));
-              const cutY = minY + (maxY - minY) * eyewearStore.frameCrop;
-              const cutScreenY = toScreen(0, cutY).y;
-              ctx.beginPath();
-              ctx.rect(0, 0, cw, cutScreenY);
-              ctx.clip();
-            }
-            ctx.beginPath();
-            tracePoints(outer, rx, 0);
-            tracePoints(inner, rx, 0);
-            ctx.fillStyle = eyewearStore.frameColor;
-            ctx.globalAlpha = 0.85;
-            ctx.fill('evenodd');
-            ctx.globalAlpha = 1;
-            ctx.restore();
           });
 
-          // Bridge fill
+          // Unified Symmetrical Frame fill (outer = framePoints + leftFramePts at x=0, holes = left & right lenses)
+          ctx.save();
+          if (eyewearStore.frameCrop > 0) {
+            const minY = Math.min(...eyewearStore.framePoints.map((p) => p.y));
+            const maxY = Math.max(...eyewearStore.framePoints.map((p) => p.y));
+            const cutY = minY + (maxY - minY) * eyewearStore.frameCrop;
+            const cutScreenY = toScreen(0, cutY).y;
+            ctx.beginPath();
+            ctx.rect(0, 0, cw, cutScreenY);
+            ctx.clip();
+          }
           ctx.beginPath();
-          tracePoints(eyewearStore.bridgePoints, 0, bridgeY);
+          tracePoints([...eyewearStore.framePoints, ...leftFramePts], 0, 0);
+          tracePoints(leftLensPts, -rimCenterX, 0);
+          tracePoints(eyewearStore.lensPoints, rimCenterX, 0);
           ctx.fillStyle = eyewearStore.frameColor;
           ctx.globalAlpha = 0.85;
-          ctx.fill();
+          ctx.fill('evenodd');
           ctx.globalAlpha = 1;
+          ctx.restore();
 
           // Temple fill
           ctx.beginPath();
@@ -342,11 +336,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           // Left & Right Lens (cyan)
           drawShapePath(leftLensPts, -rimCenterX, 0, '#38bdf8', false);
           drawShapePath(eyewearStore.lensPoints, rimCenterX, 0, '#38bdf8', true, 'lens');
-          // Left & Right Frame Outer Boundary (violet)
-          drawShapePath(leftFramePts, -rimCenterX, 0, '#a855f7', false);
-          drawShapePath(eyewearStore.framePoints, rimCenterX, 0, '#a855f7', true, 'frame');
-          // Bridge (amber)
-          drawShapePath(eyewearStore.bridgePoints, 0, bridgeY, '#f59e0b', true, 'bridge');
+          // Left & Right Frame Outer Boundary (violet, unified at x = 0)
+          drawShapePath(leftFramePts, 0, 0, '#a855f7', false);
+          drawShapePath(eyewearStore.framePoints, 0, 0, '#a855f7', true, 'frame');
           // Temple (emerald, shown below front view)
           drawShapePath(eyewearStore.templePoints, templeOffsetX, templeOffsetY, '#10b981', true, 'temple');
         }
@@ -515,8 +507,7 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           };
 
           if (tryRemove(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
-          if (tryRemove(eyewearStore.framePoints, rimCenterX, 0, 'frame')) return;
-          if (tryRemove(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+          if (tryRemove(eyewearStore.framePoints, 0, 0, 'frame')) return;
           tryRemove(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
         }}
         onPointerDown={(e) => {
@@ -570,8 +561,7 @@ export const GpuProfileCanvas: React.FC = observer(() => {
               return false;
             };
             if (tryInsert(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
-            if (tryInsert(eyewearStore.framePoints, rimCenterX, 0, 'frame')) return;
-            if (tryInsert(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+            if (tryInsert(eyewearStore.framePoints, 0, 0, 'frame')) return;
             tryInsert(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
             return;
           }
@@ -614,8 +604,7 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           };
 
           if (hitTest(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
-          if (hitTest(eyewearStore.framePoints, rimCenterX, 0, 'frame')) return;
-          if (hitTest(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+          if (hitTest(eyewearStore.framePoints, 0, 0, 'frame')) return;
           hitTest(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
         }}
         onPointerMove={(e) => {
@@ -651,11 +640,8 @@ export const GpuProfileCanvas: React.FC = observer(() => {
               ox = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
               pts = eyewearStore.lensPoints;
             } else if (shape === 'frame') {
-              ox = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+              ox = 0;
               pts = eyewearStore.framePoints;
-            } else if (shape === 'bridge') {
-              oy = eyewearStore.lensHeight * 0.25;
-              pts = eyewearStore.bridgePoints;
             } else {
               ox = -eyewearStore.templeLength * 0.5;
               oy = -52;
@@ -668,7 +654,8 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             const localY = worldY - oy;
 
             if (part === 'anchor') {
-              eyewearStore.updatePoint(shape, index, { x: localX, y: localY });
+              const lockX = shape === 'frame' && (index === 0 || index === pts.length - 1);
+              eyewearStore.updatePoint(shape, index, { x: lockX ? 0 : localX, y: localY });
             } else if (part === 'in') {
               const dx = localX - pt.x;
               const dy = localY - pt.y;

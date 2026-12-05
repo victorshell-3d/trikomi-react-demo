@@ -10,7 +10,7 @@ export interface PathPoint {
   outDy: number;
 }
 
-export type ShapeKind = 'lens' | 'frame' | 'bridge' | 'temple';
+export type ShapeKind = 'lens' | 'frame' | 'temple';
 
 export interface EyewearParams {
   lensWidth: number;      // mm (38 - 64)
@@ -25,7 +25,6 @@ export interface EyewearParams {
   frameCrop: number;      // 0.00 - 0.85 (crop frame from bottom)
   lensPoints: PathPoint[];
   framePoints: PathPoint[];
-  bridgePoints: PathPoint[];
   templePoints: PathPoint[];
 }
 
@@ -82,7 +81,7 @@ function createDefaultTemplePoints(len: number, rimT: number): PathPoint[] {
   ];
 }
 
-function createOffsetFramePoints(lensPts: PathPoint[], rimT: number): PathPoint[] {
+function createOffsetFramePoints(lensPts: PathPoint[], rimT: number, bridgeW = 18, lensH = 42): PathPoint[] {
   let cx = 0;
   let cy = 0;
   for (const p of lensPts) {
@@ -91,14 +90,61 @@ function createOffsetFramePoints(lensPts: PathPoint[], rimT: number): PathPoint[
   }
   cx /= lensPts.length || 1;
   cy /= lensPts.length || 1;
-  return lensPts.map((p) => {
+  const rimCenterX = bridgeW * 0.5 + rimT + (lensPts.reduce((m, p) => Math.max(m, p.x), 0) - lensPts.reduce((m, p) => Math.min(m, p.x), 0)) * 0.5;
+  const bridgeTopY = lensH * 0.25 + rimT * 0.65;
+  const bridgeBotY = lensH * 0.25 - rimT * 0.65;
+
+  const rimPts = lensPts.map((p) => {
     const theta = Math.atan2(p.y - cy, p.x - cx);
     return {
       ...p,
-      x: p.x + rimT * Math.cos(theta),
+      x: p.x + rimT * Math.cos(theta) + rimCenterX,
       y: p.y + rimT * Math.sin(theta)
     };
   });
+
+  // Rotate rimPts to start at the inner-top point (closest to (0, bridgeTopY))
+  // and go clockwise around the outer rim to the inner-bottom point
+  let startIdx = 0;
+  let bestDist = Infinity;
+  rimPts.forEach((p, i) => {
+    const d = Math.hypot(p.x, p.y - bridgeTopY);
+    if (d < bestDist) {
+      bestDist = d;
+      startIdx = i;
+    }
+  });
+  const ordered = [...rimPts.slice(startIdx), ...rimPts.slice(0, startIdx)];
+  // Go clockwise: top-left -> top-right -> bottom-right -> bottom-left
+  const next = ordered[1] || ordered[0];
+  const cwRim =
+    next.x > ordered[0].x
+      ? ordered
+      : [
+          ordered[0],
+          ...ordered
+            .slice(1)
+            .reverse()
+            .map((p) => ({ ...p, inDx: p.outDx, inDy: p.outDy, outDx: p.inDx, outDy: p.inDy }))
+        ];
+
+  const cleanRim = cwRim.map((p, i) => {
+    if (i === 0) return { ...p, inDx: 0, inDy: 0, outDy: Math.abs(p.outDy) };
+    if (i === cwRim.length - 1) return { ...p, outDx: 0, outDy: 0 };
+    return p;
+  });
+
+  // Start at x = 0 (top of nose bridge), go horizontally to rim, around right rim, back horizontally to x = 0 (bottom of nose bridge)
+  const bridgeEdgeX = cleanRim[0]?.x ?? bridgeW * 0.5;
+  const safeTopY = cleanRim[0] ? Math.min(bridgeTopY, cleanRim[0].y - 0.5) : bridgeTopY;
+  const safeBotY = safeTopY - rimT * 1.3;
+  return [
+    cornerPt(0, safeTopY),
+    cornerPt(bridgeEdgeX, safeTopY),
+    ...cleanRim,
+    cornerPt(bridgeEdgeX, safeBotY),
+    cornerPt(0, safeBotY)
+  ];
 }
 
 function scalePoints(pts: PathPoint[], sx: number, sy: number): PathPoint[] {
@@ -127,7 +173,6 @@ class EyewearStore {
 
   lensPoints: PathPoint[] = createDefaultLensPoints(50, 42, 0.28);
   framePoints: PathPoint[] = createOffsetFramePoints(createDefaultLensPoints(50, 42, 0.28), 3.2);
-  bridgePoints: PathPoint[] = createDefaultBridgePoints(18, 3.2);
   templePoints: PathPoint[] = createDefaultTemplePoints(142, 3.2);
   pointsVersion = 0;
 
@@ -142,7 +187,6 @@ class EyewearStore {
   private getShapeArray(shape: ShapeKind): PathPoint[] {
     if (shape === 'lens') return this.lensPoints;
     if (shape === 'frame') return this.framePoints;
-    if (shape === 'bridge') return this.bridgePoints;
     return this.templePoints;
   }
 
@@ -159,7 +203,6 @@ class EyewearStore {
       frameCrop: this.frameCrop,
       lensPoints: this.lensPoints.map((p) => ({ ...p })),
       framePoints: this.framePoints.map((p) => ({ ...p })),
-      bridgePoints: this.bridgePoints.map((p) => ({ ...p })),
       templePoints: this.templePoints.map((p) => ({ ...p }))
     };
   }
@@ -176,7 +219,6 @@ class EyewearStore {
     this.frameCrop = s.frameCrop;
     this.lensPoints = s.lensPoints.map((p) => ({ ...p }));
     this.framePoints = s.framePoints.map((p) => ({ ...p }));
-    this.bridgePoints = s.bridgePoints.map((p) => ({ ...p }));
     this.templePoints = s.templePoints.map((p) => ({ ...p }));
     this.pointsVersion++;
   }
@@ -223,8 +265,6 @@ class EyewearStore {
       this.framePoints = scalePoints(this.framePoints, 1, sy);
     } else if (key === 'rimThickness' && typeof value === 'number') {
       this.framePoints = createOffsetFramePoints(this.lensPoints, value);
-    } else if (key === 'bridgeWidth' && typeof value === 'number' && this.bridgeWidth > 0) {
-      this.bridgePoints = scalePoints(this.bridgePoints, value / this.bridgeWidth, 1);
     } else if (key === 'templeLength' && typeof value === 'number' && this.templeLength > 0) {
       this.templePoints = scalePoints(this.templePoints, value / this.templeLength, 1);
     }
@@ -279,6 +319,19 @@ class EyewearStore {
     this.pushHistory();
   }
 
+  applyFramePreset(lensPts: PathPoint[], framePts: PathPoint[]) {
+    this.lensPoints = lensPts.map((p) => ({ ...p }));
+    this.framePoints = framePts.map((p) => ({ ...p }));
+    this.pointsVersion++;
+    this.pushHistory();
+  }
+
+  applyTemplePreset(templePts: PathPoint[]) {
+    this.templePoints = templePts.map((p) => ({ ...p }));
+    this.pointsVersion++;
+    this.pushHistory();
+  }
+
   resetDefaults() {
     this.lensWidth = 50;
     this.lensHeight = 42;
@@ -292,7 +345,6 @@ class EyewearStore {
     this.frameCrop = 0;
     this.lensPoints = createDefaultLensPoints(50, 42, 0.28);
     this.framePoints = createOffsetFramePoints(this.lensPoints, 3.2);
-    this.bridgePoints = createDefaultBridgePoints(18, 3.2);
     this.templePoints = createDefaultTemplePoints(142, 3.2);
     this.pointsVersion++;
     this.pushHistory();

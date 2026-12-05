@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { GpuProfileCanvas } from './components/GpuProfileCanvas';
 import { Eyewear3DView } from './components/Eyewear3DView';
 import { eyewearStore } from './store/EyewearStore';
+import { FRAME_PRESETS, TEMPLE_PRESETS } from './data/presets';
 
 export const App: React.FC = observer(() => {
   useEffect(() => {
@@ -81,6 +82,90 @@ export const App: React.FC = observer(() => {
           </button>
         </div>
       </header>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '6px 14px',
+          background: '#0f172a',
+          borderBottom: '1px solid #1f2937',
+          overflowX: 'auto',
+          flexShrink: 0
+        }}
+      >
+        <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8' }}>FRAMES</span>
+        {FRAME_PRESETS.map((fp) => (
+          <button
+            key={fp.id}
+            type="button"
+            title={fp.name}
+            onClick={() => eyewearStore.applyFramePreset(fp.lensPoints, fp.framePoints)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 8px',
+              borderRadius: '6px',
+              border: '1px solid #334155',
+              background: '#111827',
+              color: '#e2e8f0',
+              fontSize: '11px',
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            <svg viewBox={fp.svgViewBox} width={38} height={18}>
+              {fp.thumbPaths.map((p, idx) => (
+                <path
+                  key={idx}
+                  d={p.d}
+                  fill={p.role === 'lens' ? 'rgba(255,255,255,0.7)' : 'rgba(56,189,248,0.35)'}
+                  stroke={p.role === 'lens' ? '#ffffff' : '#38bdf8'}
+                  strokeWidth={4}
+                />
+              ))}
+            </svg>
+            <span>{fp.name}</span>
+          </button>
+        ))}
+
+        <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', marginLeft: '8px' }}>TEMPLES</span>
+        {TEMPLE_PRESETS.map((tp) => (
+          <button
+            key={tp.id}
+            type="button"
+            title={tp.name}
+            onClick={() => eyewearStore.applyTemplePreset(tp.templePoints)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 8px',
+              borderRadius: '6px',
+              border: '1px solid #334155',
+              background: '#111827',
+              color: '#e2e8f0',
+              fontSize: '11px',
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            <svg viewBox={tp.svgViewBox} width={38} height={18}>
+              {tp.thumbPaths.map((p, idx) => (
+                <path
+                  key={idx}
+                  d={p.d}
+                  fill="rgba(59,130,246,0.45)"
+                  stroke="#60a5fa"
+                  strokeWidth={4}
+                />
+              ))}
+            </svg>
+            <span>{tp.name}</span>
+          </button>
+        ))}
+      </div>
       <main className="builder-split">
         <GpuProfileCanvas />
         <Eyewear3DView />

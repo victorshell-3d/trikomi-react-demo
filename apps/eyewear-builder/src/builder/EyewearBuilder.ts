@@ -132,10 +132,6 @@ export class EyewearBuilder {
     return shape;
   }
 
-  createBridgeShape(bridgePoints: PathPoint[]): THREE.Shape {
-    return this.shapeFromPoints(bridgePoints);
-  }
-
   createTemplePath(templePoints: PathPoint[]): THREE.Shape {
     return this.shapeFromPoints(templePoints);
   }
@@ -168,24 +164,32 @@ export class EyewearBuilder {
     const rimCenterX = bridgeW * 0.5 + rimT + lensW * 0.5;
     const templeThickness = rimT * 0.85;
 
+    // Build unified symmetrical front frame (right half + mirrored left half) with both lens holes
+    const leftFramePoints = this.mirrorPoints(params.framePoints);
+    const fullFramePoints = [...params.framePoints, ...leftFramePoints];
+    const fullFrameShape = this.shapeFromPoints(fullFramePoints);
+
     [-1, 1].forEach((side) => {
       const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
-      const sideFramePoints = side === -1 ? this.mirrorPoints(params.framePoints) : params.framePoints;
+      const hole = this.createLensShape(
+        sideLensPoints.map((p) => ({ ...p, x: p.x + side * (rimCenterX / MM_TO_VIEWER) }))
+      );
+      fullFrameShape.holes.push(hole);
+    });
 
-      const rimShape = this.createRimShape(sideFramePoints, sideLensPoints, params.frameCrop);
-      const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
-        depth: this.depth,
-        bevelEnabled: true,
-        bevelThickness: this.bevel,
-        bevelSize: this.bevel,
-        bevelSegments: 2,
-        curveSegments: 24
-      });
-      rimGeo.translate(0, 0, -this.depth * 0.5);
+    const frameGeo = new THREE.ExtrudeGeometry(fullFrameShape, {
+      depth: this.depth,
+      bevelEnabled: true,
+      bevelThickness: this.bevel,
+      bevelSize: this.bevel,
+      bevelSegments: 2,
+      curveSegments: 24
+    });
+    frameGeo.translate(0, 0, -this.depth * 0.5);
+    group.add(new THREE.Mesh(frameGeo, frameMat));
 
-      const rimMesh = new THREE.Mesh(rimGeo, frameMat);
-      rimMesh.position.x = side * rimCenterX;
-      group.add(rimMesh);
+    [-1, 1].forEach((side) => {
+      const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
 
       const lensShape = this.createLensShape(sideLensPoints);
       const lensGeo = new THREE.ExtrudeGeometry(lensShape, {
@@ -217,19 +221,6 @@ export class EyewearBuilder {
       );
       group.add(templeMesh);
     });
-
-    const bridgeDepth = this.depth * 0.9;
-    const bridgeShape = this.createBridgeShape(params.bridgePoints);
-    const bridgeGeo = new THREE.ExtrudeGeometry(bridgeShape, {
-      depth: bridgeDepth,
-      bevelEnabled: false,
-      curveSegments: 16
-    });
-    bridgeGeo.translate(0, 0, -bridgeDepth * 0.5);
-
-    const bridgeMesh = new THREE.Mesh(bridgeGeo, frameMat);
-    bridgeMesh.position.set(0, lensH * 0.25, 0);
-    group.add(bridgeMesh);
 
     return group;
   }
