@@ -70,11 +70,66 @@ export class EyewearBuilder {
     return this.shapeFromPoints(lensPoints);
   }
 
-  createRimShape(framePoints: PathPoint[], lensPoints: PathPoint[]): THREE.Shape {
+  private clipPolygonAboveY(pts: THREE.Vector2[], cutY: number): THREE.Vector2[] {
+    const out: THREE.Vector2[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const aIn = a.y >= cutY;
+      const bIn = b.y >= cutY;
+      if (aIn && bIn) {
+        out.push(b);
+      } else if (aIn && !bIn) {
+        const t = (cutY - a.y) / (b.y - a.y || 1e-6);
+        out.push(new THREE.Vector2(a.x + (b.x - a.x) * t, cutY));
+      } else if (!aIn && bIn) {
+        const t = (cutY - a.y) / (b.y - a.y || 1e-6);
+        out.push(new THREE.Vector2(a.x + (b.x - a.x) * t, cutY));
+        out.push(b);
+      }
+    }
+    return out;
+  }
+
+  createRimShape(framePoints: PathPoint[], lensPoints: PathPoint[], frameCrop = 0): THREE.Shape {
     const outer = this.shapeFromPoints(framePoints);
     const hole = this.createLensShape(lensPoints);
-    outer.holes.push(hole);
-    return outer;
+    if (frameCrop <= 0) {
+      outer.holes.push(hole);
+      return outer;
+    }
+
+    const outerPts = outer.getPoints(32);
+    const holePts = hole.getPoints(32);
+    const minY = Math.min(...outerPts.map((p) => p.y));
+    const maxY = Math.max(...outerPts.map((p) => p.y));
+    const cutY = minY + (maxY - minY) * frameCrop;
+
+    const rotateToCut = (pts: THREE.Vector2[]) => {
+      const idx = pts.findIndex((p, i) => Math.abs(p.y - cutY) < 1e-4 && Math.abs(pts[(i - 1 + pts.length) % pts.length].y - cutY) < 1e-4);
+      if (idx <= 0) return pts;
+      return [...pts.slice(idx), ...pts.slice(0, idx)];
+    };
+
+    const clippedOuter = rotateToCut(this.clipPolygonAboveY(outerPts, cutY));
+    const clippedHole = rotateToCut(this.clipPolygonAboveY(holePts, cutY));
+
+    const shape = new THREE.Shape();
+    if (clippedOuter.length >= 3 && clippedHole.length >= 3) {
+      const merged = [...clippedOuter, ...[...clippedHole].reverse()];
+      shape.moveTo(merged[0].x, merged[0].y);
+      for (let i = 1; i < merged.length; i++) {
+        shape.lineTo(merged[i].x, merged[i].y);
+      }
+      shape.closePath();
+    } else if (clippedOuter.length >= 3) {
+      shape.moveTo(clippedOuter[0].x, clippedOuter[0].y);
+      for (let i = 1; i < clippedOuter.length; i++) {
+        shape.lineTo(clippedOuter[i].x, clippedOuter[i].y);
+      }
+      shape.closePath();
+    }
+    return shape;
   }
 
   createBridgeShape(bridgePoints: PathPoint[]): THREE.Shape {
@@ -117,7 +172,7 @@ export class EyewearBuilder {
       const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
       const sideFramePoints = side === -1 ? this.mirrorPoints(params.framePoints) : params.framePoints;
 
-      const rimShape = this.createRimShape(sideFramePoints, sideLensPoints);
+      const rimShape = this.createRimShape(sideFramePoints, sideLensPoints, params.frameCrop);
       const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
         depth: this.depth,
         bevelEnabled: true,

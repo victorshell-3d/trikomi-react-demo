@@ -23,6 +23,7 @@ export const Eyewear3DView: React.FC = observer(() => {
     frameColor,
     lensTint,
     lensOpacity,
+    frameCrop,
     pointsVersion
   } = eyewearStore;
 
@@ -32,6 +33,9 @@ export const Eyewear3DView: React.FC = observer(() => {
 
     const viewer = new ThreeViewer(container, viewerStore);
     viewerRef.current = viewer;
+    if (viewer.renderer) {
+      viewer.renderer.localClippingEnabled = true;
+    }
 
     viewer.addPlugin(new OrbitControlsPlugin());
     viewer.addPlugin(new EnvironmentPlugin());
@@ -74,7 +78,7 @@ export const Eyewear3DView: React.FC = observer(() => {
     const nextGroup = eyewearBuilder.build(eyewearStore);
     eyewearGroupRef.current = nextGroup;
     viewer.scene.add(nextGroup);
-  }, [lensWidth, lensHeight, bridgeWidth, rimThickness, templeLength, cornerRadius, frameColor, lensTint, lensOpacity, pointsVersion]);
+  }, [lensWidth, lensHeight, bridgeWidth, rimThickness, templeLength, cornerRadius, frameColor, lensTint, lensOpacity, frameCrop, pointsVersion]);
 
   return (
     <div className="pane pane-right">

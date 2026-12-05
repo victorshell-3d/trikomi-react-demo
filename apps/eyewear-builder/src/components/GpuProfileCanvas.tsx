@@ -303,6 +303,16 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             ctx.fill();
             ctx.globalAlpha = 1;
 
+            ctx.save();
+            if (eyewearStore.frameCrop > 0) {
+              const minY = Math.min(...outer.map((p) => p.y));
+              const maxY = Math.max(...outer.map((p) => p.y));
+              const cutY = minY + (maxY - minY) * eyewearStore.frameCrop;
+              const cutScreenY = toScreen(0, cutY).y;
+              ctx.beginPath();
+              ctx.rect(0, 0, cw, cutScreenY);
+              ctx.clip();
+            }
             ctx.beginPath();
             tracePoints(outer, rx, 0);
             tracePoints(inner, rx, 0);
@@ -310,6 +320,7 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             ctx.globalAlpha = 0.85;
             ctx.fill('evenodd');
             ctx.globalAlpha = 1;
+            ctx.restore();
           });
 
           // Bridge fill
@@ -744,6 +755,21 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             step={0.2}
             value={eyewearStore.rimThickness}
             onChange={(e) => eyewearStore.setParam('rimThickness', parseFloat(e.target.value))}
+          />
+        </label>
+
+        <label className="control-item">
+          <div className="control-item-row">
+            <span>Frame Crop</span>
+            <span className="control-value">{Math.round(eyewearStore.frameCrop * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={0.85}
+            step={0.01}
+            value={eyewearStore.frameCrop}
+            onChange={(e) => eyewearStore.setParam('frameCrop', parseFloat(e.target.value))}
           />
         </label>
 

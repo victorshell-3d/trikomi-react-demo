@@ -22,6 +22,7 @@ export interface EyewearParams {
   frameColor: string;
   lensTint: string;
   lensOpacity: number;    // 0.05 - 0.90
+  frameCrop: number;      // 0.00 - 0.85 (crop frame from bottom)
   lensPoints: PathPoint[];
   framePoints: PathPoint[];
   bridgePoints: PathPoint[];
@@ -122,6 +123,7 @@ class EyewearStore {
   frameColor = '#1e293b';
   lensTint = '#38bdf8';
   lensOpacity = 0.3;
+  frameCrop = 0;
 
   lensPoints: PathPoint[] = createDefaultLensPoints(50, 42, 0.28);
   framePoints: PathPoint[] = createOffsetFramePoints(createDefaultLensPoints(50, 42, 0.28), 3.2);
@@ -154,6 +156,7 @@ class EyewearStore {
       frameColor: this.frameColor,
       lensTint: this.lensTint,
       lensOpacity: this.lensOpacity,
+      frameCrop: this.frameCrop,
       lensPoints: this.lensPoints.map((p) => ({ ...p })),
       framePoints: this.framePoints.map((p) => ({ ...p })),
       bridgePoints: this.bridgePoints.map((p) => ({ ...p })),
@@ -170,6 +173,7 @@ class EyewearStore {
     this.frameColor = s.frameColor;
     this.lensTint = s.lensTint;
     this.lensOpacity = s.lensOpacity;
+    this.frameCrop = s.frameCrop;
     this.lensPoints = s.lensPoints.map((p) => ({ ...p }));
     this.framePoints = s.framePoints.map((p) => ({ ...p }));
     this.bridgePoints = s.bridgePoints.map((p) => ({ ...p }));
@@ -285,6 +289,7 @@ class EyewearStore {
     this.frameColor = '#1e293b';
     this.lensTint = '#38bdf8';
     this.lensOpacity = 0.3;
+    this.frameCrop = 0;
     this.lensPoints = createDefaultLensPoints(50, 42, 0.28);
     this.framePoints = createOffsetFramePoints(this.lensPoints, 3.2);
     this.bridgePoints = createDefaultBridgePoints(18, 3.2);
