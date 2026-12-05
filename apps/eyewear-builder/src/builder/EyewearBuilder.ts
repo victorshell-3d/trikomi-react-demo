@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { EyewearParams } from '../store/EyewearStore';
+import type { EyewearParams, Point2D } from '../store/EyewearStore';
 
 const MM_TO_VIEWER = 0.01;
 
@@ -7,65 +7,61 @@ export class EyewearBuilder {
   private readonly depth = 0.045;
   private readonly bevel = 0.006;
 
-  /**
-   * Creates a centered rounded-rectangle shape with centerline at (0, 0)
-   * spanning [-width/2, +width/2] and [-height/2, +height/2].
-   */
-  createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
+  shapeFromPoints(points: Point2D[], scale = MM_TO_VIEWER): THREE.Shape {
     const shape = new THREE.Shape();
-    const hw = width * 0.5;
-    const hh = height * 0.5;
-    const r = Math.min(radius, hw - 0.0001, hh - 0.0001);
+    if (points.length === 0) return shape;
 
-    shape.moveTo(-hw + r, -hh);
-    shape.lineTo(hw - r, -hh);
-    shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
-    shape.lineTo(hw, hh - r);
-    shape.quadraticCurveTo(hw, hh, hw - r, hh);
-    shape.lineTo(-hw + r, hh);
-    shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
-    shape.lineTo(-hw, -hh + r);
-    shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+    shape.moveTo(points[0].x * scale, points[0].y * scale);
+    for (let i = 1; i < points.length; i++) {
+      shape.lineTo(points[i].x * scale, points[i].y * scale);
+    }
+    shape.closePath();
     return shape;
   }
 
-  createLensShape(lensW: number, lensH: number, radius: number): THREE.Shape {
-    return this.createRoundedRectShape(lensW, lensH, radius);
+  /**
+   * Offsets a closed 2D polygon outward from its centroid by `offset` (in mm).
+   */
+  offsetPointsOutward(points: Point2D[], offsetMm: number): Point2D[] {
+    if (points.length === 0) return [];
+    let cx = 0;
+    let cy = 0;
+    for (const p of points) {
+      cx += p.x;
+      cy += p.y;
+    }
+    cx /= points.length;
+    cy /= points.length;
+
+    return points.map((p) => {
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      return {
+        x: p.x + (dx / len) * offsetMm,
+        y: p.y + (dy / len) * offsetMm
+      };
+    });
   }
 
-  createRimShape(lensW: number, lensH: number, rimT: number, radius: number): THREE.Shape {
-    const outer = this.createRoundedRectShape(lensW + rimT * 2, lensH + rimT * 2, radius + rimT * 0.5);
-    const hole = this.createLensShape(lensW, lensH, radius);
+  createLensShape(lensPoints: Point2D[]): THREE.Shape {
+    return this.shapeFromPoints(lensPoints);
+  }
+
+  createRimShape(lensPoints: Point2D[], rimThicknessMm: number): THREE.Shape {
+    const outerPoints = this.offsetPointsOutward(lensPoints, rimThicknessMm);
+    const outer = this.shapeFromPoints(outerPoints);
+    const hole = this.createLensShape(lensPoints);
     outer.holes.push(hole);
     return outer;
   }
 
-  /**
-   * Bridge spans strictly [-bridgeW/2, +bridgeW/2] with centerline at x = 0
-   * so it meets the inner rim edges flush without overlapping.
-   */
-  createBridgeShape(bridgeW: number, bridgeH: number): THREE.Shape {
-    return this.createRoundedRectShape(bridgeW, bridgeH, Math.min(bridgeH * 0.25, bridgeW * 0.15));
+  createBridgeShape(bridgePoints: Point2D[]): THREE.Shape {
+    return this.shapeFromPoints(bridgePoints);
   }
 
-  /**
-   * Creates a temple side-profile path starting at z = 0 (flush with rim back face)
-   * and extending along -Z with an ergonomic ear-bend at the tip.
-   */
-  createTemplePath(templeL: number, templeH: number): THREE.Shape {
-    const straightL = templeL * 0.72;
-    const tipDrop = templeL * 0.22;
-    const halfH = templeH * 0.5;
-
-    const shape = new THREE.Shape();
-    shape.moveTo(0, halfH);
-    shape.lineTo(straightL, halfH);
-    shape.quadraticCurveTo(templeL * 0.92, halfH, templeL, -tipDrop);
-    shape.lineTo(templeL - templeH * 0.9, -tipDrop - templeH * 0.2);
-    shape.quadraticCurveTo(templeL * 0.86, -halfH, straightL, -halfH);
-    shape.lineTo(0, -halfH);
-    shape.closePath();
-    return shape;
+  createTemplePath(templePoints: Point2D[]): THREE.Shape {
+    return this.shapeFromPoints(templePoints);
   }
 
   build(params: EyewearParams): THREE.Group {
@@ -76,8 +72,6 @@ export class EyewearBuilder {
     const lensH = params.lensHeight * MM_TO_VIEWER;
     const bridgeW = params.bridgeWidth * MM_TO_VIEWER;
     const rimT = params.rimThickness * MM_TO_VIEWER;
-    const templeL = params.templeLength * MM_TO_VIEWER;
-    const radius = Math.min(lensW, lensH) * params.cornerRadius;
 
     const frameMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(params.frameColor),
@@ -98,17 +92,19 @@ export class EyewearBuilder {
     // Rim inner edge sits at ±bridgeW/2; rim center is at ±(bridgeW/2 + rimT + lensW/2)
     const rimCenterX = bridgeW * 0.5 + rimT + lensW * 0.5;
     const templeThickness = rimT * 0.85;
-    const templeH = rimT * 1.15;
 
     [-1, 1].forEach((side) => {
-      const rimShape = this.createRimShape(lensW, lensH, rimT, radius);
+      const sideLensPoints =
+        side === -1 ? [...params.lensPoints].reverse().map((p) => ({ x: -p.x, y: p.y })) : params.lensPoints;
+
+      const rimShape = this.createRimShape(sideLensPoints, params.rimThickness);
       const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
         depth: this.depth,
         bevelEnabled: true,
         bevelThickness: this.bevel,
         bevelSize: this.bevel,
         bevelSegments: 2,
-        curveSegments: 24
+        curveSegments: 16
       });
       rimGeo.translate(0, 0, -this.depth * 0.5);
 
@@ -116,11 +112,11 @@ export class EyewearBuilder {
       rimMesh.position.x = side * rimCenterX;
       group.add(rimMesh);
 
-      const lensShape = this.createLensShape(lensW, lensH, radius);
+      const lensShape = this.createLensShape(sideLensPoints);
       const lensGeo = new THREE.ExtrudeGeometry(lensShape, {
         depth: 0.012,
         bevelEnabled: false,
-        curveSegments: 24
+        curveSegments: 16
       });
       lensGeo.translate(0, 0, -0.006);
 
@@ -128,12 +124,11 @@ export class EyewearBuilder {
       lensMesh.position.x = side * rimCenterX;
       group.add(lensMesh);
 
-      // Temple extruded along X, rotated so +X maps to -Z (extending backward from z = -depth/2)
-      const templeShape = this.createTemplePath(templeL, templeH);
+      const templeShape = this.createTemplePath(params.templePoints);
       const templeGeo = new THREE.ExtrudeGeometry(templeShape, {
         depth: templeThickness,
         bevelEnabled: false,
-        curveSegments: 16
+        curveSegments: 12
       });
       templeGeo.translate(0, 0, -templeThickness * 0.5);
       templeGeo.rotateY(Math.PI * 0.5);
@@ -149,9 +144,8 @@ export class EyewearBuilder {
     });
 
     // Bridge spans strictly [-bridgeW/2, +bridgeW/2] at x = 0 (zero overlap with rims)
-    const bridgeH = rimT * 1.2;
     const bridgeDepth = this.depth * 0.9;
-    const bridgeShape = this.createBridgeShape(bridgeW, bridgeH);
+    const bridgeShape = this.createBridgeShape(params.bridgePoints);
     const bridgeGeo = new THREE.ExtrudeGeometry(bridgeShape, {
       depth: bridgeDepth,
       bevelEnabled: false,

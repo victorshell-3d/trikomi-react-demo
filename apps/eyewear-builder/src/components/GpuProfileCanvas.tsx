@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
-import { eyewearStore } from '../store/EyewearStore';
+import { eyewearStore, type ShapeKind } from '../store/EyewearStore';
 
 const VERT_SRC = `
 attribute vec2 a_pos;
@@ -44,43 +44,7 @@ void main() {
   bg = mix(bg, vec3(0.08, 0.12, 0.18), line10 * 0.45);
   bg = mix(bg, vec3(0.18, 0.28, 0.42), axisLine * 0.55);
 
-  float halfW = u_lensWidth * 0.5;
-  float halfH = u_lensHeight * 0.5;
-  float r = clamp(u_cornerRadius, 0.02, 0.49) * min(u_lensWidth, u_lensHeight);
-  float centerOffset = halfW + u_bridgeWidth * 0.5;
-
-  // Left and right lens SDFs
-  float dLeftLens = sdRoundBox(p - vec2(-centerOffset, 0.0), vec2(halfW, halfH), r);
-  float dRightLens = sdRoundBox(p - vec2(centerOffset, 0.0), vec2(halfW, halfH), r);
-  float dLenses = min(dLeftLens, dRightLens);
-
-  // Outer rim SDFs
-  float dLeftRim = sdRoundBox(p - vec2(-centerOffset, 0.0), vec2(halfW + u_rimThickness, halfH + u_rimThickness), r + u_rimThickness * 0.5);
-  float dRightRim = sdRoundBox(p - vec2(centerOffset, 0.0), vec2(halfW + u_rimThickness, halfH + u_rimThickness), r + u_rimThickness * 0.5);
-
-  // Bridge SDF
-  float bridgeHalfW = u_bridgeWidth * 0.5 + u_rimThickness * 0.6;
-  float bridgeHalfH = max(2.0, u_rimThickness * 0.65);
-  float dBridge = sdRoundBox(p - vec2(0.0, halfH * 0.25), vec2(bridgeHalfW, bridgeHalfH), 1.5);
-
-  float dFrameOuter = min(min(dLeftRim, dRightRim), dBridge);
-  float dFrame = max(dFrameOuter, -dLenses);
-
-  float aa = scale * 1.2;
-
-  // Lens fill
-  float lensMask = 1.0 - smoothstep(-aa, aa, dLenses);
-  vec3 col = mix(bg, u_lensTint, lensMask * u_lensOpacity);
-
-  // Frame fill
-  float frameMask = 1.0 - smoothstep(-aa, aa, dFrame);
-  col = mix(col, u_frameColor, frameMask);
-
-  // Crisp SDF contour highlight
-  float contour = 1.0 - smoothstep(0.0, aa * 1.5, abs(dFrame));
-  col = mix(col, vec3(0.22, 0.74, 0.97), contour * 0.65);
-
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(bg, 1.0);
 }
 `;
 
@@ -93,7 +57,9 @@ function hexToRgb(hex: string): [number, number, number] {
 
 export const GpuProfileCanvas: React.FC = observer(() => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef({ panX: 0, panY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 });
+  const activePointRef = useRef<{ shape: ShapeKind; index: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -160,6 +126,145 @@ export const GpuProfileCanvas: React.FC = observer(() => {
       gl.uniform1f(locs.lensOpacity, eyewearStore.lensOpacity);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      // Draw colored editable paths & control points on 2D overlay
+      const overlay = overlayRef.current;
+      if (overlay) {
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        if (overlay.width !== cw || overlay.height !== ch) {
+          overlay.width = cw;
+          overlay.height = ch;
+        }
+        const ctx = overlay.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, cw, ch);
+          const minDim = Math.min(cw, ch) || 1;
+          const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
+          const toScreen = (xMm: number, yMm: number) => ({
+            x: cw * 0.5 + (xMm - viewRef.current.panX) / mmPerPx,
+            y: ch * 0.5 - (yMm - viewRef.current.panY) / mmPerPx
+          });
+
+          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const bridgeY = eyewearStore.lensHeight * 0.25;
+          const templeOffsetX = -eyewearStore.templeLength * 0.5;
+          const templeOffsetY = -52;
+
+          const drawShapePath = (
+            pts: { x: number; y: number }[],
+            ox: number,
+            oy: number,
+            color: string,
+            drawHandles: boolean
+          ) => {
+            if (pts.length === 0) return;
+            ctx.beginPath();
+            const p0 = toScreen(pts[0].x + ox, pts[0].y + oy);
+            ctx.moveTo(p0.x, p0.y);
+            for (let i = 1; i < pts.length; i++) {
+              const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
+              ctx.lineTo(pi.x, pi.y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            if (drawHandles) {
+              for (let i = 0; i < pts.length; i++) {
+                const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
+                ctx.beginPath();
+                ctx.arc(pi.x, pi.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              }
+            }
+          };
+
+          // Full shape overlay: Rims + Lenses + Bridge + Temple
+          const tracePoints = (pts: { x: number; y: number }[], ox: number, oy: number) => {
+            if (pts.length === 0) return;
+            const p0 = toScreen(pts[0].x + ox, pts[0].y + oy);
+            ctx.moveTo(p0.x, p0.y);
+            for (let i = 1; i < pts.length; i++) {
+              const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
+              ctx.lineTo(pi.x, pi.y);
+            }
+            ctx.closePath();
+          };
+
+          const offsetOutward = (pts: { x: number; y: number }[], off: number) => {
+            let cx = 0;
+            let cy = 0;
+            for (const p of pts) {
+              cx += p.x;
+              cy += p.y;
+            }
+            cx /= pts.length || 1;
+            cy /= pts.length || 1;
+            return pts.map((p) => {
+              const dx = p.x - cx;
+              const dy = p.y - cy;
+              const len = Math.hypot(dx, dy) || 1;
+              return { x: p.x + (dx / len) * off, y: p.y + (dy / len) * off };
+            });
+          };
+
+          const leftLensPts = [...eyewearStore.lensPoints].reverse().map((p) => ({ x: -p.x, y: p.y }));
+          const outerLeftLensPts = offsetOutward(leftLensPts, eyewearStore.rimThickness);
+          const outerRightLensPts = offsetOutward(eyewearStore.lensPoints, eyewearStore.rimThickness);
+
+          // Left & Right Lens fill + Rim fill
+          [
+            { rx: -rimCenterX, inner: leftLensPts, outer: outerLeftLensPts },
+            { rx: rimCenterX, inner: eyewearStore.lensPoints, outer: outerRightLensPts }
+          ].forEach(({ rx, inner, outer }) => {
+            ctx.beginPath();
+            tracePoints(inner, rx, 0);
+            ctx.fillStyle = eyewearStore.lensTint;
+            ctx.globalAlpha = eyewearStore.lensOpacity;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            ctx.beginPath();
+            tracePoints(outer, rx, 0);
+            tracePoints(inner, rx, 0);
+            ctx.fillStyle = eyewearStore.frameColor;
+            ctx.globalAlpha = 0.85;
+            ctx.fill('evenodd');
+            ctx.globalAlpha = 1;
+          });
+
+          // Bridge fill
+          ctx.beginPath();
+          tracePoints(eyewearStore.bridgePoints, 0, bridgeY);
+          ctx.fillStyle = eyewearStore.frameColor;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Temple fill
+          ctx.beginPath();
+          tracePoints(eyewearStore.templePoints, templeOffsetX, templeOffsetY);
+          ctx.fillStyle = eyewearStore.frameColor;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Left & Right Lens (cyan)
+          drawShapePath(leftLensPts, -rimCenterX, 0, '#38bdf8', false);
+          drawShapePath(eyewearStore.lensPoints, rimCenterX, 0, '#38bdf8', true);
+          // Bridge (amber)
+          drawShapePath(eyewearStore.bridgePoints, 0, bridgeY, '#f59e0b', true);
+          // Temple (emerald, shown below front view)
+          drawShapePath(eyewearStore.templePoints, templeOffsetX, templeOffsetY, '#10b981', true);
+        }
+      }
+
       rafId = requestAnimationFrame(render);
     };
 
@@ -170,11 +275,12 @@ export const GpuProfileCanvas: React.FC = observer(() => {
       const factor = e.deltaY < 0 ? 1.1 : 0.9;
       viewRef.current.zoom = Math.min(6.0, Math.max(0.3, viewRef.current.zoom * factor));
     };
-    canvas.addEventListener('wheel', onWheel, { passive: false });
+    const wheelTarget = overlayRef.current || canvas;
+    wheelTarget.addEventListener('wheel', onWheel, { passive: false });
 
     return () => {
       cancelAnimationFrame(rafId);
-      canvas.removeEventListener('wheel', onWheel);
+      wheelTarget.removeEventListener('wheel', onWheel);
     };
   }, []);
 
@@ -203,7 +309,7 @@ export const GpuProfileCanvas: React.FC = observer(() => {
 
   return (
     <div className="pane pane-left">
-      <div className="pane-label">GPU SDF Profile Canvas (Ctrl+Shift+Drag to pan, Scroll to zoom)</div>
+      <div className="pane-label">GPU Canvas — Lens (Cyan) · Bridge (Amber) · Temple (Green) | Ctrl+Shift+Drag: Pan</div>
       <div
         style={{
           position: 'absolute',
@@ -270,28 +376,92 @@ export const GpuProfileCanvas: React.FC = observer(() => {
       </div>
       <canvas
         ref={canvasRef}
+        style={{ width: '100%', height: '100%', display: 'block' }}
+      />
+      <canvas
+        ref={overlayRef}
         onPointerDown={(e) => {
-          if (!e.ctrlKey || !e.shiftKey) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          viewRef.current.dragging = true;
-          viewRef.current.lastX = e.clientX;
-          viewRef.current.lastY = e.clientY;
+          const overlay = overlayRef.current;
+          if (!overlay) return;
+          if (e.ctrlKey && e.shiftKey) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            viewRef.current.dragging = true;
+            viewRef.current.lastX = e.clientX;
+            viewRef.current.lastY = e.clientY;
+            return;
+          }
+          const rect = overlay.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const cw = overlay.clientWidth;
+          const ch = overlay.clientHeight;
+          const minDim = Math.min(cw, ch) || 1;
+          const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
+          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const bridgeY = eyewearStore.lensHeight * 0.25;
+          const templeOffsetX = -eyewearStore.templeLength * 0.5;
+          const templeOffsetY = -52;
+
+          const hitTest = (pts: { x: number; y: number }[], ox: number, oy: number, shape: ShapeKind) => {
+            for (let i = 0; i < pts.length; i++) {
+              const px = cw * 0.5 + (pts[i].x + ox - viewRef.current.panX) / mmPerPx;
+              const py = ch * 0.5 - (pts[i].y + oy - viewRef.current.panY) / mmPerPx;
+              if (Math.hypot(sx - px, sy - py) <= 10) {
+                activePointRef.current = { shape, index: i };
+                e.currentTarget.setPointerCapture(e.pointerId);
+                return true;
+              }
+            }
+            return false;
+          };
+
+          if (hitTest(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
+          if (hitTest(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+          hitTest(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
         }}
         onPointerMove={(e) => {
-          if (!viewRef.current.dragging || !canvasRef.current) return;
-          const dx = e.clientX - viewRef.current.lastX;
-          const dy = e.clientY - viewRef.current.lastY;
-          viewRef.current.lastX = e.clientX;
-          viewRef.current.lastY = e.clientY;
-          const minDim = Math.min(canvasRef.current.clientWidth, canvasRef.current.clientHeight) || 1;
-          const mmPerPx = (180.0 / minDim) / viewRef.current.zoom;
-          viewRef.current.panX -= dx * mmPerPx;
-          viewRef.current.panY += dy * mmPerPx;
+          const overlay = overlayRef.current;
+          if (!overlay) return;
+          const cw = overlay.clientWidth;
+          const ch = overlay.clientHeight;
+          const minDim = Math.min(cw, ch) || 1;
+          const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
+
+          if (viewRef.current.dragging) {
+            const dx = e.clientX - viewRef.current.lastX;
+            const dy = e.clientY - viewRef.current.lastY;
+            viewRef.current.lastX = e.clientX;
+            viewRef.current.lastY = e.clientY;
+            viewRef.current.panX -= dx * mmPerPx;
+            viewRef.current.panY += dy * mmPerPx;
+            return;
+          }
+
+          if (activePointRef.current) {
+            const rect = overlay.getBoundingClientRect();
+            const sx = e.clientX - rect.left;
+            const sy = e.clientY - rect.top;
+            const worldX = (sx - cw * 0.5) * mmPerPx + viewRef.current.panX;
+            const worldY = (ch * 0.5 - sy) * mmPerPx + viewRef.current.panY;
+            const { shape, index } = activePointRef.current;
+            if (shape === 'lens') {
+              const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+              eyewearStore.updatePoint('lens', index, { x: worldX - rimCenterX, y: worldY });
+            } else if (shape === 'bridge') {
+              const bridgeY = eyewearStore.lensHeight * 0.25;
+              eyewearStore.updatePoint('bridge', index, { x: worldX, y: worldY - bridgeY });
+            } else if (shape === 'temple') {
+              const templeOffsetX = -eyewearStore.templeLength * 0.5;
+              const templeOffsetY = -52;
+              eyewearStore.updatePoint('temple', index, { x: worldX - templeOffsetX, y: worldY - templeOffsetY });
+            }
+          }
         }}
         onPointerUp={() => {
           viewRef.current.dragging = false;
+          activePointRef.current = null;
         }}
-        style={{ width: '100%', height: '100%', display: 'block', cursor: 'grab' }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', cursor: 'crosshair', zIndex: 5 }}
       />
       <div className="controls-bar">
         <label className="control-item">
@@ -351,21 +521,6 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             step={0.2}
             value={eyewearStore.rimThickness}
             onChange={(e) => eyewearStore.setParam('rimThickness', parseFloat(e.target.value))}
-          />
-        </label>
-
-        <label className="control-item">
-          <div className="control-item-row">
-            <span>Corner</span>
-            <span className="control-value">{Math.round(eyewearStore.cornerRadius * 100)}%</span>
-          </div>
-          <input
-            type="range"
-            min={0.05}
-            max={0.48}
-            step={0.01}
-            value={eyewearStore.cornerRadius}
-            onChange={(e) => eyewearStore.setParam('cornerRadius', parseFloat(e.target.value))}
           />
         </label>
 

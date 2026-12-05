@@ -22,7 +22,8 @@ export const Eyewear3DView: React.FC = observer(() => {
     cornerRadius,
     frameColor,
     lensTint,
-    lensOpacity
+    lensOpacity,
+    pointsVersion
   } = eyewearStore;
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export const Eyewear3DView: React.FC = observer(() => {
     const nextGroup = eyewearBuilder.build(eyewearStore);
     eyewearGroupRef.current = nextGroup;
     viewer.scene.add(nextGroup);
-  }, [lensWidth, lensHeight, bridgeWidth, rimThickness, templeLength, cornerRadius, frameColor, lensTint, lensOpacity]);
+  }, [lensWidth, lensHeight, bridgeWidth, rimThickness, templeLength, cornerRadius, frameColor, lensTint, lensOpacity, pointsVersion]);
 
   return (
     <div className="pane pane-right">
