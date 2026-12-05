@@ -186,6 +186,18 @@ export class EyewearBuilder {
     }
     const fullFrameShape = this.shapeFromPoints(fullFramePoints);
 
+    const pointInPoly = (pt: THREE.Vector2, poly: THREE.Vector2[]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        if ((yi > pt.y) !== (yj > pt.y) && pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 1e-9) + xi) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+
     [-1, 1].forEach((side) => {
       const sideLensPoints = side === -1 ? this.mirrorPoints(params.lensPoints) : params.lensPoints;
       let shifted = sideLensPoints.map((p) => ({ ...p, x: p.x + side * (rimCenterX / MM_TO_VIEWER) }));
@@ -193,7 +205,10 @@ export class EyewearBuilder {
       if (!THREE.ShapeUtils.isClockWise(holeSample)) {
         shifted = this.reversePoints(shifted);
       }
-      fullFrameShape.holes.push(this.createLensShape(shifted));
+      const allInside = holeSample.every((pt) => pointInPoly(pt, outerSample));
+      if (allInside) {
+        fullFrameShape.holes.push(this.createLensShape(shifted));
+      }
     });
 
     const frameGeo = new THREE.ExtrudeGeometry(fullFrameShape, {
@@ -212,11 +227,11 @@ export class EyewearBuilder {
 
       const lensShape = this.createLensShape(sideLensPoints);
       const lensGeo = new THREE.ExtrudeGeometry(lensShape, {
-        depth: 0.012,
+        depth: 0.006,
         bevelEnabled: false,
         curveSegments: 24
       });
-      lensGeo.translate(0, 0, -0.006);
+      lensGeo.translate(0, 0, -0.003);
 
       const lensMesh = new THREE.Mesh(lensGeo, lensMat);
       lensMesh.position.x = side * rimCenterX;
@@ -232,9 +247,9 @@ export class EyewearBuilder {
       templeGeo.rotateY(Math.PI * 0.5);
 
       const templeMesh = new THREE.Mesh(templeGeo, frameMat);
-      const outerRimX = rimCenterX + lensW * 0.5 + rimT;
+      const outerFrameX = Math.max(...params.framePoints.map((p) => p.x)) * MM_TO_VIEWER;
       templeMesh.position.set(
-        side * (outerRimX - templeThickness * 0.5),
+        side * (outerFrameX - templeThickness * 0.5),
         lensH * 0.18,
         -this.depth * 0.5
       );

@@ -168,8 +168,8 @@ class EyewearStore {
   templeLength = 142;
   cornerRadius = 0.28;
   frameColor = '#1e293b';
-  lensTint = '#38bdf8';
-  lensOpacity = 0.3;
+  lensTint = '#ffffff';
+  lensOpacity = 0.15;
   frameCrop = 0;
   presetRimCenterX: number | null = null;
 
@@ -343,8 +343,8 @@ class EyewearStore {
     this.templeLength = 142;
     this.cornerRadius = 0.28;
     this.frameColor = '#1e293b';
-    this.lensTint = '#38bdf8';
-    this.lensOpacity = 0.3;
+    this.lensTint = '#ffffff';
+    this.lensOpacity = 0.15;
     this.frameCrop = 0;
     this.presetRimCenterX = null;
     this.lensPoints = createDefaultLensPoints(50, 42, 0.28);
