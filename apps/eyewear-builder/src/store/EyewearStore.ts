@@ -53,7 +53,7 @@ function createDefaultLensPoints(w: number, h: number, cornerRadius = 0.28): Pat
 }
 
 function createDefaultBridgePoints(w: number, rimT: number): PathPoint[] {
-  const hw = w * 0.5;
+  const hw = w * 0.5 + rimT * 0.12;
   const hh = Math.max(2.0, rimT * 0.65);
   return [
     cornerPt(-hw, hh),

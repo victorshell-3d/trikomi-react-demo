@@ -269,10 +269,12 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             cx /= pts.length || 1;
             cy /= pts.length || 1;
             return pts.map((p) => {
-              const dx = p.x - cx;
-              const dy = p.y - cy;
-              const len = Math.hypot(dx, dy) || 1;
-              return { ...p, x: p.x + (dx / len) * off, y: p.y + (dy / len) * off };
+              const theta = Math.atan2(p.y - cy, p.x - cx);
+              return {
+                ...p,
+                x: p.x + off * Math.cos(theta),
+                y: p.y + off * Math.sin(theta)
+              };
             });
           };
 

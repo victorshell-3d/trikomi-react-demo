@@ -46,13 +46,11 @@ export class EyewearBuilder {
     cy /= points.length;
 
     return points.map((p) => {
-      const dx = p.x - cx;
-      const dy = p.y - cy;
-      const len = Math.hypot(dx, dy) || 1;
+      const theta = Math.atan2(p.y - cy, p.x - cx);
       return {
         ...p,
-        x: p.x + (dx / len) * offsetMm,
-        y: p.y + (dy / len) * offsetMm
+        x: p.x + offsetMm * Math.cos(theta),
+        y: p.y + offsetMm * Math.sin(theta)
       };
     });
   }
