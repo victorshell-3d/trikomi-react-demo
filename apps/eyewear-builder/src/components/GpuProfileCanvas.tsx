@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
-import { eyewearStore, type ShapeKind } from '../store/EyewearStore';
+import { eyewearStore, type PathPoint, type ShapeKind } from '../store/EyewearStore';
 
 const VERT_SRC = `
 attribute vec2 a_pos;
@@ -59,7 +59,12 @@ export const GpuProfileCanvas: React.FC = observer(() => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef({ panX: 0, panY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 });
-  const activePointRef = useRef<{ shape: ShapeKind; index: number } | null>(null);
+  const activeDragRef = useRef<{
+    shape: ShapeKind;
+    index: number;
+    part: 'anchor' | 'in' | 'out';
+  } | null>(null);
+  const selectedRef = useRef<{ shape: ShapeKind; index: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -152,31 +157,79 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           const templeOffsetY = -52;
 
           const drawShapePath = (
-            pts: { x: number; y: number }[],
+            pts: PathPoint[],
             ox: number,
             oy: number,
             color: string,
-            drawHandles: boolean
+            drawHandles: boolean,
+            shapeKind?: ShapeKind
           ) => {
             if (pts.length === 0) return;
             ctx.beginPath();
             const p0 = toScreen(pts[0].x + ox, pts[0].y + oy);
             ctx.moveTo(p0.x, p0.y);
-            for (let i = 1; i < pts.length; i++) {
-              const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
-              ctx.lineTo(pi.x, pi.y);
+            for (let i = 0; i < pts.length; i++) {
+              const a = pts[i];
+              const b = pts[(i + 1) % pts.length];
+              const hasHandles = a.outDx !== 0 || a.outDy !== 0 || b.inDx !== 0 || b.inDy !== 0;
+              if (hasHandles) {
+                const c1 = toScreen(a.x + a.outDx + ox, a.y + a.outDy + oy);
+                const c2 = toScreen(b.x + b.inDx + ox, b.y + b.inDy + oy);
+                const end = toScreen(b.x + ox, b.y + oy);
+                ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y);
+              } else {
+                const end = toScreen(b.x + ox, b.y + oy);
+                ctx.lineTo(end.x, end.y);
+              }
             }
-            ctx.closePath();
             ctx.strokeStyle = color;
             ctx.lineWidth = 2;
             ctx.stroke();
 
             if (drawHandles) {
               for (let i = 0; i < pts.length; i++) {
-                const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
+                const pt = pts[i];
+                const pi = toScreen(pt.x + ox, pt.y + oy);
+                const isSelected = selectedRef.current?.shape === shapeKind && selectedRef.current?.index === i;
+
+                const hasIn = pt.inDx !== 0 || pt.inDy !== 0;
+                const hasOut = pt.outDx !== 0 || pt.outDy !== 0;
+                if ((pt.type === 'smooth' || isSelected) && (hasIn || hasOut)) {
+                  if (hasIn) {
+                    const inPt = toScreen(pt.x + pt.inDx + ox, pt.y + pt.inDy + oy);
+                    ctx.beginPath();
+                    ctx.moveTo(inPt.x, inPt.y);
+                    ctx.lineTo(pi.x, pi.y);
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(inPt.x, inPt.y, 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fill();
+                  }
+                  if (hasOut) {
+                    const outPt = toScreen(pt.x + pt.outDx + ox, pt.y + pt.outDy + oy);
+                    ctx.beginPath();
+                    ctx.moveTo(pi.x, pi.y);
+                    ctx.lineTo(outPt.x, outPt.y);
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(outPt.x, outPt.y, 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fill();
+                  }
+                }
+
                 ctx.beginPath();
-                ctx.arc(pi.x, pi.y, 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#0f172a';
+                if (pt.type === 'corner') {
+                  ctx.rect(pi.x - 4, pi.y - 4, 8, 8);
+                } else {
+                  ctx.arc(pi.x, pi.y, 4.5, 0, Math.PI * 2);
+                }
+                ctx.fillStyle = isSelected ? color : '#0f172a';
                 ctx.fill();
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 2;
@@ -186,18 +239,27 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           };
 
           // Full shape overlay: Rims + Lenses + Bridge + Temple
-          const tracePoints = (pts: { x: number; y: number }[], ox: number, oy: number) => {
+          const tracePoints = (pts: PathPoint[], ox: number, oy: number) => {
             if (pts.length === 0) return;
             const p0 = toScreen(pts[0].x + ox, pts[0].y + oy);
             ctx.moveTo(p0.x, p0.y);
-            for (let i = 1; i < pts.length; i++) {
-              const pi = toScreen(pts[i].x + ox, pts[i].y + oy);
-              ctx.lineTo(pi.x, pi.y);
+            for (let i = 0; i < pts.length; i++) {
+              const a = pts[i];
+              const b = pts[(i + 1) % pts.length];
+              const hasHandles = a.outDx !== 0 || a.outDy !== 0 || b.inDx !== 0 || b.inDy !== 0;
+              if (hasHandles) {
+                const c1 = toScreen(a.x + a.outDx + ox, a.y + a.outDy + oy);
+                const c2 = toScreen(b.x + b.inDx + ox, b.y + b.inDy + oy);
+                const end = toScreen(b.x + ox, b.y + oy);
+                ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y);
+              } else {
+                const end = toScreen(b.x + ox, b.y + oy);
+                ctx.lineTo(end.x, end.y);
+              }
             }
-            ctx.closePath();
           };
 
-          const offsetOutward = (pts: { x: number; y: number }[], off: number) => {
+          const offsetOutward = (pts: PathPoint[], off: number): PathPoint[] => {
             let cx = 0;
             let cy = 0;
             for (const p of pts) {
@@ -210,11 +272,18 @@ export const GpuProfileCanvas: React.FC = observer(() => {
               const dx = p.x - cx;
               const dy = p.y - cy;
               const len = Math.hypot(dx, dy) || 1;
-              return { x: p.x + (dx / len) * off, y: p.y + (dy / len) * off };
+              return { ...p, x: p.x + (dx / len) * off, y: p.y + (dy / len) * off };
             });
           };
 
-          const leftLensPts = [...eyewearStore.lensPoints].reverse().map((p) => ({ x: -p.x, y: p.y }));
+          const leftLensPts: PathPoint[] = [...eyewearStore.lensPoints].reverse().map((p) => ({
+            ...p,
+            x: -p.x,
+            inDx: -p.outDx,
+            inDy: p.outDy,
+            outDx: -p.inDx,
+            outDy: p.inDy
+          }));
           const outerLeftLensPts = offsetOutward(leftLensPts, eyewearStore.rimThickness);
           const outerRightLensPts = offsetOutward(eyewearStore.lensPoints, eyewearStore.rimThickness);
 
@@ -257,11 +326,11 @@ export const GpuProfileCanvas: React.FC = observer(() => {
 
           // Left & Right Lens (cyan)
           drawShapePath(leftLensPts, -rimCenterX, 0, '#38bdf8', false);
-          drawShapePath(eyewearStore.lensPoints, rimCenterX, 0, '#38bdf8', true);
+          drawShapePath(eyewearStore.lensPoints, rimCenterX, 0, '#38bdf8', true, 'lens');
           // Bridge (amber)
-          drawShapePath(eyewearStore.bridgePoints, 0, bridgeY, '#f59e0b', true);
+          drawShapePath(eyewearStore.bridgePoints, 0, bridgeY, '#f59e0b', true, 'bridge');
           // Temple (emerald, shown below front view)
-          drawShapePath(eyewearStore.templePoints, templeOffsetX, templeOffsetY, '#10b981', true);
+          drawShapePath(eyewearStore.templePoints, templeOffsetX, templeOffsetY, '#10b981', true, 'temple');
         }
       }
 
@@ -278,9 +347,26 @@ export const GpuProfileCanvas: React.FC = observer(() => {
     const wheelTarget = overlayRef.current || canvas;
     wheelTarget.addEventListener('wheel', onWheel, { passive: false });
 
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!selectedRef.current) return;
+      const key = e.key.toLowerCase();
+      if (key === 'k') {
+        e.preventDefault();
+        eyewearStore.setHandleMode(selectedRef.current.shape, selectedRef.current.index, 'none');
+      } else if (key === 'j') {
+        e.preventDefault();
+        eyewearStore.setHandleMode(selectedRef.current.shape, selectedRef.current.index, 'in');
+      } else if (key === 'l') {
+        e.preventDefault();
+        eyewearStore.setHandleMode(selectedRef.current.shape, selectedRef.current.index, 'out');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     return () => {
       cancelAnimationFrame(rafId);
       wheelTarget.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
@@ -309,7 +395,9 @@ export const GpuProfileCanvas: React.FC = observer(() => {
 
   return (
     <div className="pane pane-left">
-      <div className="pane-label">GPU Canvas — Lens (Cyan) · Bridge (Amber) · Temple (Green) | Ctrl+Shift+Drag: Pan</div>
+      <div className="pane-label">
+        GPU Canvas — Alt+Click: Add · Right-Click: Remove · K: Sharp · J: Left Handle · L: Right Handle
+      </div>
       <div
         style={{
           position: 'absolute',
@@ -380,7 +468,40 @@ export const GpuProfileCanvas: React.FC = observer(() => {
       />
       <canvas
         ref={overlayRef}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          const overlay = overlayRef.current;
+          if (!overlay) return;
+          const rect = overlay.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const cw = overlay.clientWidth;
+          const ch = overlay.clientHeight;
+          const minDim = Math.min(cw, ch) || 1;
+          const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
+          const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+          const bridgeY = eyewearStore.lensHeight * 0.25;
+          const templeOffsetX = -eyewearStore.templeLength * 0.5;
+          const templeOffsetY = -52;
+
+          const tryRemove = (pts: PathPoint[], ox: number, oy: number, shape: ShapeKind) => {
+            for (let i = 0; i < pts.length; i++) {
+              const px = cw * 0.5 + (pts[i].x + ox - viewRef.current.panX) / mmPerPx;
+              const py = ch * 0.5 - (pts[i].y + oy - viewRef.current.panY) / mmPerPx;
+              if (Math.hypot(sx - px, sy - py) <= 10) {
+                eyewearStore.removePoint(shape, i);
+                return true;
+              }
+            }
+            return false;
+          };
+
+          if (tryRemove(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
+          if (tryRemove(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+          tryRemove(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
+        }}
         onPointerDown={(e) => {
+          if (e.button === 2) return;
           const overlay = overlayRef.current;
           if (!overlay) return;
           if (e.ctrlKey && e.shiftKey) {
@@ -397,17 +518,74 @@ export const GpuProfileCanvas: React.FC = observer(() => {
           const ch = overlay.clientHeight;
           const minDim = Math.min(cw, ch) || 1;
           const mmPerPx = (180.0 / minDim) / Math.max(viewRef.current.zoom, 0.1);
+          const worldX = (sx - cw * 0.5) * mmPerPx + viewRef.current.panX;
+          const worldY = (ch * 0.5 - sy) * mmPerPx + viewRef.current.panY;
           const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
           const bridgeY = eyewearStore.lensHeight * 0.25;
           const templeOffsetX = -eyewearStore.templeLength * 0.5;
           const templeOffsetY = -52;
 
-          const hitTest = (pts: { x: number; y: number }[], ox: number, oy: number, shape: ShapeKind) => {
+          if (e.altKey) {
+            const tryInsert = (pts: PathPoint[], ox: number, oy: number, shape: ShapeKind) => {
+              let bestIdx = -1;
+              let bestDist = 14;
+              for (let i = 0; i < pts.length; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % pts.length];
+                const ax = cw * 0.5 + (a.x + ox - viewRef.current.panX) / mmPerPx;
+                const ay = ch * 0.5 - (a.y + oy - viewRef.current.panY) / mmPerPx;
+                const bx = cw * 0.5 + (b.x + ox - viewRef.current.panX) / mmPerPx;
+                const by = ch * 0.5 - (b.y + oy - viewRef.current.panY) / mmPerPx;
+                const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+                const t = Math.max(0, Math.min(1, ((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / l2));
+                const d = Math.hypot(sx - (ax + t * (bx - ax)), sy - (ay + t * (by - ay)));
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestIdx = i;
+                }
+              }
+              if (bestIdx >= 0) {
+                eyewearStore.insertPoint(shape, bestIdx, worldX - ox, worldY - oy);
+                return true;
+              }
+              return false;
+            };
+            if (tryInsert(eyewearStore.lensPoints, rimCenterX, 0, 'lens')) return;
+            if (tryInsert(eyewearStore.bridgePoints, 0, bridgeY, 'bridge')) return;
+            tryInsert(eyewearStore.templePoints, templeOffsetX, templeOffsetY, 'temple');
+            return;
+          }
+
+          const hitTest = (pts: PathPoint[], ox: number, oy: number, shape: ShapeKind) => {
             for (let i = 0; i < pts.length; i++) {
-              const px = cw * 0.5 + (pts[i].x + ox - viewRef.current.panX) / mmPerPx;
-              const py = ch * 0.5 - (pts[i].y + oy - viewRef.current.panY) / mmPerPx;
+              const pt = pts[i];
+              if (pt.type === 'smooth' || (selectedRef.current?.shape === shape && selectedRef.current?.index === i)) {
+                if (pt.inDx !== 0 || pt.inDy !== 0) {
+                  const inX = cw * 0.5 + (pt.x + pt.inDx + ox - viewRef.current.panX) / mmPerPx;
+                  const inY = ch * 0.5 - (pt.y + pt.inDy + oy - viewRef.current.panY) / mmPerPx;
+                  if (Math.hypot(sx - inX, sy - inY) <= 8) {
+                    activeDragRef.current = { shape, index: i, part: 'in' };
+                    selectedRef.current = { shape, index: i };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    return true;
+                  }
+                }
+                if (pt.outDx !== 0 || pt.outDy !== 0) {
+                  const outX = cw * 0.5 + (pt.x + pt.outDx + ox - viewRef.current.panX) / mmPerPx;
+                  const outY = ch * 0.5 - (pt.y + pt.outDy + oy - viewRef.current.panY) / mmPerPx;
+                  if (Math.hypot(sx - outX, sy - outY) <= 8) {
+                    activeDragRef.current = { shape, index: i, part: 'out' };
+                    selectedRef.current = { shape, index: i };
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    return true;
+                  }
+                }
+              }
+              const px = cw * 0.5 + (pt.x + ox - viewRef.current.panX) / mmPerPx;
+              const py = ch * 0.5 - (pt.y + oy - viewRef.current.panY) / mmPerPx;
               if (Math.hypot(sx - px, sy - py) <= 10) {
-                activePointRef.current = { shape, index: i };
+                activeDragRef.current = { shape, index: i, part: 'anchor' };
+                selectedRef.current = { shape, index: i };
                 e.currentTarget.setPointerCapture(e.pointerId);
                 return true;
               }
@@ -437,32 +615,61 @@ export const GpuProfileCanvas: React.FC = observer(() => {
             return;
           }
 
-          if (activePointRef.current) {
+          if (activeDragRef.current) {
             const rect = overlay.getBoundingClientRect();
             const sx = e.clientX - rect.left;
             const sy = e.clientY - rect.top;
             const worldX = (sx - cw * 0.5) * mmPerPx + viewRef.current.panX;
             const worldY = (ch * 0.5 - sy) * mmPerPx + viewRef.current.panY;
-            const { shape, index } = activePointRef.current;
+            const { shape, index, part } = activeDragRef.current;
+
+            let ox = 0;
+            let oy = 0;
+            let pts = eyewearStore.lensPoints;
             if (shape === 'lens') {
-              const rimCenterX = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
-              eyewearStore.updatePoint('lens', index, { x: worldX - rimCenterX, y: worldY });
+              ox = eyewearStore.bridgeWidth * 0.5 + eyewearStore.rimThickness + eyewearStore.lensWidth * 0.5;
+              pts = eyewearStore.lensPoints;
             } else if (shape === 'bridge') {
-              const bridgeY = eyewearStore.lensHeight * 0.25;
-              eyewearStore.updatePoint('bridge', index, { x: worldX, y: worldY - bridgeY });
-            } else if (shape === 'temple') {
-              const templeOffsetX = -eyewearStore.templeLength * 0.5;
-              const templeOffsetY = -52;
-              eyewearStore.updatePoint('temple', index, { x: worldX - templeOffsetX, y: worldY - templeOffsetY });
+              oy = eyewearStore.lensHeight * 0.25;
+              pts = eyewearStore.bridgePoints;
+            } else {
+              ox = -eyewearStore.templeLength * 0.5;
+              oy = -52;
+              pts = eyewearStore.templePoints;
+            }
+
+            const pt = pts[index];
+            if (!pt) return;
+            const localX = worldX - ox;
+            const localY = worldY - oy;
+
+            if (part === 'anchor') {
+              eyewearStore.updatePoint(shape, index, { x: localX, y: localY });
+            } else if (part === 'in') {
+              const dx = localX - pt.x;
+              const dy = localY - pt.y;
+              eyewearStore.updatePoint(
+                shape,
+                index,
+                pt.type === 'smooth' ? { inDx: dx, inDy: dy, outDx: -dx, outDy: -dy } : { inDx: dx, inDy: dy }
+              );
+            } else {
+              const dx = localX - pt.x;
+              const dy = localY - pt.y;
+              eyewearStore.updatePoint(
+                shape,
+                index,
+                pt.type === 'smooth' ? { outDx: dx, outDy: dy, inDx: -dx, inDy: -dy } : { outDx: dx, outDy: dy }
+              );
             }
           }
         }}
         onPointerUp={() => {
-          if (activePointRef.current) {
+          if (activeDragRef.current) {
             eyewearStore.pushHistory();
           }
           viewRef.current.dragging = false;
-          activePointRef.current = null;
+          activeDragRef.current = null;
         }}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', cursor: 'crosshair', zIndex: 5 }}
       />

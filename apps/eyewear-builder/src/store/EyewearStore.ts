@@ -1,8 +1,13 @@
 import { makeAutoObservable } from 'mobx';
 
-export interface Point2D {
+export interface PathPoint {
   x: number;
   y: number;
+  type: 'corner' | 'smooth';
+  inDx: number;
+  inDy: number;
+  outDx: number;
+  outDy: number;
 }
 
 export type ShapeKind = 'lens' | 'bridge' | 'temple';
@@ -17,80 +22,74 @@ export interface EyewearParams {
   frameColor: string;
   lensTint: string;
   lensOpacity: number;    // 0.05 - 0.90
-  lensPoints: Point2D[];
-  bridgePoints: Point2D[];
-  templePoints: Point2D[];
+  lensPoints: PathPoint[];
+  bridgePoints: PathPoint[];
+  templePoints: PathPoint[];
 }
 
-function createDefaultLensPoints(w: number, h: number, cornerRadius = 0.28): Point2D[] {
+function cornerPt(x: number, y: number): PathPoint {
+  return { x, y, type: 'corner', inDx: 0, inDy: 0, outDx: 0, outDy: 0 };
+}
+
+function smoothPt(x: number, y: number, inDx: number, inDy: number, outDx: number, outDy: number): PathPoint {
+  return { x, y, type: 'smooth', inDx, inDy, outDx, outDy };
+}
+
+function createDefaultLensPoints(w: number, h: number, cornerRadius = 0.28): PathPoint[] {
   const hw = w * 0.5;
   const hh = h * 0.5;
   const r = Math.min(hw, hh) * Math.min(0.48, Math.max(0.05, cornerRadius));
-  const pts: Point2D[] = [];
-  const segs = 4; // 4 segments per rounded corner -> 16 smooth points
-  const corners = [
-    { cx: hw - r, cy: hh - r, start: 0 },
-    { cx: -hw + r, cy: hh - r, start: Math.PI * 0.5 },
-    { cx: -hw + r, cy: -hh + r, start: Math.PI },
-    { cx: hw - r, cy: -hh + r, start: Math.PI * 1.5 }
+  const k = r * 0.55228; // cubic bezier circle approximation
+  return [
+    smoothPt(hw, hh - r, 0, -k, 0, k),
+    smoothPt(hw - r, hh, k, 0, -k, 0),
+    smoothPt(-hw + r, hh, k, 0, -k, 0),
+    smoothPt(-hw, hh - r, 0, k, 0, -k),
+    smoothPt(-hw, -hh + r, 0, k, 0, -k),
+    smoothPt(-hw + r, -hh, -k, 0, k, 0),
+    smoothPt(hw - r, -hh, -k, 0, k, 0),
+    smoothPt(hw, -hh + r, 0, -k, 0, k)
   ];
-  for (const c of corners) {
-    for (let i = 0; i <= segs; i++) {
-      const a = c.start + (i / segs) * (Math.PI * 0.5);
-      pts.push({ x: c.cx + Math.cos(a) * r, y: c.cy + Math.sin(a) * r });
-    }
-  }
-  return pts;
 }
 
-function createDefaultBridgePoints(w: number, rimT: number): Point2D[] {
+function createDefaultBridgePoints(w: number, rimT: number): PathPoint[] {
   const hw = w * 0.5;
   const hh = Math.max(2.0, rimT * 0.65);
   return [
-    { x: -hw, y: hh },
-    { x: 0, y: hh * 1.15 },
-    { x: hw, y: hh },
-    { x: hw, y: -hh },
-    { x: 0, y: -hh * 0.8 },
-    { x: -hw, y: -hh }
+    cornerPt(-hw, hh),
+    smoothPt(0, hh * 1.15, -hw * 0.35, 0, hw * 0.35, 0),
+    cornerPt(hw, hh),
+    cornerPt(hw, -hh),
+    smoothPt(0, -hh * 0.8, hw * 0.35, 0, -hw * 0.35, 0),
+    cornerPt(-hw, -hh)
   ];
 }
 
-function createDefaultTemplePoints(len: number, rimT: number): Point2D[] {
+function createDefaultTemplePoints(len: number, rimT: number): PathPoint[] {
   const templeH = rimT * 1.15;
   const halfH = templeH * 0.5;
   const straightL = len * 0.72;
   const tipDrop = len * 0.22;
-
-  const quad = (p0: Point2D, p1: Point2D, p2: Point2D, t: number): Point2D => {
-    const u = 1 - t;
-    return {
-      x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
-      y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
-    };
-  };
-
-  const pts: Point2D[] = [
-    { x: 0, y: halfH },
-    { x: straightL, y: halfH }
+  return [
+    cornerPt(0, halfH),
+    smoothPt(straightL, halfH, -len * 0.06, 0, len * 0.14, 0),
+    cornerPt(len, -tipDrop),
+    cornerPt(len - templeH * 0.9, -tipDrop - templeH * 0.2),
+    smoothPt(straightL, -halfH, len * 0.1, 0, -len * 0.06, 0),
+    cornerPt(0, -halfH)
   ];
-  const curveSegs = 10;
-  for (let i = 1; i <= curveSegs; i++) {
-    pts.push(quad({ x: straightL, y: halfH }, { x: len * 0.92, y: halfH }, { x: len, y: -tipDrop }, i / curveSegs));
-  }
-  pts.push({ x: len - templeH * 0.9, y: -tipDrop - templeH * 0.2 });
-  for (let i = 1; i <= curveSegs; i++) {
-    pts.push(
-      quad(
-        { x: len - templeH * 0.9, y: -tipDrop - templeH * 0.2 },
-        { x: len * 0.86, y: -halfH },
-        { x: straightL, y: -halfH },
-        i / curveSegs
-      )
-    );
-  }
-  pts.push({ x: 0, y: -halfH });
-  return pts;
+}
+
+function scalePoints(pts: PathPoint[], sx: number, sy: number): PathPoint[] {
+  return pts.map((p) => ({
+    ...p,
+    x: p.x * sx,
+    y: p.y * sy,
+    inDx: p.inDx * sx,
+    inDy: p.inDy * sy,
+    outDx: p.outDx * sx,
+    outDy: p.outDy * sy
+  }));
 }
 
 class EyewearStore {
@@ -104,9 +103,9 @@ class EyewearStore {
   lensTint = '#38bdf8';
   lensOpacity = 0.3;
 
-  lensPoints: Point2D[] = createDefaultLensPoints(50, 42, 0.28);
-  bridgePoints: Point2D[] = createDefaultBridgePoints(18, 3.2);
-  templePoints: Point2D[] = createDefaultTemplePoints(142, 3.2);
+  lensPoints: PathPoint[] = createDefaultLensPoints(50, 42, 0.28);
+  bridgePoints: PathPoint[] = createDefaultBridgePoints(18, 3.2);
+  templePoints: PathPoint[] = createDefaultTemplePoints(142, 3.2);
   pointsVersion = 0;
 
   private history: Omit<EyewearParams, 'cornerRadius'>[] = [];
@@ -115,6 +114,12 @@ class EyewearStore {
   constructor() {
     makeAutoObservable(this);
     this.pushHistory();
+  }
+
+  private getShapeArray(shape: ShapeKind): PathPoint[] {
+    if (shape === 'lens') return this.lensPoints;
+    if (shape === 'bridge') return this.bridgePoints;
+    return this.templePoints;
   }
 
   private createSnapshot(): Omit<EyewearParams, 'cornerRadius'> {
@@ -181,33 +186,63 @@ class EyewearStore {
 
   setParam<K extends keyof EyewearParams>(key: K, value: EyewearParams[K]) {
     if (key === 'lensWidth' && typeof value === 'number' && this.lensWidth > 0) {
-      const sx = value / this.lensWidth;
-      this.lensPoints = this.lensPoints.map((p) => ({ x: p.x * sx, y: p.y }));
+      this.lensPoints = scalePoints(this.lensPoints, value / this.lensWidth, 1);
     } else if (key === 'lensHeight' && typeof value === 'number' && this.lensHeight > 0) {
-      const sy = value / this.lensHeight;
-      this.lensPoints = this.lensPoints.map((p) => ({ x: p.x, y: p.y * sy }));
+      this.lensPoints = scalePoints(this.lensPoints, 1, value / this.lensHeight);
     } else if (key === 'bridgeWidth' && typeof value === 'number' && this.bridgeWidth > 0) {
-      const sx = value / this.bridgeWidth;
-      this.bridgePoints = this.bridgePoints.map((p) => ({ x: p.x * sx, y: p.y }));
+      this.bridgePoints = scalePoints(this.bridgePoints, value / this.bridgeWidth, 1);
     } else if (key === 'templeLength' && typeof value === 'number' && this.templeLength > 0) {
-      const sx = value / this.templeLength;
-      this.templePoints = this.templePoints.map((p) => ({ x: p.x * sx, y: p.y }));
+      this.templePoints = scalePoints(this.templePoints, value / this.templeLength, 1);
     }
     (this as EyewearParams)[key] = value;
     this.pointsVersion++;
   }
 
-  updatePoint(shape: ShapeKind, index: number, pt: Point2D) {
-    if (shape === 'lens' && this.lensPoints[index]) {
-      this.lensPoints[index] = pt;
-      this.pointsVersion++;
-    } else if (shape === 'bridge' && this.bridgePoints[index]) {
-      this.bridgePoints[index] = pt;
-      this.pointsVersion++;
-    } else if (shape === 'temple' && this.templePoints[index]) {
-      this.templePoints[index] = pt;
+  updatePoint(shape: ShapeKind, index: number, patch: Partial<PathPoint>) {
+    const arr = this.getShapeArray(shape);
+    if (arr[index]) {
+      arr[index] = { ...arr[index], ...patch };
       this.pointsVersion++;
     }
+  }
+
+  insertPoint(shape: ShapeKind, afterIndex: number, x: number, y: number) {
+    const arr = this.getShapeArray(shape);
+    arr.splice(afterIndex + 1, 0, cornerPt(x, y));
+    this.pointsVersion++;
+    this.pushHistory();
+  }
+
+  removePoint(shape: ShapeKind, index: number) {
+    const arr = this.getShapeArray(shape);
+    if (arr.length <= 3) return;
+    arr.splice(index, 1);
+    this.pointsVersion++;
+    this.pushHistory();
+  }
+
+  setHandleMode(shape: ShapeKind, index: number, mode: 'none' | 'in' | 'out') {
+    const arr = this.getShapeArray(shape);
+    const pt = arr[index];
+    if (!pt) return;
+    const prev = arr[(index - 1 + arr.length) % arr.length];
+    const next = arr[(index + 1) % arr.length];
+
+    if (mode === 'none') {
+      arr[index] = { ...pt, type: 'corner', inDx: 0, inDy: 0, outDx: 0, outDy: 0 };
+    } else if (mode === 'in') {
+      const hasIn = pt.inDx !== 0 || pt.inDy !== 0;
+      const inDx = hasIn ? pt.inDx : (prev.x - pt.x) * 0.25;
+      const inDy = hasIn ? pt.inDy : (prev.y - pt.y) * 0.25;
+      arr[index] = { ...pt, type: 'corner', inDx, inDy, outDx: 0, outDy: 0 };
+    } else {
+      const hasOut = pt.outDx !== 0 || pt.outDy !== 0;
+      const outDx = hasOut ? pt.outDx : (next.x - pt.x) * 0.25;
+      const outDy = hasOut ? pt.outDy : (next.y - pt.y) * 0.25;
+      arr[index] = { ...pt, type: 'corner', inDx: 0, inDy: 0, outDx, outDy };
+    }
+    this.pointsVersion++;
+    this.pushHistory();
   }
 
   resetDefaults() {
