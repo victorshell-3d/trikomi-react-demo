@@ -5,6 +5,10 @@ import { Playground } from './components/Playground';
 import { LandingPage } from './components/LandingPage';
 import { Sidebar } from './components/Sidebar';
 import { MainContent } from './components/MainContent';
+import { StageBackdrop } from './components/StageBackdrop';
+import { ConnectedStageUI } from './stage-ui/Connected';
+import './stage-ui/ui.css';
+import './stage-ui/shell.css';
 import { configStore } from './store/ConfigStore';
 import './index.css';
 
@@ -40,10 +44,12 @@ export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions 
   }
 
   return (
-    <div className="app-container">
+    <div className="app-container stage-ui-active">
+      <StageBackdrop />
       <Sidebar />
       <MainContent />
       {configStore.editingTemplateId && <ShapeEditorModal />}
+      <div className="stage-ui-overlay stage-ui-root"><ConnectedStageUI /></div>
     </div>
   );
 });

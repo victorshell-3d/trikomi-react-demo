@@ -1,4 +1,5 @@
 import { drawUniversalHole, _PathAdapter, DESIGN_SCALE, _DESIGN_CENTER_X, _DESIGN_CENTER_Y, _DESIGN_WIDTH, _DESIGN_HEIGHT, getPatternCanvasCached, getClockwisePath } from '@trikomi/core/box';
+import { stageActions } from '../stage-ui/actions';
 import React, { useState, useEffect, useRef } from 'react';
 import { Stage, Layer, Rect, Transformer, Line, Text, Group, Circle, Image, Shape } from 'react-konva';
 import { observer } from 'mobx-react-lite';
@@ -73,7 +74,7 @@ const HoleShapeRender = observer(({ hole, factorX, h, scale }: Record<string, un
   );
 });
 
-const DesignImage = ({ id, src, x, y, width, height, rotation, onSelect, onChange }: Record<string, unknown> | string | number | boolean) => {
+const DesignImage = ({ id, src, x, y, width, height, rotation, onSelect, onChange, labelRot = 0 }: Record<string, unknown> | string | number | boolean) => {
   const [image] = useImage(src);
 
   return (
@@ -83,7 +84,7 @@ const DesignImage = ({ id, src, x, y, width, height, rotation, onSelect, onChang
       y={y}
       width={width || 100}
       height={height || 100}
-      rotation={rotation || 0}
+      rotation={(rotation || 0) + labelRot}
       image={image}
       onClick={onSelect}
       onTap={onSelect}
@@ -100,7 +101,7 @@ const DesignImage = ({ id, src, x, y, width, height, rotation, onSelect, onChang
           y: node.y(),
           width: Math.max(5, node.width() * scaleX),
           height: Math.max(5, node.height() * scaleY),
-          rotation: ((node.rotation() % 360) + 360) % 360
+          rotation: (((node.rotation() - labelRot) % 360) + 360) % 360
         });
       }}
       onTransformEnd={(e) => {
@@ -114,14 +115,16 @@ const DesignImage = ({ id, src, x, y, width, height, rotation, onSelect, onChang
           y: node.y(),
           width: Math.max(5, node.width() * scaleX),
           height: Math.max(5, node.height() * scaleY),
-          rotation: ((node.rotation() % 360) + 360) % 360
+          rotation: (((node.rotation() - labelRot) % 360) + 360) % 360
         });
       }}
     />
   );
 };
 
-const DesignText = ({ id, text, x, y, color, scale, rotation, fontSize, fontFamily, onSelect, onChange }: Record<string, unknown> | string | number | boolean) => {
+const DesignText = ({ id, text, x, y, color, scale, rotation, fontSize, fontFamily, onSelect, onChange, labelRot = 0 }: Record<string, unknown> | string | number | boolean) => {
+  // labelRot: display-only counter rotation (landscape 2D stage); stripped again on write-back
+  const unrot = (r: number) => (((r - labelRot) % 360) + 360) % 360;
   return (
     <Text
       id={id}
@@ -133,7 +136,7 @@ const DesignText = ({ id, text, x, y, color, scale, rotation, fontSize, fontFami
       fontFamily={fontFamily || 'sans-serif'}
       scaleX={scale}
       scaleY={scale}
-      rotation={rotation}
+      rotation={(rotation || 0) + labelRot}
       onClick={onSelect}
       onTap={onSelect}
       draggable
@@ -146,7 +149,7 @@ const DesignText = ({ id, text, x, y, color, scale, rotation, fontSize, fontFami
           x: node.x(),
           y: node.y(),
           scale: node.scaleX(),
-          rotation: ((node.rotation() % 360) + 360) % 360
+          rotation: unrot(node.rotation())
         });
       }}
       onTransformEnd={(e) => {
@@ -155,14 +158,14 @@ const DesignText = ({ id, text, x, y, color, scale, rotation, fontSize, fontFami
           x: node.x(),
           y: node.y(),
           scale: node.scaleX(),
-          rotation: ((node.rotation() % 360) + 360) % 360
+          rotation: unrot(node.rotation())
         });
       }}
     />
   );
 };
 
-const HorizontalMeasure = ({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: string }) => {
+const HorizontalMeasure = ({ x1, x2, y, label, labelRot = 0, panelRot = 0 }: { x1: number; x2: number; y: number; label: string; labelRot?: number; panelRot?: number }) => {
   const midX = (x1 + x2) / 2;
   const strokeColor = '#818cf8';
   return (
@@ -170,7 +173,7 @@ const HorizontalMeasure = ({ x1, x2, y, label }: { x1: number; x2: number; y: nu
       <Line points={[x1, y, x2, y]} stroke={strokeColor} strokeWidth={1} dash={[4, 4]} />
       <Line points={[x1, y - 5, x1, y + 5]} stroke={strokeColor} strokeWidth={1.5} />
       <Line points={[x2, y - 5, x2, y + 5]} stroke={strokeColor} strokeWidth={1.5} />
-      <Group x={midX} y={y}>
+      <Group x={midX} y={y} rotation={labelRot ? labelRot - panelRot : 0}>
         <Rect
           x={-20}
           y={-8}
@@ -198,7 +201,7 @@ const HorizontalMeasure = ({ x1, x2, y, label }: { x1: number; x2: number; y: nu
   );
 };
 
-const VerticalMeasure = ({ x, y1, y2, label }: { x: number; y1: number; y2: number; label: string }) => {
+const VerticalMeasure = ({ x, y1, y2, label, labelRot = 0, panelRot = 0 }: { x: number; y1: number; y2: number; label: string; labelRot?: number; panelRot?: number }) => {
   const midY = (y1 + y2) / 2;
   const strokeColor = '#818cf8';
   return (
@@ -206,7 +209,7 @@ const VerticalMeasure = ({ x, y1, y2, label }: { x: number; y1: number; y2: numb
       <Line points={[x, y1, x, y2]} stroke={strokeColor} strokeWidth={1} dash={[4, 4]} />
       <Line points={[x - 5, y1, x + 5, y1]} stroke={strokeColor} strokeWidth={1.5} />
       <Line points={[x - 5, y2, x + 5, y2]} stroke={strokeColor} strokeWidth={1.5} />
-      <Group x={x} y={midY} rotation={90}>
+      <Group x={x} y={midY} rotation={90 + (labelRot ? labelRot - panelRot - 90 : 0)}>
         <Rect
           x={-20}
           y={-8}
@@ -234,7 +237,7 @@ const VerticalMeasure = ({ x, y1, y2, label }: { x: number; y1: number; y2: numb
   );
 };
 
-const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSelectedDesignElementId, setAddMenuOverlay, isExport = false }: { selectedNodeId: string | null, selectedDesignElementId: string | null, setSelectedDesignElementId?: (id: string | null) => void, setAddMenuOverlay?: (overlay: Record<string, unknown> | string | number | boolean) => void, isExport?: boolean }) => {
+const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSelectedDesignElementId, setAddMenuOverlay, isExport = false, labelRot = 0 }: { selectedNodeId: string | null, selectedDesignElementId: string | null, setSelectedDesignElementId?: (id: string | null) => void, setAddMenuOverlay?: (overlay: Record<string, unknown> | string | number | boolean) => void, isExport?: boolean, labelRot?: number }) => {
   const { designElements, flattenedLayout, layoutBounds } = configStore;
   const scale = DESIGN_SCALE;
   const showMeas = !isExport && configStore.showMeasurements;
@@ -372,7 +375,7 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
 
   return (
     <Layer>
-      <Rect x={0} y={0} width={layoutBounds.width} height={layoutBounds.height} fill="#1a1d24" />
+      <Rect x={0} y={0} width={layoutBounds.width} height={layoutBounds.height} fill={isExport ? "#1a1d24" : "transparent"} />
 
       <Group x={-layoutBounds.minX} y={-layoutBounds.minY}>
         <Group>
@@ -399,15 +402,18 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
                       configStore.setSelectedNodeId(node.id);
                     }}
                   />
-                  <Text
-                    x={-w * scale / 2}
-                    y={-h * scale / 2 - 10}
-                    width={Math.max(1, w * scale)}
-                    text={node.name}
-                    align="center"
-                    fontSize={20}
-                    fill="rgba(0,0,0,0.5)"
-                  />
+                  {/* Panel name: counter-rotated so it stays upright on the landscape 2D stage */}
+                  <Group x={0} y={-h * scale / 2} rotation={labelRot ? labelRot - rotation : 0}>
+                    <Text
+                      x={-w * scale / 2}
+                      y={-10}
+                      width={Math.max(1, w * scale)}
+                      text={node.name}
+                      align="center"
+                      fontSize={20}
+                      fill="rgba(0,0,0,0.5)"
+                    />
+                  </Group>
 
                   {node.holes && node.holes.length > 0 && (
                     <Group>
@@ -424,12 +430,16 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
                         x2={w * scale / 2}
                         y={15}
                         label={configStore.getFormattedValue(w)}
+                        labelRot={labelRot}
+                        panelRot={rotation}
                       />
                       <VerticalMeasure
                         x={-w * scale / 2 - 15}
                         y1={-h * scale}
                         y2={0}
                         label={configStore.getFormattedValue(h)}
+                        labelRot={labelRot}
+                        panelRot={rotation}
                       />
                     </>
                   )}
@@ -498,12 +508,16 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
                         x2={w * scale / 2}
                         y={15}
                         label={configStore.getFormattedValue(w)}
+                        labelRot={labelRot}
+                        panelRot={rotation}
                       />
                       <VerticalMeasure
                         x={-w * scale / 2 - 15}
                         y1={-h * scale}
                         y2={0}
                         label={configStore.getFormattedValue(h)}
+                        labelRot={labelRot}
+                        panelRot={rotation}
                       />
                     </>
                   )}
@@ -521,6 +535,7 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
                 <DesignText
                   key={el.id}
                   id={el.id}
+                  labelRot={labelRot}
                   {...el}
                   onSelect={(e: Event) => {
                     if (e) e.cancelBubble = true;
@@ -537,6 +552,7 @@ const DesignLayer = observer(({ selectedNodeId, selectedDesignElementId, setSele
                 <DesignImage
                   key={el.id}
                   id={el.id}
+                  labelRot={labelRot}
                   {...el}
                   onSelect={(e: Event) => {
                     if (e) e.cancelBubble = true;
@@ -648,6 +664,9 @@ export const Editor2D = observer(() => {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const prevWidthRef = useRef(0);
   const stageScaleRef = useRef(stageScale);
+  /* Landscape 2D: show the dieline horizontally in the full 2D view (wide
+   * canvas). Display-only - layout data, exports and split view stay put. */
+  const [landscape, setLandscape] = useState(false);
 
   useEffect(() => {
     stageScaleRef.current = stageScale;
@@ -663,11 +682,22 @@ export const Editor2D = observer(() => {
         const h = containerRef.current.offsetHeight;
         setDimensions({ width: w, height: h });
 
-        if (w > 0 && prevWidthRef.current === 0) {
-          setStagePos({
-            x: w / 2 - (configStore.layoutBounds.width / 2) * stageScaleRef.current,
-            y: h / 2 - (configStore.layoutBounds.height / 2) * stageScaleRef.current
-          });
+        if (w > 0 && h > 0) {
+          // keep the whole dieline visible and centred when the pane is resized (split view, panel open/close)
+          const { width: bw, height: bh } = configStore.layoutBounds;
+          // lay the dieline out horizontally (long side across) in 2D and split
+          const land = configStore.viewMode !== '3d' && bh > bw;
+          setLandscape(land);
+          const ew = land ? bh : bw;
+          const eh = land ? bw : bh;
+          const fit = bw > 0 && bh > 0 ? Math.min(0.4, (w - 24) / ew, (h - 24) / eh) : 0.4;
+          setStageScale(fit);
+          if (land) {
+            // stage rotated -90deg: content (0..bw,0..bh) maps to x:(0..bh), y:(-bw..0)
+            setStagePos({ x: (w - fit * bh) / 2, y: (h + fit * bw) / 2 });
+          } else {
+            setStagePos({ x: w / 2 - (bw / 2) * fit, y: h / 2 - (bh / 2) * fit });
+          }
         }
         prevWidthRef.current = w;
       }
@@ -732,17 +762,17 @@ export const Editor2D = observer(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const oldScale = stage.scaleX();
-    const mousePointTo = {
-      x: stage.getPointerPosition().x / oldScale - stage.x() / oldScale,
-      y: stage.getPointerPosition().y / oldScale - stage.y() / oldScale,
-    };
+    const ptr = stage.getPointerPosition();
+    // content point under the cursor (stage rotation -90deg in landscape mode)
+    const mousePointTo = landscape
+      ? { x: -(ptr.y - stage.y()) / oldScale, y: (ptr.x - stage.x()) / oldScale }
+      : { x: (ptr.x - stage.x()) / oldScale, y: (ptr.y - stage.y()) / oldScale };
 
     const newScale = e.evt.deltaY < 0 ? oldScale * scaleBy : oldScale / scaleBy;
     setStageScale(newScale);
-    setStagePos({
-      x: -(mousePointTo.x - stage.getPointerPosition().x / newScale) * newScale,
-      y: -(mousePointTo.y - stage.getPointerPosition().y / newScale) * newScale,
-    });
+    setStagePos(landscape
+      ? { x: ptr.x - newScale * mousePointTo.y, y: ptr.y + newScale * mousePointTo.x }
+      : { x: ptr.x - newScale * mousePointTo.x, y: ptr.y - newScale * mousePointTo.y });
   };
 
   const addText = () => {
@@ -816,6 +846,24 @@ export const Editor2D = observer(() => {
     }
   };
 
+  stageActions.zoomIn2d = zoomIn;
+  stageActions.zoomOut2d = zoomOut;
+  stageActions.recenter2d = recenter;
+  stageActions.addText = addText;
+  stageActions.uploadImage = handleImageUpload;
+  stageActions.addImageSrc = (src: string, width = 150) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const id = Date.now().toString() + Math.floor(Math.random() * 1000);
+      const b = configStore.layoutBounds;
+      const h = (img.height / img.width) * width;
+      configStore.designElements.push({ id, type: 'logo', src, x: b.minX + b.width / 2 - width / 2, y: b.minY + b.height / 2 - h / 2, width, height: h, scale: 1, rotation: 0 });
+      configStore.setSelectedDesignElementId(id);
+      configStore.setSelectedNodeId(null);
+    };
+    img.src = src;
+  };
+
   return (
     <div className="editor-2d-container" style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
       <div className="header" style={{ padding: '16px', backgroundColor: '#333' }}>
@@ -839,6 +887,7 @@ export const Editor2D = observer(() => {
             scaleY={stageScale}
             x={stagePos.x}
             y={stagePos.y}
+            rotation={landscape ? -90 : 0}
             ref={stageRef}
             onMouseDown={checkDeselect}
             onTouchStart={checkDeselect}
@@ -854,12 +903,14 @@ export const Editor2D = observer(() => {
               selectedDesignElementId={configStore.selectedDesignElementId}
               setSelectedDesignElementId={(id) => configStore.setSelectedDesignElementId(id)}
               setAddMenuOverlay={setAddMenuOverlay}
+              labelRot={landscape ? 90 : 0}
             />
           </Stage>
         )}
 
         {/* Bottom Toolbar for 2D Layout Controls */}
         <div
+          className="editor-2d-toolbar"
           style={{
             position: 'absolute',
             bottom: '16px',

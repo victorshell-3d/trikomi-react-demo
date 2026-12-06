@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { configStore } from '../../store/ConfigStore';
 
-const DimensionInput = ({ value, onChange }: { value: number, onChange: (val: number) => void }) => {
+export const DimensionInput = ({ value, onChange }: { value: number, onChange: (val: number) => void }) => {
   const [localVal, setLocalVal] = useState(value.toString());
 
   useEffect(() => {
@@ -278,7 +278,7 @@ const SelectedNodeEditor = observer(() => {
   );
 });
 
-const CutoutEditorCard = observer(() => {
+export const CutoutEditorCard = observer(() => {
   const nodeId = configStore.selectedNodeId;
   if (!nodeId) return null;
   
@@ -390,7 +390,7 @@ const CutoutEditorCard = observer(() => {
   );
 });
 
-const AnglesTimelineEditor = observer(() => {
+export const AnglesTimelineEditor = observer(() => {
   return (
     <div className="control-card">
       <div className="control-card-title">
@@ -427,7 +427,7 @@ const AnglesTimelineEditor = observer(() => {
             <div className="angle-row-inputs">
               {/* Angle */}
               <div className="angle-row-input-group">
-                <span>A:</span>
+                <span>Angle</span>
                 <input
                   type="number"
                   value={node.foldedAngle}
@@ -437,7 +437,7 @@ const AnglesTimelineEditor = observer(() => {
 
               {/* Start */}
               <div className="angle-row-input-group">
-                <span>S:</span>
+                <span>Start</span>
                 <input
                   type="number"
                   step="0.05"
@@ -450,7 +450,7 @@ const AnglesTimelineEditor = observer(() => {
 
               {/* End */}
               <div className="angle-row-input-group">
-                <span>E:</span>
+                <span>End</span>
                 <input
                   type="number"
                   step="0.05"
@@ -468,7 +468,7 @@ const AnglesTimelineEditor = observer(() => {
   );
 });
 
-const MasterTimelineEditor = observer(() => {
+export const MasterTimelineEditor = observer(() => {
   const [globalStart, setGlobalStart] = useState(0);
   const [globalEnd, setGlobalEnd] = useState(1);
 

@@ -5,10 +5,12 @@ import { ThreeViewer, OrbitControlsPlugin, EnvironmentPlugin, ExportPlugin, SSRP
 import { configStore } from '../store/ConfigStore';
 import { BoxBuilder } from '@trikomi/core/box';
 import { reaction } from 'mobx';
+import { stageActions } from '../stage-ui/actions';
 
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
   return (
     <div
+      className="three-canvas-toolbar"
       style={{
         position: 'absolute',
         bottom: '16px',
@@ -225,8 +227,8 @@ export const ThreeCanvas = observer(({ }: {}) => {
 
     // 1. Use the shared global Viewer Store
     const engineStore = viewerStore;
-    engineStore.backgroundColor = '#ffffff'; // Default to white
-    engineStore.floorTransparent = false;    // Ensure floor transparency is turned off by default
+    engineStore.backgroundColor = 'transparent'; // Stage backdrop: show the stage image behind the box
+    engineStore.floorTransparent = true;
 
     // 2. Initialize Viewer
     const assetBaseUrl = import.meta.env.PROD ? '../assets/' : '/packages/core/dist/assets/';
@@ -292,10 +294,15 @@ export const ThreeCanvas = observer(({ }: {}) => {
     viewer.camera.position.set(3, 3, 5);
     viewer.camera.lookAt(0, 0, 0);
 
+    let resizeTimer = null;
     const resizeObserver = new ResizeObserver(() => {
-      if (viewer && typeof viewer.handleResize === 'function') {
-        viewer.handleResize();
-      }
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (viewer && typeof viewer.handleResize === 'function') {
+          viewer.handleResize();
+          viewer.needsRender = true;
+        }
+      }, 150);
     });
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current);
@@ -345,7 +352,13 @@ export const ThreeCanvas = observer(({ }: {}) => {
       postBox.getCenter(postCenter);
 
       // Position camera at an offset from the center of the box
-      viewer.camera.position.copy(postCenter).add(new THREE.Vector3(3, 3, 5));
+      const cam = viewer.camera as THREE.PerspectiveCamera;
+      const radius = postBox.getSize(new THREE.Vector3()).length() / 2;
+      const fov = THREE.MathUtils.degToRad(cam.fov || 45);
+      const aspect = cam.aspect || 1;
+      const half = Math.min(fov / 2, Math.atan(Math.tan(fov / 2) * aspect));
+      const dist = Math.max(radius / Math.sin(half) * 1.3, 0.1);
+      viewer.camera.position.copy(postCenter).addScaledVector(new THREE.Vector3(3, 3, 5).normalize(), dist);
 
       const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
       const controls = orbitPlugin?.controls;
@@ -362,8 +375,21 @@ export const ThreeCanvas = observer(({ }: {}) => {
     }
   };
 
+  const handleSnapView = (dir: number[]) => {
+    const viewer = viewerRef.current;
+    const controls = viewer?.getPlugin(OrbitControlsPlugin)?.controls;
+    if (!viewer || !controls) return;
+    const dist = viewer.camera.position.distanceTo(controls.target);
+    viewer.camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(...dir).normalize(), dist);
+    controls.update();
+  };
+
+  stageActions.snap3d = handleSnapView;
+  stageActions.zoom3d = handleZoom;
+  stageActions.recenter3d = handleRecenterCamera;
+
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', background: 'radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%)' }}>
+    <div style={{ width: '100%', height: '100%', position: 'relative', background: 'transparent' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
       <ThreeCanvasToolbar handleZoom={handleZoom} handleRecenterCamera={handleRecenterCamera} />
