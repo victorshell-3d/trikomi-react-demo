@@ -202,26 +202,52 @@
    -------------------------------------------------------------------------- */
 .tk-ey02-hero {
   position: relative;
+  width: 100%;
+  margin-top: 77px;
+  min-height: max(calc(100vh - 77px), 620px);
   display: flex;
   align-items: center;
-  padding: 104px 0 42px;
+  padding: 48px 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 74% 48%, rgba(255, 121, 0, 0.12) 0%, transparent 52%),
-    #08090B;
+  background-color: #08090B;
+  background-size: cover;
+  background-position: right 35%;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tk-ey02-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 9, 11, 0.86) 0%,
+    rgba(8, 9, 11, 0.68) 38%,
+    rgba(8, 9, 11, 0.25) 60%,
+    rgba(8, 9, 11, 0) 78%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tk-ey02-hero > .tk-ey02-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
 }
 
 .tk-ey02-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  display: flex;
   align-items: center;
-  gap: clamp(24px, 3.5vw, 52px);
 }
 
 .tk-ey02-hero__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 100%;
+  max-width: min(48%, 560px);
   min-width: 0;
 }
 
@@ -1011,19 +1037,35 @@
 /* --------------------------------------------------------------------------
    7. Responsive Breakpoints (1024px, 768px, 680px, 360px)
    -------------------------------------------------------------------------- */
+@media (max-width: 1279px) {
+  .tk-ey02-hero {
+    background-size: cover;
+    background-position: 76% 35%;
+  }
+}
+
 @media (max-width: 1024px) {
   .tk-ey02-nav {
     gap: 28px;
   }
 
-  .tk-ey02-hero__grid,
+  .tk-ey02-hero {
+    min-height: max(calc(100vh - 77px), 600px);
+    padding: 48px 0;
+    background-size: cover;
+    background-position: 74% 35%;
+  }
+
+  .tk-ey02-hero__copy {
+    max-width: 50%;
+  }
+
   .tk-ey04-capabilities-row,
   .tk-ey05-studio-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 38px;
   }
 
-  .tk-ey02-hero__copy,
   .tk-ey04-capabilities,
   .tk-ey05-studio-content {
     align-items: center;
@@ -1125,13 +1167,82 @@
   }
 }
 
+@media (max-width: 900px) {
+  .tk-ey02-hero {
+    background-size: 100% auto;
+    background-position: right center;
+  }
+
+  .tk-ey02-hero__copy {
+    max-width: 52%;
+  }
+
+  .tk-ey02-hero__title {
+    font-size: 38px;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-ey02-hero {
+    min-height: calc(100vh - 77px);
+    padding: 40px 0;
+    align-items: center;
+    justify-content: center;
+    background-size: min(120%, 520px) auto;
+    background-position: right top;
+    background-repeat: no-repeat;
+  }
+
+  .tk-ey02-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.72) 0%,
+      rgba(8, 9, 11, 0.68) 44%,
+      rgba(8, 9, 11, 0.78) 100%
+    );
+  }
+
+  .tk-ey02-hero__grid {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .tk-ey02-hero__copy {
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .tk-ey02-hero__desc {
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .tk-ey02-hero__cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .tk-ey02-hero__cta-row .tk-ey02-btn-primary,
+  .tk-ey02-hero__cta-row .tk-ey02-btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tk-ey02-indicators {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 680px) {
   .tk-ey02-cta-pill {
     display: none;
-  }
-
-  .tk-ey02-hero {
-    padding: 96px 0 32px;
   }
 
   .tk-ey02-btn-primary,

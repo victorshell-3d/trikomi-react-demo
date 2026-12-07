@@ -201,26 +201,77 @@
    -------------------------------------------------------------------------- */
 .tk-fm02-hero {
   position: relative;
+  width: 100%;
+  min-height: max(100vh, 680px);
   display: flex;
   align-items: center;
   padding: 104px 0 42px;
-  overflow: hidden;
+  isolation: isolate;
   background:
     radial-gradient(ellipse at 74% 48%, rgba(255, 121, 0, 0.12) 0%, transparent 52%),
     #08090B;
 }
 
+.tk-fm02-hero__background {
+  position: absolute;
+  inset: 77px 0 0;
+  z-index: 0;
+  background-color: var(--tk-fm-bg);
+  background-image: url('/images/facemocap-hero-bg.png');
+  background-size: auto 100%;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+
+.tk-fm02-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 11, 0.98) 0%,
+      rgba(8, 9, 11, 0.94) 32%,
+      rgba(8, 9, 11, 0.66) 52%,
+      rgba(8, 9, 11, 0.16) 74%,
+      rgba(8, 9, 11, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.18) 0%,
+      rgba(8, 9, 11, 0) 20%,
+      rgba(8, 9, 11, 0) 78%,
+      rgba(8, 9, 11, 0.4) 100%
+    );
+  pointer-events: none;
+}
+
+.tk-fm02-hero > .tk-fm02-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+@media (max-width: 1279px) {
+  .tk-fm02-hero__background {
+    background-size: contain;
+    background-position: right center;
+  }
+}
+
 .tk-fm02-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 3.5vw, 52px);
 }
 
 .tk-fm02-hero__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 48%;
+  max-width: 600px;
   min-width: 0;
 }
 
@@ -261,6 +312,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 18px rgba(255, 121, 0, 0.28));
+  white-space: nowrap;
 }
 
 .tk-fm02-hero__desc {
@@ -350,39 +402,6 @@
   width: 17px;
   height: 17px;
   color: #FF7900;
-}
-
-.tk-fm02-visual {
-  display: flex;
-  width: 100%;
-  max-width: 560px;
-  justify-content: center;
-  margin: 0 auto;
-  cursor: pointer;
-}
-
-.tk-fm02-scene {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 0.95;
-  overflow: hidden;
-  border-radius: 20px;
-}
-
-.tk-fm02-hero-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, rgba(0, 0, 0, 0.82) 84%, transparent 100%);
-  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, rgba(0, 0, 0, 0.82) 84%, transparent 100%);
-  transition: transform 0.35s ease;
-}
-
-.tk-fm02-visual:hover .tk-fm02-hero-img {
-  transform: scale(1.02);
 }
 
 /* --------------------------------------------------------------------------
@@ -1316,5 +1335,69 @@
 
   .tk-fm04-showcase-grid {
     gap: 10px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .tk-fm02-hero__grid {
+    text-align: left;
+  }
+
+  .tk-fm02-hero__copy {
+    align-items: flex-start;
+    width: 52%;
+    max-width: 600px;
+    text-align: left;
+  }
+
+  .tk-fm02-hero__cta-row,
+  .tk-fm02-indicators {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-fm02-hero {
+    padding: 370px 0 44px;
+  }
+
+  .tk-fm02-hero__background {
+    background-size: auto 32%;
+    background-position: 90% top;
+  }
+
+  .tk-fm02-hero::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.04) 0%,
+        rgba(8, 9, 11, 0.12) 33%,
+        rgba(8, 9, 11, 0.76) 41%,
+        rgba(8, 9, 11, 0.94) 54%,
+        rgba(8, 9, 11, 0.98) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(8, 9, 11, 0.46) 0%,
+        rgba(8, 9, 11, 0.16) 55%,
+        rgba(8, 9, 11, 0.08) 100%
+      );
+  }
+
+  .tk-fm02-hero__copy {
+    align-items: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .tk-fm02-hero__cta-row {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .tk-fm02-hero__cta-row .tk-fm02-btn-primary,
+  .tk-fm02-hero__cta-row .tk-fm02-btn-secondary {
+    width: min(100%, 320px);
   }
 }

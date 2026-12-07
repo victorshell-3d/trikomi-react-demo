@@ -277,15 +277,6 @@ const MainLandingContent: React.FC = () => {
                 </button>
               </div>
             </div>
-
-            <div className="tk-main-hero__visual" aria-label="VictorShell 3D V Cube showcase">
-              <img
-                src="/images/victorshell-hero-vcube.jpg"
-                alt="VictorShell glowing orange neon 3D V cube showcasing 3D Visualization, Product Customization, Real-Time Interaction, and Light & Dark Themes"
-                className="tk-main-hero__img"
-                loading="eager"
-              />
-            </div>
           </div>
         </section>
 

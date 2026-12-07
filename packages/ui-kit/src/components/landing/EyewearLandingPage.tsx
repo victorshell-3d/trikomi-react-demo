@@ -213,7 +213,12 @@ export const EyewearLandingPage: React.FC<EyewearLandingPageProps> = ({
       </header>
 
       {/* 2. Hero Section */}
-      <section className="tk-ey02-hero" id="overview" data-testid="eyewear-hero-section">
+      <section
+        className="tk-ey02-hero"
+        id="overview"
+        data-testid="eyewear-hero-section"
+        style={{ backgroundImage: "url('/images/eyewear/eyewear-hero-bg.jpg')" }}
+      >
         <div className="tk-ey02-container">
           <div className="tk-ey02-hero__grid">
             <div className="tk-ey02-hero__copy">
@@ -278,29 +283,6 @@ export const EyewearLandingPage: React.FC<EyewearLandingPageProps> = ({
                   </svg>
                   Custom Styles
                 </span>
-              </div>
-            </div>
-
-            <div
-              className="tk-ey02-visual"
-              role="button"
-              tabIndex={0}
-              title="Click to launch Eyewear Virtual Try-On"
-              onClick={handleLaunchDemo}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleLaunchDemo();
-                }
-              }}
-            >
-              <div className="tk-ey02-scene">
-                <img
-                  src="/images/eyewear-hero-model.jpg"
-                  alt="Female model wearing black sunglasses with orange reflective lenses framed by a glowing orange neon halo and illuminated circular platform"
-                  className="tk-ey02-hero-img"
-                  loading="eager"
-                />
               </div>
             </div>
           </div>

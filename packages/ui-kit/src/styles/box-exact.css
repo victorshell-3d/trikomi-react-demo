@@ -468,18 +468,67 @@
    -------------------------------------------------------------------------- */
 .tk-bx-hero {
   position: relative;
-  min-height: 100vh;
+  width: 100%;
+  min-height: max(100vh, 680px);
   display: flex;
   align-items: center;
   padding: 112px 0 68px;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.tk-bx-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--tk-bx-bg);
+  background-image: url('/images/box-packaging-hero-bg.png');
+  background-size: contain;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+
+.tk-bx-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 9, 11, 0.98) 0%,
+      rgba(8, 9, 11, 0.94) 32%,
+      rgba(8, 9, 11, 0.66) 52%,
+      rgba(8, 9, 11, 0.16) 74%,
+      rgba(8, 9, 11, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.18) 0%,
+      rgba(8, 9, 11, 0) 20%,
+      rgba(8, 9, 11, 0) 78%,
+      rgba(8, 9, 11, 0.4) 100%
+    );
+  pointer-events: none;
+}
+
+.tk-bx-hero > .tk-bx-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+@media (max-width: 1279px) {
+  .tk-bx-hero__background {
+    background-size: contain;
+    background-position: right center;
+  }
 }
 
 .tk-bx-hero__grid {
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 38px;
   min-height: 580px;
 }
 
@@ -488,6 +537,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: 50%;
+  max-width: 600px;
   z-index: 5;
   animation: tkBxFadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -636,43 +687,6 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--tk-bx-white);
-}
-
-/* --------------------------------------------------------------------------
-   Hero Right: Dark Obsidian Stage, Orange Halo, Illuminated Pedestal &
-   Dual Black-and-Orange Box Packaging Composition
-   -------------------------------------------------------------------------- */
-.tk-bx-hero__visual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  animation: tkBxFadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-}
-
-.tk-bx-stage-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 615px;
-  aspect-ratio: 1.05 / 1;
-  border-radius: 32px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: transform 0.35s ease;
-}
-
-.tk-bx-stage-wrap:hover,
-.tk-bx-stage-wrap:focus-visible {
-  border-color: transparent;
-  box-shadow: none;
-  outline: none;
 }
 
 .tk-bx-stage-arch-grid {
@@ -2661,17 +2675,13 @@
 
 @media (max-width: 1024px) {
   .tk-bx-hero {
-    min-height: auto;
+    min-height: max(100vh, 680px);
     padding: 112px 0 56px;
   }
 
   .tk-bx-hero__grid {
     gap: 32px;
     min-height: auto;
-  }
-
-  .tk-bx-stage-wrap {
-    max-width: 490px;
   }
 
   .tk-bx-categories-title {
@@ -3006,11 +3016,6 @@
     justify-content: center;
   }
 
-  .tk-bx-stage-wrap {
-    max-width: 350px;
-    border-radius: 24px;
-  }
-
   .tk-bx-indicators {
     flex-direction: column;
     align-items: center;
@@ -3147,10 +3152,6 @@
     font-size: 24.5px;
   }
 
-  .tk-bx-stage-wrap {
-    max-width: 292px;
-  }
-
   .tk-bx-cta-content {
     padding: 24px 16px 14px;
   }
@@ -3160,9 +3161,71 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 992px) {
+  .tk-bx-hero__grid {
+    text-align: left;
+  }
+
+  .tk-bx-hero__content {
+    align-items: flex-start;
+    width: 58%;
+    max-width: 560px;
+    text-align: left;
+  }
+
+  .tk-bx-hero__actions,
+  .tk-bx-indicators {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-bx-hero {
+    padding: 340px 0 44px;
+  }
+
+  .tk-bx-hero__background {
+    background-size: auto 38%;
+    background-position: 80% top;
+  }
+
+  .tk-bx-hero::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.04) 0%,
+        rgba(8, 9, 11, 0.12) 28%,
+        rgba(8, 9, 11, 0.76) 38%,
+        rgba(8, 9, 11, 0.94) 52%,
+        rgba(8, 9, 11, 0.98) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(8, 9, 11, 0.46) 0%,
+        rgba(8, 9, 11, 0.16) 55%,
+        rgba(8, 9, 11, 0.08) 100%
+      );
+  }
+
+  .tk-bx-hero__content {
+    width: 100%;
+  }
+
+  .tk-bx-hero__actions {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .tk-bx-hero__actions .tk-bx-btn-primary,
+  .tk-bx-hero__actions .tk-bx-btn-secondary {
+    width: min(100%, 320px);
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tk-bx-hero__content,
-  .tk-bx-hero__visual,
   .tk-bx-hero-ring-glow,
   .tk-bx-hero-ring-sweep,
   .tk-bx-cta-wave-img {

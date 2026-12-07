@@ -8,8 +8,6 @@
 /* --------------------------------------------------------------------------
    1. Hero Sections — Deep Obsidian (#050608 -> #07080B) + Stage Orange Glow
    -------------------------------------------------------------------------- */
-.tk-jw-hero,
-.tk-ey02-hero,
 .tk-sw-hero,
 .tk-bx-hero,
 .tk-fm02-hero,
@@ -97,8 +95,6 @@
    Light Theme Overrides (when page container sets data-theme="light")
    -------------------------------------------------------------------------- */
 .tk-viewer-page[data-theme="light"] .tk-vp02-hero,
-.tk-jw-page[data-theme="light"] .tk-jw-hero,
-.tk-ey-page[data-theme="light"] .tk-ey02-hero,
 .tk-sw-page[data-theme="light"] .tk-sw-hero,
 .tk-bx-page[data-theme="light"] .tk-bx-hero,
 .tk-fm-page[data-theme="light"] .tk-fm02-hero,
@@ -285,5 +281,599 @@
   .tk-p360-mobile-toggle {
     min-width: 44px;
     min-height: 44px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Unified Tablet & Mobile Full-Background Heroes (< 1024px)
+      Desktop (>= 1024px) remains untouched.
+   -------------------------------------------------------------------------- */
+.tk-jw-hero,
+.tk-ey02-hero,
+.tk-sw-hero,
+.tk-bx-hero,
+.tk-fm02-hero,
+.tk-p360-hero,
+.tk-vp02-hero,
+.vs-landing-hero {
+  transition: padding 0.25s ease, min-height 0.25s ease, background-position 0.35s ease;
+}
+
+.tk-sw-hero__background,
+.tk-bx-hero__background,
+.tk-fm02-hero__background,
+.tk-p360-hero__background,
+.tk-vp02-hero .tk-vp02-visual,
+.vs-landing-hero .vs-landing-hero__visual {
+  transition: background-position 0.35s ease, opacity 0.35s ease;
+}
+
+@media (max-width: 1023px) {
+  .tk-jw-hero,
+  .tk-sw-hero,
+  .tk-bx-hero,
+  .tk-fm02-hero,
+  .tk-p360-hero,
+  .tk-vp02-hero,
+  .vs-landing-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(600px, 74vh, 700px);
+    display: flex;
+    align-items: center;
+    padding: 104px 0 52px;
+    overflow: hidden;
+  }
+
+  .tk-ey02-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(540px, 68vh, 640px);
+    display: flex;
+    align-items: center;
+    padding: 44px 0;
+    overflow: hidden;
+  }
+
+  .tk-jw-hero,
+  .tk-ey02-hero {
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  .tk-jw-hero {
+    background-position: 100% 42%;
+  }
+
+  .tk-ey02-hero {
+    background-position: 100% 18%;
+  }
+
+  .tk-jw-hero > .tk-jw-container,
+  .tk-ey02-hero > .tk-ey02-container,
+  .tk-sw-hero > .tk-sw-container,
+  .tk-bx-hero > .tk-bx-container,
+  .tk-fm02-hero > .tk-fm02-container,
+  .tk-p360-hero > .tk-p360-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .tk-vp02-hero > .tk-vp02-container,
+  .tk-vp02-hero__grid,
+  .vs-landing-hero__container,
+  .vs-landing-hero__main,
+  .vs-landing-hero__grid {
+    position: static !important;
+    z-index: auto !important;
+    width: 100%;
+  }
+
+  .tk-jw-hero__grid,
+  .tk-ey02-hero__grid,
+  .tk-sw-hero__grid,
+  .tk-bx-hero__grid,
+  .tk-fm02-hero__grid,
+  .tk-p360-hero__grid,
+  .tk-vp02-hero__grid,
+  .vs-landing-hero__main {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .tk-sw-hero__background,
+  .tk-bx-hero__background,
+  .tk-fm02-hero__background,
+  .tk-p360-hero__background {
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(100% - 76px);
+    z-index: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  .tk-sw-hero__background {
+    background-position: 100% 25%;
+  }
+
+  .tk-bx-hero__background {
+    background-position: 100% 30%;
+  }
+
+  .tk-fm02-hero__background {
+    background-position: 100% 15%;
+  }
+
+  .tk-p360-hero__background {
+    background-position: center;
+  }
+
+  /* Move Viewer & 360 Tour right-side visuals behind hero text on < 1024px */
+  .tk-vp02-hero .tk-vp02-visual {
+    position: absolute !important;
+    top: 76px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(100% - 76px) !important;
+    z-index: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
+  }
+
+  .vs-landing-hero .vs-landing-hero__visual {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    z-index: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
+  }
+
+  .tk-vp02-hero .tk-vp02-scene,
+  .tk-vp02-hero .tk-vp02-reference-preview,
+  .vs-landing-hero .vs-landing-hero__visual-frame,
+  .vs-landing-hero .vs-landing-hero__visual-inner,
+  .vs-landing-hero .vs-tour-hero-stage,
+  .vs-landing-hero .vs-tour-hero-stage__viewport,
+  .vs-landing-hero .vs-tour-hero-stage__viewport > *,
+  .vs-landing-hero .vs-tour-hero-stage__viewport img,
+  .vs-landing-hero .vs-tour-hero-stage__viewport canvas {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .vs-landing-hero .vs-tour-hero-stage__viewport img,
+  .vs-landing-hero .vs-tour-hero-stage__viewport canvas {
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+
+  .tk-vp02-hero .tk-vp02-reference-preview {
+    object-fit: contain !important;
+    object-position: right center !important;
+  }
+
+  .vs-landing-hero .vs-landing-hero__visual-glow,
+  .vs-landing-hero .vs-tour-hero-stage__backdrop,
+  .vs-landing-hero .vs-tour-hero-stage__controls,
+  .vs-landing-hero .vs-tour-hero-stage__footer,
+  .vs-landing-hero .vs-tour-hero-stage__pin,
+  .vs-landing-hero .vs-tour-hero-stage__hud,
+  .vs-landing-hero .vs-tour-hotspot-pin,
+  .vs-landing-hero .vs-tour-compass,
+  .vs-landing-hero [class*='hotspot'] {
+    display: none !important;
+  }
+
+  /* Balanced dark gradient overlay between background (z:0) and text (z:2) */
+  .tk-jw-hero::before,
+  .tk-ey02-hero::before,
+  .tk-sw-hero::before,
+  .tk-bx-hero::before,
+  .tk-fm02-hero::before,
+  .tk-p360-hero::after,
+  .tk-vp02-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(8, 9, 11, 0.84) 0%,
+        rgba(8, 9, 11, 0.64) 48%,
+        rgba(8, 9, 11, 0.28) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 9, 11, 0.50) 0%,
+        rgba(8, 9, 11, 0.26) 48%,
+        rgba(8, 9, 11, 0.74) 100%
+      );
+  }
+
+  .vs-landing-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(248, 250, 252, 0.78) 0%,
+      rgba(248, 250, 252, 0.62) 50%,
+      rgba(248, 250, 252, 0.86) 100%
+    );
+  }
+
+  [data-theme='dark'] .vs-landing-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.78) 0%,
+      rgba(8, 9, 11, 0.56) 50%,
+      rgba(8, 9, 11, 0.84) 100%
+    );
+  }
+
+  .tk-vp02-hero__content,
+  .vs-landing-hero__content {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-jw-hero,
+  .tk-sw-hero,
+  .tk-bx-hero,
+  .tk-fm02-hero,
+  .tk-p360-hero,
+  .tk-vp02-hero,
+  .vs-landing-hero {
+    min-height: clamp(560px, 76vh, 660px);
+    padding: 96px 0 44px;
+  }
+
+  .tk-ey02-hero {
+    min-height: clamp(500px, 70vh, 600px);
+    padding: 40px 0;
+  }
+
+  .tk-jw-hero {
+    background-position: 100% 45%;
+  }
+
+  .tk-ey02-hero {
+    background-position: 100% 16%;
+  }
+
+  .tk-sw-hero__background {
+    background-position: 100% 25%;
+  }
+
+  .tk-bx-hero__background {
+    background-position: 100% 30%;
+  }
+
+  .tk-fm02-hero__background {
+    background-position: 100% 15%;
+  }
+
+  .tk-vp02-hero .tk-vp02-reference-preview {
+    object-fit: contain !important;
+    object-position: center 15% !important;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 99%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 99%);
+  }
+
+  .tk-jw-hero::before,
+  .tk-ey02-hero::before,
+  .tk-sw-hero::before,
+  .tk-bx-hero::before,
+  .tk-fm02-hero::before,
+  .tk-p360-hero::after,
+  .tk-vp02-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.62) 0%,
+      rgba(8, 9, 11, 0.44) 44%,
+      rgba(8, 9, 11, 0.84) 100%
+    );
+  }
+}
+
+@media (max-width: 640px) {
+  .tk-jw-hero,
+  .tk-sw-hero,
+  .tk-bx-hero,
+  .tk-fm02-hero,
+  .tk-p360-hero,
+  .tk-vp02-hero,
+  .vs-landing-hero {
+    min-height: clamp(520px, 70vh, 600px);
+    padding: 92px 0 40px;
+  }
+
+  .tk-ey02-hero {
+    min-height: clamp(470px, 64vh, 550px);
+    padding: 36px 0;
+    background-size: 150% auto;
+    background-position: 100% 32%;
+  }
+
+  .tk-jw-hero {
+    background-size: 150% auto;
+    background-position: 100% 56%;
+  }
+
+  .tk-sw-hero__background,
+  .tk-bx-hero__background,
+  .tk-fm02-hero__background {
+    background-size: 150% auto;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 98%);
+  }
+
+  .tk-sw-hero__background {
+    background-position: 100% 28%;
+  }
+
+  .tk-bx-hero__background {
+    background-position: 100% 34%;
+  }
+
+  .tk-fm02-hero__background {
+    background-position: 100% 18%;
+  }
+
+  .tk-jw-hero::before,
+  .tk-ey02-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 5, 7, 0.56) 0%,
+      rgba(5, 5, 7, 0.42) 38%,
+      rgba(5, 5, 7, 0.78) 70%,
+      #050507 96%
+    );
+  }
+}
+
+@media (max-width: 480px) {
+  .tk-jw-hero,
+  .tk-sw-hero,
+  .tk-bx-hero,
+  .tk-fm02-hero,
+  .tk-p360-hero,
+  .tk-vp02-hero,
+  .vs-landing-hero {
+    min-height: clamp(540px, 74vh, 620px);
+    padding: 90px 0 40px;
+  }
+
+  .tk-ey02-hero {
+    min-height: clamp(480px, 68vh, 560px);
+    padding: 36px 0;
+    background-size: 175% auto;
+    background-position: 100% 34%;
+  }
+
+  .tk-jw-hero {
+    background-size: 175% auto;
+    background-position: 100% 54%;
+  }
+
+  .tk-sw-hero__background,
+  .tk-bx-hero__background,
+  .tk-fm02-hero__background {
+    background-size: 175% auto;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 98%);
+  }
+
+  .tk-sw-hero__background {
+    background-position: 100% 30%;
+  }
+
+  .tk-bx-hero__background {
+    background-position: 100% 36%;
+  }
+
+  .tk-fm02-hero__background {
+    background-position: 100% 20%;
+  }
+
+  .tk-p360-hero__background {
+    background-size: cover;
+    background-position: center;
+  }
+
+  .tk-vp02-hero .tk-vp02-reference-preview {
+    object-fit: contain !important;
+    object-position: center 20% !important;
+  }
+
+  .tk-jw-hero::before,
+  .tk-ey02-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 5, 7, 0.56) 0%,
+      rgba(5, 5, 7, 0.42) 38%,
+      rgba(5, 5, 7, 0.78) 68%,
+      #050507 96%
+    );
+  }
+
+  .tk-sw-hero::before,
+  .tk-bx-hero::before,
+  .tk-fm02-hero::before,
+  .tk-p360-hero::after,
+  .tk-vp02-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 9, 11, 0.64) 0%,
+      rgba(8, 9, 11, 0.46) 44%,
+      rgba(8, 9, 11, 0.88) 100%
+    );
+  }
+
+  .tk-jw-hero__actions,
+  .tk-ey02-hero__cta-row,
+  .tk-sw-hero__actions,
+  .tk-bx-hero__actions,
+  .tk-fm02-hero__cta-row,
+  .tk-p360-hero__cta-row,
+  .tk-vp02-hero__actions,
+  .vs-landing-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .tk-jw-hero__actions > *,
+  .tk-ey02-hero__cta-row > *,
+  .tk-sw-hero__actions > *,
+  .tk-bx-hero__actions > *,
+  .tk-fm02-hero__cta-row > *,
+  .tk-p360-hero__cta-row > *,
+  .tk-vp02-hero__actions > *,
+  .vs-landing-hero__actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .vs-landing-hero__subtitle {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Mobile Studio Capabilities Centering (<= 640px, Desktop >= 641px untouched)
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .tk-jw-capabilities-col,
+  .tk-sw-capabilities-content-col,
+  .tk-bx-capabilities-col,
+  .tk-ey04-capabilities,
+  .tk-fm04-capabilities,
+  .tk-vp04-capabilities,
+  .vs-landing-features__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .tk-jw-section-label,
+  .tk-sw-section-label,
+  .tk-bx-section-label,
+  .tk-ey04-eyebrow,
+  .tk-fm04-eyebrow,
+  .tk-vp04-eyebrow,
+  .tk-jw-capabilities-title,
+  .tk-sw-capabilities-title,
+  .tk-bx-capabilities-title,
+  .tk-ey04-heading,
+  .tk-fm04-heading,
+  .tk-vp04-heading,
+  .tk-jw-capabilities-desc,
+  .tk-sw-capabilities-desc,
+  .tk-bx-capabilities-desc,
+  .tk-ey04-description,
+  .tk-fm04-description,
+  .tk-vp04-description,
+  .vs-landing-features__title,
+  .vs-landing-features__subtitle {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .tk-jw-features-box,
+  .tk-sw-features-box,
+  .tk-bx-features-box,
+  .tk-ey04-feature-bar,
+  .tk-fm04-feature-bar,
+  .tk-vp04-feature-bar {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+
+  .tk-jw-feature-sep,
+  .tk-sw-feature-sep,
+  .tk-bx-feature-sep,
+  .tk-ey04-feature-separator,
+  .tk-fm04-feature-separator,
+  .tk-vp04-feature-separator {
+    width: 48px;
+    height: 1px;
+    margin: 0 auto;
+  }
+
+  .tk-jw-feature-col,
+  .tk-sw-feature-col,
+  .tk-bx-feature-col,
+  .tk-ey04-feature,
+  .tk-fm04-feature,
+  .tk-vp04-feature {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  .tk-jw-feature-title,
+  .tk-sw-feature-title,
+  .tk-bx-feature-title,
+  .tk-ey04-feature__label,
+  .tk-fm04-feature__label,
+  .tk-vp04-feature__label {
+    text-align: left;
+  }
+
+  .vs-landing-features .vs-feature-card {
+    align-items: center;
+    text-align: center;
   }
 }

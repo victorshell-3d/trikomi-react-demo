@@ -45,6 +45,8 @@
   position: relative;
   min-height: 100vh;
   width: 100%;
+  margin: 0;
+  padding: 0;
   background: var(--tk-main-bg);
   color: var(--tk-main-text);
   font-family: var(--tk-main-font-sans);
@@ -296,22 +298,68 @@
 }
 
 /* ==========================================================================
-   B. Hero Section
+   B. Hero Section (Full-Width Background + Left Content)
    ========================================================================== */
 .tk-main-hero {
   position: relative;
-  padding: 52px 0 36px;
+  width: 100%;
+  min-height: clamp(600px, 82vh, 760px);
+  display: flex;
+  align-items: center;
+  padding: 72px 0;
+  background-color: #050507;
+  overflow: hidden;
+  isolation: isolate;
+  transition: min-height 0.25s ease, padding 0.25s ease;
+}
+
+.tk-main-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/images/main-hero-bg.jpg');
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transition: background-position 0.35s ease, background-size 0.35s ease;
+}
+
+.tk-main-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(5, 5, 7, 0.94) 0%,
+    rgba(5, 5, 7, 0.80) 36%,
+    rgba(5, 5, 7, 0.25) 56%,
+    rgba(5, 5, 7, 0) 74%
+  );
+}
+
+[data-theme="light"] .tk-main-hero {
+  --tk-main-text: #FFFFFF;
+  --tk-main-text-muted: #CBD5E1;
+  --tk-main-card: rgba(21, 17, 13, 0.86);
 }
 
 .tk-main-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  position: relative;
+  z-index: 2;
+  display: flex;
   align-items: center;
-  gap: 40px;
+  width: 100%;
 }
 
 .tk-main-hero__content {
   min-width: 0;
+  max-width: 560px;
+  width: 100%;
+  transform: translateY(-45px);
 }
 
 .tk-main-badge {
@@ -914,9 +962,23 @@
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (1279px Laptop, 1024px, 768px Tablet, 640px, 480px, 390px)
+   Responsive Breakpoints (1279px Laptop, 1023px, 768px Tablet, 640px, 480px, 390px)
    ========================================================================== */
 @media (max-width: 1279px) {
+  .tk-main-hero {
+    min-height: clamp(540px, 74vh, 660px);
+    padding: 64px 0;
+  }
+
+  .tk-main-hero::before {
+    background-size: cover;
+    background-position: 92% center;
+  }
+
+  .tk-main-hero__content {
+    transform: translateY(-34px);
+  }
+
   .tk-main-cards-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -945,9 +1007,24 @@
 }
 
 @media (max-width: 1024px) {
-  .tk-main-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+  .tk-main-hero {
+    min-height: clamp(480px, 64vh, 560px);
+    padding: 52px 0;
+  }
+
+  .tk-main-hero::before {
+    background-size: cover;
+    background-position: 88% center;
+  }
+
+  .tk-main-hero::after {
+    background: linear-gradient(
+      90deg,
+      rgba(5, 5, 7, 0.92) 0%,
+      rgba(5, 5, 7, 0.72) 45%,
+      rgba(5, 5, 7, 0.22) 76%,
+      rgba(5, 5, 7, 0.08) 100%
+    );
   }
 
   .tk-main-stats__bar {
@@ -986,11 +1063,35 @@
   }
 
   .tk-main-hero {
-    padding: 36px 0 28px;
+    min-height: clamp(450px, 58vh, 520px);
+    padding: 48px 0;
   }
 
-  .tk-main-hero__visual {
-    min-height: 330px;
+  .tk-main-hero::before {
+    background-size: 185% auto;
+    background-position: 92% center;
+  }
+
+  .tk-main-hero__content {
+    transform: translateY(-16px);
+  }
+
+  .tk-main-hero::after {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5, 5, 7, 0.90) 0%,
+        rgba(5, 5, 7, 0.68) 46%,
+        rgba(5, 5, 7, 0.18) 80%,
+        rgba(5, 5, 7, 0.06) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 7, 0.55) 0%,
+        rgba(5, 5, 7, 0) 20%,
+        rgba(5, 5, 7, 0) 80%,
+        rgba(5, 5, 7, 0.72) 100%
+      );
   }
 
   .tk-main-stats__bar {
@@ -1027,6 +1128,37 @@
 }
 
 @media (max-width: 640px) {
+  .tk-main-hero {
+    min-height: auto;
+    padding: 52px 0;
+  }
+
+  .tk-main-hero::before {
+    background-size: 175% auto;
+    background-position: 95% center;
+  }
+
+  .tk-main-hero__content {
+    transform: none;
+  }
+
+  .tk-main-hero::after {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5, 5, 7, 0.88) 0%,
+        rgba(5, 5, 7, 0.66) 52%,
+        rgba(5, 5, 7, 0.28) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 7, 0.72) 0%,
+        rgba(5, 5, 7, 0.22) 28%,
+        rgba(5, 5, 7, 0.22) 72%,
+        rgba(5, 5, 7, 0.85) 100%
+      );
+  }
+
   .tk-main-cards-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1058,6 +1190,16 @@
     width: 150px;
   }
 
+  .tk-main-hero {
+    min-height: auto;
+    padding: 36px 0 40px;
+  }
+
+  .tk-main-hero::before {
+    background-size: 235% auto;
+    background-position: 92% 46%;
+  }
+
   .tk-main-hero__actions {
     flex-direction: column;
     align-items: stretch;
@@ -1080,20 +1222,15 @@
   .tk-main-hero__title {
     font-size: 30px;
   }
+}
 
-  .tk-main-hero__visual {
-    min-height: 280px;
+@media (max-width: 359px) {
+  .tk-main-hero {
+    padding: 32px 0 36px;
   }
 
-  .tk-main-cube-stage {
-    width: 190px;
-    height: 200px;
-  }
-
-  .tk-main-cube-ring {
-    width: 220px;
-    height: 90px;
-    margin-top: -45px;
-    margin-left: -110px;
+  .tk-main-hero::before {
+    background-size: 255% auto;
+    background-position: 90% 42%;
   }
 }

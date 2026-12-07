@@ -203,6 +203,7 @@ export const FaceMocapLandingPage: React.FC<FaceMocapLandingPageProps> = ({
 
       {/* 2. Hero Section */}
       <section className="tk-fm02-hero" id="overview" data-testid="mocap-hero-section">
+        <div className="tk-fm02-hero__background" aria-hidden="true" />
         <div className="tk-fm02-container">
           <div className="tk-fm02-hero__grid">
             <div className="tk-fm02-hero__copy">
@@ -270,28 +271,6 @@ export const FaceMocapLandingPage: React.FC<FaceMocapLandingPageProps> = ({
               </div>
             </div>
 
-            <div
-              className="tk-fm02-visual"
-              role="button"
-              tabIndex={0}
-              title="Click to launch Face Mocap"
-              onClick={handleLaunchDemo}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleLaunchDemo();
-                }
-              }}
-            >
-              <div className="tk-fm02-scene">
-                <img
-                  src="/images/mocap-hero-face.jpg"
-                  alt="Split realistic human face and glowing orange 3D facial wireframe inside a neon halo and illuminated platform"
-                  className="tk-fm02-hero-img"
-                  loading="eager"
-                />
-              </div>
-            </div>
           </div>
         </div>
       </section>

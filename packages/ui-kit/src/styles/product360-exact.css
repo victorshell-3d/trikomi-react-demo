@@ -197,28 +197,51 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. Hero Section (Single Large Right-Side Product Visual)
+   2. Hero Section
    -------------------------------------------------------------------------- */
 .tk-p360-hero {
   position: relative;
   display: flex;
+  min-height: 100vh;
   align-items: center;
   padding: 104px 0 42px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 74% 48%, rgba(255, 121, 0, 0.12) 0%, transparent 52%),
-    #08090B;
+  isolation: isolate;
+  background-color: #08090B;
+}
+
+.tk-p360-hero__background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: url('/images/p360-headphones-hero-bg.png');
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: auto 100%;
+}
+
+.tk-p360-hero::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 9, 11, 0.98) 0%, rgba(8, 9, 11, 0.94) 34%, rgba(8, 9, 11, 0.72) 50%, rgba(8, 9, 11, 0.2) 74%, rgba(8, 9, 11, 0.04) 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.tk-p360-hero > .tk-p360-container {
+  z-index: 2;
 }
 
 .tk-p360-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 3.5vw, 52px);
 }
 
 .tk-p360-hero__copy {
   display: flex;
+  max-width: 640px;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
@@ -350,82 +373,6 @@
   width: 17px;
   height: 17px;
   color: #FF7900;
-}
-
-.tk-p360-visual {
-  display: flex;
-  width: 100%;
-  max-width: 600px;
-  justify-content: center;
-  margin: 0 auto;
-  cursor: pointer;
-}
-
-.tk-p360-scene {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at 50% 68%, rgba(255, 121, 0, 0.18), transparent 42%),
-    radial-gradient(ellipse at 50% 54%, rgba(255, 121, 0, 0.08), transparent 60%);
-}
-
-.tk-p360-scene::before {
-  position: absolute;
-  z-index: 0;
-  top: 4%;
-  left: 50%;
-  width: 56%;
-  height: 78%;
-  border: 2px solid rgba(255, 121, 0, 0.92);
-  border-radius: 50%;
-  box-shadow:
-    0 0 12px rgba(255, 121, 0, 0.9),
-    0 0 36px rgba(255, 121, 0, 0.56),
-    inset 0 0 18px rgba(255, 121, 0, 0.22);
-  content: '';
-  transform: translateX(-50%);
-}
-
-.tk-p360-scene::after {
-  position: absolute;
-  z-index: 2;
-  right: 12%;
-  bottom: 10%;
-  left: 12%;
-  height: 10%;
-  border: 2px solid rgba(255, 121, 0, 0.98);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 121, 0, 0.32), rgba(255, 121, 0, 0.04) 66%, transparent 72%);
-  box-shadow:
-    0 0 12px rgba(255, 121, 0, 0.96),
-    0 0 34px rgba(255, 121, 0, 0.5);
-  content: '';
-  pointer-events: none;
-}
-
-.tk-p360-hero-img {
-  position: absolute;
-  z-index: 1;
-  bottom: 4%;
-  left: 50%;
-  display: block;
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: center;
-  mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 50%, #000 70%, rgba(0, 0, 0, 0.82) 88%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 88% at 50% 50%, #000 70%, rgba(0, 0, 0, 0.82) 88%, transparent 100%);
-  transform: translateX(-50%);
-  transition: transform 0.35s ease;
-}
-
-.tk-p360-visual:hover .tk-p360-hero-img {
-  transform: translateX(-50%) scale(1.02);
 }
 
 /* --------------------------------------------------------------------------
@@ -1112,11 +1059,24 @@
     gap: 28px;
   }
 
-  .tk-p360-hero__grid,
   .tk-p360-capabilities-row,
   .tk-p360-studio-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 38px;
+  }
+
+  .tk-p360-hero {
+    align-items: flex-start;
+    padding-top: 132px;
+  }
+
+  .tk-p360-hero__background {
+    background-position: center bottom;
+    background-size: contain;
+  }
+
+  .tk-p360-hero::after {
+    background: linear-gradient(180deg, rgba(8, 9, 11, 0.98) 0%, rgba(8, 9, 11, 0.92) 42%, rgba(8, 9, 11, 0.68) 63%, rgba(8, 9, 11, 0.12) 100%);
   }
 
   .tk-p360-hero__copy,
@@ -1124,6 +1084,11 @@
   .tk-p360-studio-content {
     align-items: center;
     text-align: center;
+  }
+
+  .tk-p360-hero__copy {
+    max-width: 700px;
+    margin: 0 auto;
   }
 
   .tk-p360-indicators {
@@ -1200,6 +1165,24 @@
   .tk-p360-feature-bar {
     max-width: 540px;
     margin: 0 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .tk-p360-hero__background {
+    background-position: 90% bottom;
+    background-size: 130% auto;
+  }
+
+  .tk-p360-hero__cta-row {
+    width: min(100%, 360px);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tk-p360-hero__cta-row .tk-p360-btn-primary,
+  .tk-p360-hero__cta-row .tk-p360-btn-secondary {
+    width: 100%;
   }
 }
 

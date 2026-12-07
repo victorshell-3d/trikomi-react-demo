@@ -211,8 +211,9 @@ export const Product360LandingPage: React.FC<Product360LandingPageProps> = ({
         )}
       </header>
 
-      {/* 2. Hero Section (Single Large Right-Side Visual) */}
+      {/* 2. Hero Section */}
       <section className="tk-p360-hero" id="overview" data-testid="p360-hero-section">
+        <div className="tk-p360-hero__background" aria-hidden="true" />
         <div className="tk-p360-container">
           <div className="tk-p360-hero__grid">
             <div className="tk-p360-hero__copy">
@@ -281,28 +282,6 @@ export const Product360LandingPage: React.FC<Product360LandingPageProps> = ({
               </div>
             </div>
 
-            <div
-              className="tk-p360-visual"
-              role="button"
-              tabIndex={0}
-              title="Click to launch 360° Product Viewer"
-              onClick={handleLaunchDemo}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleLaunchDemo();
-                }
-              }}
-            >
-              <div className="tk-p360-scene">
-                <img
-                  src="/images/p360-hero-headphones.jpg"
-                  alt="Premium black over-ear headphones with warm orange metallic accents"
-                  className="tk-p360-hero-img"
-                  loading="eager"
-                />
-              </div>
-            </div>
           </div>
         </div>
       </section>

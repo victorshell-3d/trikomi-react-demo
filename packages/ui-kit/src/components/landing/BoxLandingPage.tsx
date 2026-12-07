@@ -514,10 +514,11 @@ export const BoxLandingPage: React.FC<BoxLandingPageProps> = ({
       )}
 
       {/* ----------------------------------------------------------------------
-          2. Hero Section (Left: Copy & CTAs | Right: Dual Box Packaging Stage)
+          2. Hero Section (Full-Width Box Packaging Background)
           ---------------------------------------------------------------------- */}
       <main>
         <section className="tk-bx-hero" id="hero" data-testid="box-hero-section">
+          <div className="tk-bx-hero__background" aria-hidden="true" />
           <div className="tk-bx-container">
             <div className="tk-bx-hero__grid">
               {/* Left Content Column */}
@@ -664,37 +665,6 @@ export const BoxLandingPage: React.FC<BoxLandingPageProps> = ({
                 </div>
               </div>
 
-              {/* Right Column: Seamless Architectural Dual Black & Orange Box Stage */}
-              <div className="tk-bx-hero__visual" data-testid="box-hero-visual">
-                <div
-                  className="tk-bx-stage-wrap"
-                  onClick={handleLaunchStudio}
-                  title="Click to launch Box Packaging 3D Studio"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleLaunchStudio();
-                    }
-                  }}
-                  data-testid="box-hero-stage"
-                >
-                  <div
-                    className="tk-bx-hero-render-slot"
-                    data-testid="box-hero-composition"
-                    aria-label="Photorealistic open premium packaging box displayed on a studio pedestal"
-                  >
-                    <img
-                      src="/images/box-hero-orange.webp"
-                      alt="Open matte-black VictorShell luxury packaging box with orange diagonal detailing, black satin interior, and glowing orange base"
-                      className="tk-bx-hero-render-image"
-                      fetchPriority="high"
-                      data-testid="box-hero-render-image"
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>

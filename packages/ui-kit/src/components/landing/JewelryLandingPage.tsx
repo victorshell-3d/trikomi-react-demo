@@ -14,6 +14,7 @@ export interface JewelryLandingPageProps {
 }
 
 export const JEWELRY_ASSETS = {
+  heroBg: '/images/jewelry/jewelry-hero-bg.jpg',
   heroRing: '/images/jewelry/jewelry-hero-ring.webp',
   showcaseRing: '/images/jewelry/jewelry-showcase-ring.webp',
   showcaseNecklace: '/images/jewelry/jewelry-showcase-necklace.webp',
@@ -262,8 +263,6 @@ export const JewelryLandingPage: React.FC<JewelryLandingPageProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>('rings');
-
-  const heroImageUrl = JEWELRY_ASSETS.heroRing;
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 24);
@@ -586,7 +585,12 @@ export const JewelryLandingPage: React.FC<JewelryLandingPageProps> = ({
           2. Hero Section (Left: Copy & CTAs | Right: Glowing Diamond Ring Stage)
           ---------------------------------------------------------------------- */}
       <main>
-        <section className="tk-jw-hero" id="hero" data-testid="jewelry-hero-section">
+        <section
+          className="tk-jw-hero"
+          id="hero"
+          data-testid="jewelry-hero-section"
+          style={{ backgroundImage: `url(${JEWELRY_ASSETS.heroBg})` }}
+        >
           <div className="tk-jw-container">
             <div className="tk-jw-hero__grid">
               {/* Left Content Column */}
@@ -725,56 +729,6 @@ export const JewelryLandingPage: React.FC<JewelryLandingPageProps> = ({
                       </svg>
                     </div>
                     <span className="tk-jw-indicator__text">Live Preview</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Premium Diamond Ring + Circular Orange Halo */}
-              <div className="tk-jw-hero__visual" data-testid="jewelry-hero-visual">
-                <div
-                  className="tk-jw-stage-wrap"
-                  onClick={handleLaunchStudio}
-                  title="Click to launch Jewelry 3D Studio"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleLaunchStudio();
-                    }
-                  }}
-                  data-testid="jewelry-hero-stage"
-                >
-                  <div className="tk-jw-stage-arch-grid" aria-hidden="true" />
-                  <div className="tk-jw-hero-ring-glow" aria-hidden="true" />
-                  <div className="tk-jw-hero-halo-ring" aria-hidden="true" />
-                  <div className="tk-jw-hero-ring-sweep" aria-hidden="true" />
-                  <div className="tk-jw-hero-pedestal-rim" aria-hidden="true" />
-                  <div className="tk-jw-hero-reflection" aria-hidden="true" />
-
-                  <img
-                    src={heroImageUrl}
-                    alt="Photorealistic solitaire diamond ring with mixed yellow and white gold pavé band on an obsidian pedestal inside a glowing orange circular halo"
-                    className="tk-jw-product-img"
-                    loading="eager"
-                    data-testid="jewelry-hero-product-img"
-                  />
-
-                  <div className="tk-jw-interactive-pill">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polygon points="5 3 19 12 5 21 5 3" />
-                    </svg>
-                    <span>Launch 3D Studio</span>
                   </div>
                 </div>
               </div>

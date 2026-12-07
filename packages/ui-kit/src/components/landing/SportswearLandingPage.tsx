@@ -442,9 +442,14 @@ export const SportswearLandingPage: React.FC<SportswearLandingPageProps> = ({
       )}
 
       {/* ----------------------------------------------------------------------
-          2. Hero Section (Left: Copy & CTAs | Right: Cinematic 3D Presentation)
+          2. Hero Section (Full-Width Cinematic Sportswear Background)
           ---------------------------------------------------------------------- */}
-      <section className="tk-sw-hero" id="hero" data-testid="sportswear-hero-section">
+      <section
+        className="tk-sw-hero"
+        id="hero"
+        data-testid="sportswear-hero-section"
+      >
+        <div className="tk-sw-hero__background" aria-hidden="true" />
         <div className="tk-sw-container">
           <div className="tk-sw-hero__grid">
             {/* Left Content Column */}
@@ -593,53 +598,6 @@ export const SportswearLandingPage: React.FC<SportswearLandingPageProps> = ({
               </div>
             </div>
 
-            {/* Right Cinematic 3D Presentation */}
-            <div className="tk-sw-hero__visual" data-testid="sportswear-hero-visual">
-              <div
-                className="tk-sw-stage-wrap"
-                onClick={handleLaunchStudio}
-                title="Click to launch Sportswear 3D Studio"
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleLaunchStudio();
-                  }
-                }}
-              >
-                {/* Animated Volumetric Orange Ring & Podium Glow Layers */}
-                <div className="tk-sw-hero-ring-glow" aria-hidden="true" />
-                <div className="tk-sw-hero-ring-sweep" aria-hidden="true" />
-
-                {/* 3D Cinematic Sportswear Render */}
-                <img
-                  src="/images/sportswear-hero-cinematic.jpg"
-                  alt="Trikomi 3D Sportswear Configurator presentation featuring a prominent matte black and orange athletic technical jacket inside an illuminated neon orange ring stage"
-                  className="tk-sw-product-img"
-                  loading="eager"
-                  data-testid="sportswear-hero-product-img"
-                />
-
-                {/* Hover Action Pill Overlay */}
-                <div className="tk-sw-interactive-pill">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                  <span>Launch 3D Studio</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

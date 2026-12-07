@@ -468,6 +468,7 @@ export const TourLandingPage: React.FC<TourLandingPageProps> = ({
         exploreDemoHref: exploreDemoHref,
         secondaryCta: {
           label: 'Book a Demo',
+          href: exploreDemoHref,
           onClick: onExploreDemo
         },
         note: 'Instant client-side rendering · WebGPU / WebGL2 · Responsive on all devices'

@@ -179,6 +179,44 @@
   }
 }
 
+@media (max-width: 640px) {
+  .vs-brand-footer .vs-brand-footer__inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+  }
+
+  .vs-brand-footer .vs-brand-footer__brand {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .vs-brand-footer .vs-brand-footer__logo-link {
+    margin-inline: auto;
+  }
+
+  .vs-brand-footer .vs-brand-footer__copyright {
+    text-align: center;
+  }
+
+  .vs-brand-footer .vs-brand-footer__social-wrap {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .vs-brand-footer .vs-brand-footer__social-label {
+    text-align: center;
+  }
+
+  .vs-brand-footer .vs-brand-footer__social-list {
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
 @media (max-width: 390px) {
   .vs-brand-footer__container {
     padding: 0 14px;
