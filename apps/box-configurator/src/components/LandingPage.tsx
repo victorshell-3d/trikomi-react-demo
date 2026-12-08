@@ -48,6 +48,13 @@ export const LandingPage = observer(() => {
             );
           }
 
+          const extraCategory: Record<string, string> = {
+            'box-reverse-tuck': 'REVERSE TUCK', 'box-autolock': 'AUTO-LOCK BOTTOM', 'box-gable': 'GABLE TOP',
+            'box-pillow': 'PILLOW BOX',
+            'box-rsc': 'SLOTTED CARTON', 'box-hanger': 'HANGER BOX', 'box-pizza': 'PIZZA BOX', 'box-magnetic': 'MAGNETIC CLOSURE', 'box-triangle': 'TRIANGULAR PRISM', 'box-pyramid': 'PYRAMID BOX', 'box-rollend': 'ROLL-END MAILER', 'box-hexagon': 'HEXAGON', 'box-window': 'WINDOW BOX', 'box-takeaway': 'TAKEAWAY BOX', 'box-carrier': 'HANDLE CARRY BOX',
+          };
+          if (extraCategory[tpl.id]) category = extraCategory[tpl.id];
+
           return (
             <div
               key={tpl.id}
