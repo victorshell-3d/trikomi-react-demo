@@ -405,7 +405,30 @@ const AnglesTimelineEditor = observer(() => {
         Angles & Timeline
       </div>
       <div className="control-group" style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <label>Folding Progress (0 to 1)</label>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', gap: '4px' }}>
+          <label style={{ margin: 0 }}>Folding Progress</label>
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <button
+              className="primary-btn"
+              onClick={() => configStore.toggleUnfold()}
+              style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '6px' }}
+            >
+              {configStore.unfoldProgress < 0.5 ? 'Open' : 'Close'}
+            </button>
+            <button
+              onClick={() => configStore.playPauseUnfold()}
+              style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '6px' }}
+            >
+              {configStore.isAnimatingUnfold ? 'Pause' : 'Play'}
+            </button>
+            <button
+              onClick={() => configStore.resetUnfold()}
+              style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '6px' }}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
         <input
           type="range"
           min="0"

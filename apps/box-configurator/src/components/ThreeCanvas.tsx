@@ -5,6 +5,12 @@ import { ThreeViewer, OrbitControlsPlugin, EnvironmentPlugin, ExportPlugin, SSRP
 import { configStore } from '../store/ConfigStore';
 import { BoxBuilder } from '@trikomi/core/box';
 import { reaction } from 'mobx';
+import { TelescopingLidController } from '../utils/telescopingLid';
+import { DrawerTrayController } from '../utils/drawerTray';
+import { SplitWingController } from '../utils/splitWing';
+import { BagHandlesController } from '../utils/bagHandles';
+import { CubeHandlesController } from '../utils/cubeHandles';
+import { CandyBoxController } from '../utils/candyBox';
 
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
   return (
@@ -160,6 +166,79 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
+      {/* Open / Close / Play / Pause / Reset Box Animation */}
+      <button
+        onClick={() => configStore.animateUnfold(1)}
+        title="Open & Unfold Box"
+        style={{
+          background: configStore.unfoldProgress >= 0.99 ? 'rgba(129, 140, 248, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+          border: '1px solid ' + (configStore.unfoldProgress >= 0.99 ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: configStore.unfoldProgress >= 0.99 ? '#c7d2fe' : '#e2e8f0',
+          padding: '4px 10px',
+          borderRadius: '14px',
+          cursor: 'pointer',
+          fontSize: '11px',
+          fontWeight: 600,
+          outline: 'none'
+        }}
+      >
+        Open
+      </button>
+      <button
+        onClick={() => configStore.animateUnfold(0)}
+        title="Close & Assemble Box"
+        style={{
+          background: configStore.unfoldProgress <= 0.01 ? 'rgba(129, 140, 248, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+          border: '1px solid ' + (configStore.unfoldProgress <= 0.01 ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: configStore.unfoldProgress <= 0.01 ? '#c7d2fe' : '#e2e8f0',
+          padding: '4px 10px',
+          borderRadius: '14px',
+          cursor: 'pointer',
+          fontSize: '11px',
+          fontWeight: 600,
+          outline: 'none'
+        }}
+      >
+        Close
+      </button>
+      <button
+        onClick={() => configStore.playPauseUnfold()}
+        title={configStore.isAnimatingUnfold ? 'Pause Animation' : 'Play Animation'}
+        style={{
+          background: configStore.isAnimatingUnfold ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+          border: '1px solid ' + (configStore.isAnimatingUnfold ? '#f59e0b' : 'rgba(255,255,255,0.15)'),
+          color: configStore.isAnimatingUnfold ? '#fde68a' : '#e2e8f0',
+          padding: '4px 10px',
+          borderRadius: '14px',
+          cursor: 'pointer',
+          fontSize: '11px',
+          fontWeight: 600,
+          outline: 'none'
+        }}
+      >
+        {configStore.isAnimatingUnfold ? 'Pause' : 'Play'}
+      </button>
+      <button
+        onClick={() => configStore.resetUnfold()}
+        title="Reset to Closed Box"
+        style={{
+          background: 'rgba(255, 255, 255, 0.06)',
+          border: '1px solid rgba(255,255,255,0.15)',
+          color: '#e2e8f0',
+          padding: '4px 10px',
+          borderRadius: '14px',
+          cursor: 'pointer',
+          fontSize: '11px',
+          fontWeight: 600,
+          outline: 'none'
+        }}
+      >
+        Reset
+      </button>
+
+      {/* Vertical Divider */}
+      <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
       {/* Take Screenshot (PNG) */}
       <button
         onClick={() => configStore.export3DSnapshot()}
@@ -248,10 +327,29 @@ export const ThreeCanvas = observer(({ }: {}) => {
     viewer.addPlugin(new GridHelperPlugin());
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
 
-    // 3. Initialize Box Builder
+    // 3. Initialize Box Builder & Telescoping Lid Controller
     const builder = new BoxBuilder(configStore);
     builder.update(); // Initial build
     viewer.scene.add(builder.root);
+
+    const lidController = new TelescopingLidController();
+    lidController.group.visible = false;
+    viewer.scene.add(lidController.group);
+
+    const drawerController = new DrawerTrayController();
+    drawerController.group.visible = false;
+    viewer.scene.add(drawerController.group);
+
+    const splitWingController = new SplitWingController();
+    splitWingController.group.visible = false;
+    viewer.scene.add(splitWingController.group);
+
+    const bagHandlesController = new BagHandlesController();
+    const cubeHandlesController = new CubeHandlesController();
+
+    const candyController = new CandyBoxController();
+    candyController.group.visible = false;
+    viewer.scene.add(candyController.group);
 
     viewerRef.current = viewer;
     builderRef.current = builder;
@@ -261,6 +359,8 @@ export const ThreeCanvas = observer(({ }: {}) => {
     // React to store changes to update box geometry and folding
     const disposeStoreReaction = reaction(
       () => ({
+        activeBoxTemplateId: configStore.activeBoxTemplateId,
+        activePattern: configStore.activePattern,
         unfoldProgress: configStore.unfoldProgress,
         textureCanvas: configStore.textureCanvas,
         tree: JSON.stringify(configStore.rootNode),
@@ -271,9 +371,113 @@ export const ThreeCanvas = observer(({ }: {}) => {
       }),
       () => {
         builder.update();
+        const isCandy = configStore.activeBoxTemplateId === 'box-candy-bonbon';
+        builder.root.visible = !isCandy;
+
+        if (isCandy) {
+          candyController.update({
+            rootNode: configStore.rootNode,
+            unfoldProgress: configStore.unfoldProgress,
+            activePattern: configStore.activePattern,
+            roughness: viewerStore.selectedMaterialRoughness ?? 0.88,
+            metalness: viewerStore.selectedMaterialMetalness ?? 0.0,
+          });
+        } else {
+          candyController.group.visible = false;
+        }
+
+        if (configStore.activeBoxTemplateId === 'box-paper-bag') {
+          bagHandlesController.update(builder, configStore.rootNode, true);
+        } else {
+          bagHandlesController.update(builder, configStore.rootNode, false);
+        }
+
+        cubeHandlesController.update(
+          builder,
+          configStore.rootNode,
+          configStore.unfoldProgress,
+          configStore.activePattern,
+          viewerStore.selectedMaterialRoughness ?? 0.85,
+          viewerStore.selectedMaterialMetalness ?? 0.0,
+          configStore.activeBoxTemplateId === 'box-cube-handle'
+        );
+
         const centerPlugin = viewer.getPlugin(CenterModelPlugin);
         if (centerPlugin) {
           centerPlugin.center(builder.root);
+        }
+
+        if (
+          configStore.activeBoxTemplateId === 'box-white-tall' ||
+          configStore.activeBoxTemplateId === 'box-telescoping-lift' ||
+          configStore.activeBoxTemplateId === 'box-two-piece-unfold'
+        ) {
+          builder.root.updateMatrixWorld(true);
+          const rootBox = new THREE.Box3().setFromObject(builder.root);
+          const baseCenter = new THREE.Vector3(
+            (rootBox.min.x + rootBox.max.x) / 2,
+            0,
+            (rootBox.min.z + rootBox.max.z) / 2
+          );
+          lidController.update({
+            rootNode: configStore.rootNode,
+            unfoldProgress: configStore.unfoldProgress,
+            activePattern: configStore.activePattern,
+            roughness: viewerStore.selectedMaterialRoughness ?? 0.85,
+            metalness: viewerStore.selectedMaterialMetalness ?? 0.0,
+            baseCenter,
+            baseMinY: rootBox.min.y,
+            mode:
+              configStore.activeBoxTemplateId === 'box-telescoping-lift'
+                ? 'vertical'
+                : configStore.activeBoxTemplateId === 'box-two-piece-unfold'
+                  ? 'slide-left-unfold'
+                  : 'slide',
+          });
+        } else {
+          lidController.group.visible = false;
+        }
+
+        if (configStore.activeBoxTemplateId === 'box-drawer-sleeve') {
+          builder.root.updateMatrixWorld(true);
+          const rootBox = new THREE.Box3().setFromObject(builder.root);
+          const baseCenter = new THREE.Vector3(
+            (rootBox.min.x + rootBox.max.x) / 2,
+            0,
+            (rootBox.min.z + rootBox.max.z) / 2
+          );
+          drawerController.update({
+            rootNode: configStore.rootNode,
+            unfoldProgress: configStore.unfoldProgress,
+            activePattern: configStore.activePattern,
+            roughness: viewerStore.selectedMaterialRoughness ?? 0.85,
+            metalness: viewerStore.selectedMaterialMetalness ?? 0.0,
+            baseCenter,
+            baseMinY: rootBox.min.y,
+          });
+        } else {
+          drawerController.group.visible = false;
+        }
+
+        if (configStore.activeBoxTemplateId === 'box-split-wing') {
+          builder.root.updateMatrixWorld(true);
+          const rootBox = new THREE.Box3().setFromObject(builder.root);
+          const baseCenter = new THREE.Vector3(
+            (rootBox.min.x + rootBox.max.x) / 2,
+            0,
+            (rootBox.min.z + rootBox.max.z) / 2
+          );
+          splitWingController.update({
+            rootNode: configStore.rootNode,
+            unfoldProgress: configStore.unfoldProgress,
+            activePattern: configStore.activePattern,
+            roughness: viewerStore.selectedMaterialRoughness ?? 0.85,
+            metalness: viewerStore.selectedMaterialMetalness ?? 0.0,
+            baseCenter,
+            baseMinY: rootBox.min.y,
+          });
+        } else {
+          splitWingController.group.visible = false;
         }
       },
       { fireImmediately: true }
@@ -309,6 +513,16 @@ export const ThreeCanvas = observer(({ }: {}) => {
       configStore.setViewerInstance(null);
       disposeStoreReaction();
       disposeShadowReaction();
+      viewer.scene.remove(lidController.group);
+      lidController.dispose();
+      viewer.scene.remove(drawerController.group);
+      drawerController.dispose();
+      viewer.scene.remove(splitWingController.group);
+      splitWingController.dispose();
+      bagHandlesController.dispose();
+      cubeHandlesController.dispose();
+      viewer.scene.remove(candyController.group);
+      candyController.dispose();
       viewer.scene.remove(builder.root);
       viewer.dispose();
     };

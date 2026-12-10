@@ -1,0 +1,238 @@
+import type { ShapeTemplate } from '@trikomi/core/box';
+import type { BoxTemplateDefinition } from './kraftBoxTemplate';
+
+/**
+ * Custom bottom flap shapes for the Kraft Paper Shopping Bag,
+ * matching the notched folding tabs and angled corner cutout in Screen_Recording_2026-12-10_011949.mp4.
+ */
+export const bagFlapTemplates: Record<string, ShapeTemplate> = {
+  'temp-bag-bottom': {
+    id: 'temp-bag-bottom',
+    name: 'Bag Bottom Tab',
+    path: [
+      { type: 'M', x: -0.5, y: 0 },
+      { type: 'L', x: 0.5, y: 0 },
+      { type: 'L', x: 0.44, y: 1 },
+      { type: 'L', x: 0.08, y: 1 },
+      { type: 'L', x: 0.04, y: 0.82 },
+      { type: 'L', x: -0.04, y: 0.82 },
+      { type: 'L', x: -0.08, y: 1 },
+      { type: 'L', x: -0.44, y: 1 },
+      { type: 'L', x: -0.5, y: 0 },
+    ],
+  },
+  'temp-bag-bottom-gusset': {
+    id: 'temp-bag-bottom-gusset',
+    name: 'Bag Gusset Bottom Tab',
+    path: [
+      { type: 'M', x: -0.5, y: 0 },
+      { type: 'L', x: 0.5, y: 0 },
+      { type: 'L', x: 0.38, y: 1 },
+      { type: 'L', x: -0.38, y: 1 },
+      { type: 'L', x: -0.5, y: 0 },
+    ],
+  },
+  'temp-bag-bottom-corner': {
+    id: 'temp-bag-bottom-corner',
+    name: 'Bag Corner Cut Tab',
+    path: [
+      { type: 'M', x: -0.5, y: 0 },
+      { type: 'L', x: 0.5, y: 0 },
+      { type: 'L', x: 0.15, y: 1 },
+      { type: 'L', x: -0.4, y: 1 },
+      { type: 'L', x: -0.5, y: 0 },
+    ],
+  },
+};
+
+/**
+ * Watermark-free Kraft Paper Shopping Bag template.
+ * Matches Screen_Recording_2026-12-10_011949.mp4:
+ * - Split left & right side gussets (two 0.45-wide panels each) with center vertical crease.
+ * - Front & Back panels (1.6 x 2.3) with attached rope handles via BagHandlesController.
+ * - Bottom folding tabs with notched cutouts along the bottom edge.
+ * - Opening: body/gusset panels expand horizontally (0.00 - 0.75) and bottom tabs unfold (0.25 - 0.90)
+ *   into the continuous wide flat dieline; closing reverses cleanly back to the narrow upright bag.
+ */
+export const paperBagTemplate: BoxTemplateDefinition = {
+  id: 'box-paper-bag',
+  name: 'Kraft Paper Shopping Bag',
+  description:
+    'Natural kraft paper shopping bag with creased side gussets, notched bottom folding tabs, and dual attached rope handles.',
+  rootNode: {
+    id: 'bag-front',
+    name: 'Front Panel',
+    type: 'panel',
+    extent: 2.35,
+    crossExtent: 1.65,
+    rotation: [0, 0, 0],
+    foldedAngle: 0,
+    unfoldedAngle: 0,
+    color: '#ffffff',
+    attachments: {
+      bottom: {
+        id: 'bag-front-bottom',
+        name: 'Front Bottom Tab',
+        type: 'flap',
+        extent: 0.45,
+        foldedAngle: -90,
+        unfoldedAngle: 0,
+        animStart: 0.25,
+        animEnd: 0.9,
+        color: '#ffffff',
+        shapeTemplateId: 'temp-bag-bottom',
+        flipped: false,
+        attachments: {},
+      },
+      left: {
+        id: 'bag-left-gusset-1',
+        name: 'Left Gusset Front Half',
+        type: 'panel',
+        extent: 0.36,
+        foldedAngle: -90,
+        unfoldedAngle: 0,
+        animStart: 0.0,
+        animEnd: 0.75,
+        color: '#ffffff',
+        attachments: {
+          left: {
+            id: 'bag-left-bottom-1',
+            name: 'Left Gusset Tab 1',
+            type: 'flap',
+            extent: 0.45,
+            foldedAngle: -90,
+            unfoldedAngle: 0,
+            animStart: 0.25,
+            animEnd: 0.9,
+            color: '#ffffff',
+            shapeTemplateId: 'temp-bag-bottom-gusset',
+            flipped: false,
+            attachments: {},
+          },
+          top: {
+            id: 'bag-left-gusset-2',
+            name: 'Left Gusset Back Half',
+            type: 'panel',
+            extent: 0.36,
+            foldedAngle: 0,
+            unfoldedAngle: 0,
+            animStart: 0.0,
+            animEnd: 0.75,
+            color: '#ffffff',
+            attachments: {
+              left: {
+                id: 'bag-left-bottom-2',
+                name: 'Left Gusset Tab 2',
+                type: 'flap',
+                extent: 0.45,
+                foldedAngle: -90,
+                unfoldedAngle: 0,
+                animStart: 0.25,
+                animEnd: 0.9,
+                color: '#ffffff',
+                shapeTemplateId: 'temp-bag-bottom-gusset',
+                flipped: false,
+                attachments: {},
+              },
+              top: {
+                id: 'bag-back',
+                name: 'Back Panel',
+                type: 'panel',
+                extent: 1.65,
+                foldedAngle: -90,
+                unfoldedAngle: 0,
+                animStart: 0.0,
+                animEnd: 0.75,
+                color: '#ffffff',
+                attachments: {
+                  left: {
+                    id: 'bag-back-bottom',
+                    name: 'Back Bottom Tab',
+                    type: 'flap',
+                    extent: 0.45,
+                    foldedAngle: -90,
+                    unfoldedAngle: 0,
+                    animStart: 0.25,
+                    animEnd: 0.9,
+                    color: '#ffffff',
+                    shapeTemplateId: 'temp-bag-bottom',
+                    flipped: false,
+                    attachments: {},
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      right: {
+        id: 'bag-right-gusset-1',
+        name: 'Right Gusset Front Half',
+        type: 'panel',
+        extent: 0.36,
+        foldedAngle: -90,
+        unfoldedAngle: 0,
+        animStart: 0.0,
+        animEnd: 0.75,
+        color: '#ffffff',
+        attachments: {
+          right: {
+            id: 'bag-right-bottom-1',
+            name: 'Right Gusset Tab 1',
+            type: 'flap',
+            extent: 0.45,
+            foldedAngle: -90,
+            unfoldedAngle: 0,
+            animStart: 0.25,
+            animEnd: 0.9,
+            color: '#ffffff',
+            shapeTemplateId: 'temp-bag-bottom-gusset',
+            flipped: false,
+            attachments: {},
+          },
+          top: {
+            id: 'bag-right-gusset-2',
+            name: 'Right Gusset Back Half',
+            type: 'panel',
+            extent: 0.36,
+            foldedAngle: 0,
+            unfoldedAngle: 0,
+            animStart: 0.0,
+            animEnd: 0.75,
+            color: '#ffffff',
+            attachments: {
+              right: {
+                id: 'bag-right-bottom-2',
+                name: 'Right Gusset Tab 2',
+                type: 'flap',
+                extent: 0.45,
+                foldedAngle: -90,
+                unfoldedAngle: 0,
+                animStart: 0.25,
+                animEnd: 0.9,
+                color: '#ffffff',
+                shapeTemplateId: 'temp-bag-bottom-corner',
+                flipped: false,
+                attachments: {},
+              },
+              top: {
+                id: 'bag-glue-flap',
+                name: 'Side Glue Flap',
+                type: 'flap',
+                extent: 0.25,
+                foldedAngle: -90,
+                unfoldedAngle: 0,
+                animStart: 0.0,
+                animEnd: 0.5,
+                color: '#ffffff',
+                shapeTemplateId: 'temp-gum',
+                flipped: false,
+                attachments: {},
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
