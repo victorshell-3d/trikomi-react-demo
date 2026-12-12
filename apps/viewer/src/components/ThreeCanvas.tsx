@@ -106,11 +106,54 @@ export const ThreeCanvas = observer(() => {
     // Attach premium modules (Gated by license in ThreeViewer.ts)
     const envPlugin = new EnvironmentPlugin(false);
     viewer.addPlugin(envPlugin);
-    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}environments/default-env.jpg`, (texture) => {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      texture.colorSpace = THREE.SRGBColorSpace;
-      envPlugin.changeMap(texture, true, true);
-    });
+    const envUrls = [
+      `${import.meta.env.BASE_URL}environments/studio-env.jpg`,
+      `${import.meta.env.BASE_URL}environments/default-env.jpg`,
+      `${import.meta.env.BASE_URL}environments/78070459-878f-4cc4-971a-d4887e0b60c6.webp`,
+      `${import.meta.env.BASE_URL}environments/4ddc1287-1a10-4faf-aaef-a8543ab4a030.webp`,
+      `${import.meta.env.BASE_URL}environments/1c44ef3f-b9c3-49f6-a1ab-f77584056d1c.webp`,
+      `${import.meta.env.BASE_URL}environments/88c6b6e9-ef90-4a86-bc48-53c6f1af6282.webp`,
+      `${import.meta.env.BASE_URL}environments/b3563c52-0260-4e85-a5bc-615b2bfa0974.webp`,
+    ];
+    const texLoader = new THREE.TextureLoader();
+    const loadedEnvTextures: Array<THREE.Texture | null> = new Array(envUrls.length).fill(null);
+    let currentEnvIdx = 0;
+    let disposed = false;
+
+    const loadEnvAt = (idx: number) => {
+      if (disposed || idx >= envUrls.length) return;
+      texLoader.load(envUrls[idx], (texture) => {
+        if (disposed) {
+          texture.dispose();
+          return;
+        }
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        loadedEnvTextures[idx] = texture;
+        if (viewer.renderer.initialized) {
+          viewer.renderer.initTexture(texture);
+        }
+        if (idx === 0) {
+          envPlugin.changeMap(texture, true, true);
+        }
+        window.setTimeout(() => loadEnvAt(idx + 1), 150);
+      });
+    };
+
+    loadEnvAt(0);
+
+    const envCycleTimer = window.setInterval(() => {
+      if (disposed) return;
+      for (let offset = 1; offset <= envUrls.length; offset++) {
+        const nextIdx = (currentEnvIdx + offset) % envUrls.length;
+        const nextTexture = loadedEnvTextures[nextIdx];
+        if (nextTexture) {
+          currentEnvIdx = nextIdx;
+          envPlugin.transitionMap(nextTexture, 800);
+          break;
+        }
+      }
+    }, 5000);
     viewer.addPlugin(new SSGIPlugin());
     viewer.addPlugin(new SSRPlugin());
    viewer.addPlugin(new ProgressiveShadowPlugin());
@@ -130,6 +173,11 @@ export const ThreeCanvas = observer(() => {
 
     
     viewerStore.viewer = viewer;
+    return () => {
+      disposed = true;
+      window.clearInterval(envCycleTimer);
+      loadedEnvTextures.forEach((tex) => tex?.dispose());
+    };
   }, [isAuthComplete, viewer]);
 
   return (
