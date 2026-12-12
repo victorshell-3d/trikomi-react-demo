@@ -7,7 +7,7 @@
 - **`trikomi-vanilla-demos`** ([Vanilla Demos Architecture](file:///media/vijaykc/projects/trikomi-vanilla-demos/ARCHITECTURE.md)): Public zero-framework HTML5/ESM showcase hosted live on GitHub Pages.
 
 ## 1. Overview
-The `trikomi-demo` repository contains production-ready reference applications built with **React 19**, **TypeScript**, and **Vite**. It demonstrates how enterprise B2B clients should integrate the `@trikomi/core` 3D engine into modern React environments, utilizing MobX for high-performance state binding.
+The `trikomi-demo` repository is strictly a **UI wrapper** containing production-ready reference applications built with **React 19**, **TypeScript**, and **Vite**. All business logic, 3D rendering, and core features live inside the sibling **`trikomi`** repository (`../trikomi`, `@trikomi/core`). `trikomi-demo` demonstrates how enterprise B2B clients integrate the `@trikomi/core` 3D engine into modern React environments, utilizing MobX for high-performance state binding.
 
 ## 2. Architecture & Design Patterns
 

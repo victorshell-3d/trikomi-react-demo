@@ -233,7 +233,14 @@ export const ThreeCanvas = observer(({ }: {}) => {
     const viewer = new ThreeViewer(containerRef.current, engineStore, { 
       assetBaseUrl,
       onAuthorized: () => {
-        viewer.addPlugin(new EnvironmentPlugin());
+        const envPlugin = new EnvironmentPlugin();
+        viewer.addPlugin(envPlugin);
+        const envLoader = new THREE.TextureLoader();
+        envLoader.load(`${import.meta.env.BASE_URL}environments/studio-env.jpg`, (texture) => {
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          texture.colorSpace = THREE.SRGBColorSpace;
+          envPlugin.changeMap(texture, true, false);
+        });
         viewer.addPlugin(new ExportPlugin());
         viewer.addPlugin(new SSRPlugin());
         viewer.addPlugin(new SSGIPlugin());

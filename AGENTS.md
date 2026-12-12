@@ -8,6 +8,7 @@ Before performing **ANY** action (reading files, executing commands, creating fi
 - **FINDINGS / RESULT**: Immediately explain what was discovered or changed before deciding the next step.
 
 ## 2. Respect Existing Architecture & Code Freeze
+- **UI WRAPPER ONLY**: `trikomi-demo` is strictly a **UI wrapper**. All business logic, 3D rendering, and core features live inside the sibling **`trikomi`** repository (`../trikomi`). Do **NOT** read `node_modules` for core internals when the sibling `trikomi` repo is available, and do **NOT** implement core business logic inside `trikomi-demo`.
 - **CODE FREEZE ON CORE**: The core engine code (`@trikomi/core`, core monorepo packages, and precompiled bundles) is **FROZEN**.
   - **NEVER** edit, rewrite, or modify core engine source files (`@trikomi/core` or `projects/3dviewer/packages/core/src`).
   - Work strictly within application layers (`apps/*`) and respect existing exported core APIs.
@@ -22,6 +23,7 @@ Before performing **ANY** action (reading files, executing commands, creating fi
 ## 4. Strict Verification & No Assumptions
 - Never guess file structures, API signatures, or framework configurations.
 - Verify everything step-by-step with targeted reads and explain the intent behind each inspection.
+- **NO `as any` OR `as unknown`**: Never use `as any` or `as unknown` type assertions in TypeScript code.
 
 ## 5. Mandatory Core Build & Ecosystem Propagation Protocol
 Whenever core engine code (`packages/core/src` in `3dviewer`) is updated:
