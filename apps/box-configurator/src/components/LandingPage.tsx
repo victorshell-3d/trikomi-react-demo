@@ -55,6 +55,9 @@ export const LandingPage = observer(() => {
               onClick={() => {
                 configStore.loadBoxTemplate(tpl.id);
                 configStore.setLandingPageOpen(false);
+                const url = new URL(window.location.href);
+                url.searchParams.set('template', tpl.id);
+                window.history.replaceState(null, '', url.toString());
               }}
             >
               <div className="landing-card-preview">

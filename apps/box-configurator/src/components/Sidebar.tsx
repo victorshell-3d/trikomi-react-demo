@@ -50,10 +50,22 @@ export const Sidebar = observer(() => {
       <div className={`editor-panel ${!isControlsOpen ? 'collapsed' : ''}`}>
         <div className="editor-panel-header" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <img src={`${import.meta.env.BASE_URL}logos/box.png`} style={{ height: '24px', width: 'auto', objectFit: 'contain' }} alt="Box Logo" />
-          <h1 style={{ fontSize: '13px', fontWeight: 700, margin: 0 }}>Box Configurator</h1>
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+            <h1 style={{ fontSize: '13px', fontWeight: 700, margin: 0 }}>Box Configurator</h1>
+            {configStore.activeBoxTemplateId && (
+              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {configStore.boxTemplates.find(t => t.id === configStore.activeBoxTemplateId)?.name ?? configStore.activeBoxTemplateId}
+              </span>
+            )}
+          </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
-              onClick={() => configStore.setLandingPageOpen(true)}
+              onClick={() => {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('template');
+                window.history.replaceState(null, '', url.toString());
+                configStore.setLandingPageOpen(true);
+              }}
               title="Return to Landing Page"
               style={{
                 background: 'rgba(99, 102, 241, 0.1)',

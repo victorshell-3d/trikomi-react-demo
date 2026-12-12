@@ -23,6 +23,14 @@ export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions 
     };
     window.addEventListener('hashchange', handleHashChange);
     
+    // Restore template from URL query param on refresh
+    const params = new URLSearchParams(window.location.search);
+    const templateParam = params.get('template');
+    if (templateParam) {
+      configStore.loadBoxTemplate(templateParam);
+      configStore.setLandingPageOpen(false);
+    }
+
     // Check for data-config provided by widget
     if (widgetOptions?.config) {
       configStore.fetchRemoteConfig(widgetOptions.config);
