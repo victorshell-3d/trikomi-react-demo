@@ -56,7 +56,8 @@ export default defineConfig(({ command }) => {
   return {
     base: process.env.VITE_BASE_URL || '/',
     resolve: {
-      alias: dynamicAlias
+      alias: dynamicAlias,
+      dedupe: ['three', 'mobx']
     },
     plugins: [react(), basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     publicDir: './public',

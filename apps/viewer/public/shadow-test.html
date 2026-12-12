@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProgressiveShadows WebGPU TSL Playground</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f0f2f5; }
+    #info {
+      position: fixed; top: 12px; left: 12px; padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.75); color: #fff; font-family: monospace;
+      font-size: 12px; border-radius: 6px; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">ProgressiveShadows WebGPU TSL — 0%</div>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.webgpu.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.webgpu.js",
+        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.tsl.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three/webgpu';
+    import {
+      Fn,
+      float,
+      mix,
+      output,
+      smoothstep,
+      texture,
+      uniform,
+      uv,
+      vec4,
+    } from 'three/tsl';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    class SoftShadowMaterial extends THREE.NodeMaterial {
+      constructor(parameters = {}) {
+        super();
+        this.lights = false;
+        this.fog = false;
+        this.alphaMap = null;
+
+        const uColor = uniform(new THREE.Color(0, 0, 0));
+        const uAlphaTest = uniform(0.98);
+        const uOpacity = uniform(1.0);
+        const uBlend = uniform(2.0);
+        const mapNode = texture(parameters.map ?? undefined);
+
+        const bindings = {
+          color: uColor,
+          alphaTest: uAlphaTest,
+          opacity: uOpacity,
+          blend: uBlend,
+          map: mapNode,
+        };
+
+        Object.entries(bindings).forEach(([name, node]) => {
+          Object.defineProperty(this, name, {
+            get: () => node.value,
+            set: (v) => {
+              node.value = v;
+            },
+          });
+        });
+
+        this.fragmentNode = Fn(() => {
+          const sampledDiffuseColor = mapNode.sample(uv().flipY());
+          const luma = sampledDiffuseColor.r.add(sampledDiffuseColor.g).add(sampledDiffuseColor.b);
+          const alpha = smoothstep(uAlphaTest, uAlphaTest.mul(0.25), luma).mul(uOpacity);
+          return vec4(uColor.mul(sampledDiffuseColor.r).mul(uBlend), alpha);
+        })();
+
+        Object.assign(this, parameters);
+      }
+    }
+
+    class ProgressiveShadows {
+      constructor(renderer, scene, {
+        resolution = 1024,
+        shadowMapRes = 512,
+        shadowBias = 0.001,
+        lightCount = 8,
+        size = 6,
+        frames = 40,
+        lightRadius = 2,
+        ambientWeight = 0.5,
+        alphaTest = 0.98,
+      } = {}) {
+        this.params = { enabled: true, frames, lightRadius, ambientWeight, alphaTest, size };
+        this.scene = scene;
+        this.renderer = renderer;
+        this.buffer1Active = false;
+        this.dirLights = [];
+        this.clearColor = new THREE.Color();
+        this.clearAlpha = 0;
+        this.progress = 0;
+        this.lights = [];
+        this.objectsToHide = [];
+        this.framesDone = 0;
+
+        this.progShadowGrp = new THREE.Group();
+        this.scene.add(this.progShadowGrp);
+
+        this.lightOrigin = new THREE.Group();
+        this.lightOrigin.position.set(size, size, size);
+        this.progShadowGrp.add(this.lightOrigin);
+
+        this.lightGroup = new THREE.Group();
+        this.lightGroup.visible = false;
+        this.progShadowGrp.add(this.lightGroup);
+
+        for (let l = 0; l < lightCount; l++) {
+          const dirLight = new THREE.DirectionalLight(0xffffff, 1 / lightCount);
+          dirLight.castShadow = true;
+          dirLight.shadow.bias = shadowBias;
+          dirLight.shadow.camera.near = 0.1;
+          dirLight.shadow.camera.far = 50;
+          dirLight.shadow.camera.right = size / 2;
+          dirLight.shadow.camera.left = -size / 2;
+          dirLight.shadow.camera.top = size / 2;
+          dirLight.shadow.camera.bottom = -size / 2;
+          dirLight.shadow.mapSize.set(shadowMapRes, shadowMapRes);
+          this.dirLights.push(dirLight);
+          this.lightGroup.add(dirLight);
+        }
+
+        const isMobile = /(Android|iPad|iPhone|iPod)/g.test(navigator.userAgent);
+        let supportsFloatFilter = false;
+        try {
+          supportsFloatFilter =
+            !renderer.backend?.isWebGPUBackend || renderer.hasFeature('float32-filterable');
+        } catch {
+          supportsFloatFilter = false;
+        }
+        const format = isMobile || !supportsFloatFilter ? THREE.HalfFloatType : THREE.FloatType;
+
+        this.progressiveLightMap1 = new THREE.RenderTarget(resolution, resolution, { type: format });
+        this.progressiveLightMap2 = new THREE.RenderTarget(resolution, resolution, { type: format });
+
+        this.shadowCatcherMaterial = new SoftShadowMaterial({
+          map: this.progressiveLightMap2.texture,
+          transparent: true,
+          depthWrite: false,
+          toneMapped: false,
+        });
+
+        this.shadowCatcherMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2),
+          this.shadowCatcherMaterial
+        );
+        this.shadowCatcherMesh.position.y = 0.001;
+        this.shadowCatcherMesh.receiveShadow = true;
+        this.progShadowGrp.add(this.shadowCatcherMesh);
+
+        this.targetMat = new THREE.MeshLambertNodeMaterial({ fog: false });
+        this.previousShadowMap = texture(this.progressiveLightMap1.texture);
+        this.averagingWindow = uniform(frames);
+        this.targetMat.vertexNode = vec4(uv().sub(0.5).mul(2.0), 1.0, 1.0);
+        this.targetMat.outputNode = vec4(
+          mix(
+            this.previousShadowMap.sample(uv().flipY()).rgb,
+            output.rgb,
+            float(1.0).div(this.averagingWindow)
+          ),
+          output.a
+        );
+      }
+
+      renderOnRenderTargets(camera) {
+        this.prepare();
+        this.averagingWindow.value = this.params.frames;
+
+        const prevTarget = this.renderer.getRenderTarget();
+        const prevRenderObject = this.renderer.getRenderObjectFunction();
+        const activeMap = this.buffer1Active ? this.progressiveLightMap1 : this.progressiveLightMap2;
+        const inactiveMap = this.buffer1Active ? this.progressiveLightMap2 : this.progressiveLightMap1;
+
+        this.renderer.setRenderTarget(activeMap);
+        this.previousShadowMap.value = inactiveMap.texture;
+        this.buffer1Active = !this.buffer1Active;
+        this.renderer.setRenderObjectFunction((object, ...args) => {
+          if (object === this.shadowCatcherMesh) {
+            if (prevRenderObject) {
+              prevRenderObject(object, ...args);
+            } else {
+              this.renderer.renderObject(object, ...args);
+            }
+          }
+        });
+        this.renderer.render(this.scene, camera);
+
+        this.renderer.setRenderObjectFunction(prevRenderObject);
+        this.finish();
+        this.shadowCatcherMaterial.map = activeMap.texture;
+        this.renderer.setRenderTarget(prevTarget);
+      }
+
+      randomiseLights() {
+        const length = this.lightOrigin.position.length();
+        for (let l = 0; l < this.dirLights.length; l++) {
+          if (Math.random() > this.params.ambientWeight) {
+            this.dirLights[l].position.set(
+              this.lightOrigin.position.x + THREE.MathUtils.randFloatSpread(this.params.lightRadius),
+              this.lightOrigin.position.y + THREE.MathUtils.randFloatSpread(this.params.lightRadius),
+              this.lightOrigin.position.z + THREE.MathUtils.randFloatSpread(this.params.lightRadius)
+            );
+          } else {
+            const lambda = Math.acos(2 * Math.random() - 1) - Math.PI / 2.0;
+            const phi = 2 * Math.PI * Math.random();
+            this.dirLights[l].position.set(
+              Math.cos(lambda) * Math.cos(phi) * length,
+              Math.abs(Math.cos(lambda) * Math.sin(phi) * length),
+              Math.sin(lambda) * length
+            );
+          }
+        }
+      }
+
+      prepare() {
+        this.lights.forEach((l) => (l.object.intensity = 0));
+        this.objectsToHide.forEach((m) => (m.object.visible = false));
+        this.lightGroup.visible = true;
+        this._prevFrustumCulled = this.shadowCatcherMesh.frustumCulled;
+        this.shadowCatcherMesh.frustumCulled = false;
+        this.shadowCatcherMesh.material = this.targetMat;
+      }
+
+      finish() {
+        this.lights.forEach((l) => (l.object.intensity = l.intensity));
+        this.objectsToHide.forEach((m) => (m.object.visible = m.visible));
+        this.lightGroup.visible = false;
+        this.shadowCatcherMesh.frustumCulled = this._prevFrustumCulled ?? true;
+        this.shadowCatcherMesh.material = this.shadowCatcherMaterial;
+      }
+
+      clear() {
+        this.renderer.getClearColor(this.clearColor);
+        this.clearAlpha = this.renderer.getClearAlpha();
+        const prevTarget = this.renderer.getRenderTarget();
+        this.renderer.setClearColor('black', 1);
+        this.renderer.setRenderTarget(this.progressiveLightMap1);
+        this.renderer.clear();
+        this.renderer.setRenderTarget(this.progressiveLightMap2);
+        this.renderer.clear();
+        this.renderer.setRenderTarget(prevTarget);
+        this.renderer.setClearColor(this.clearColor, this.clearAlpha);
+        this.shadowCatcherMesh.material.alphaTest = 0.0;
+        this.framesDone = 0;
+        this.progress = 0;
+        this.updateShadowObjectsList();
+      }
+
+      updateShadowObjectsList() {
+        this.lights.length = 0;
+        this.objectsToHide.length = 0;
+        this.scene.traverse((object) => {
+          if (object.geometry && object !== this.shadowCatcherMesh) {
+            if (!object.castShadow) {
+              this.objectsToHide.push({ object, visible: object.visible });
+            }
+          } else if (object.isLight && object.parent !== this.lightGroup) {
+            this.lights.push({ object, intensity: object.intensity });
+          }
+        });
+      }
+
+      update(camera) {
+        if (!this.params.enabled || this.framesDone >= this.params.frames) return;
+        this.shadowCatcherMesh.material.alphaTest = THREE.MathUtils.clamp(
+          THREE.MathUtils.mapLinear(this.framesDone, 2, this.params.frames - 1, 0, this.params.alphaTest),
+          0,
+          1
+        );
+        this.renderOnRenderTargets(camera);
+        this.randomiseLights();
+        this.progress = THREE.MathUtils.mapLinear(this.framesDone, 0, this.params.frames - 1, 0, 100);
+        this.framesDone++;
+      }
+    }
+
+    // --- Dummy Scene ---
+    const renderer = new THREE.WebGPURenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+    await renderer.init();
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f0f2f5');
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(3.5, 2.5, 4.5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(5, 8, 5);
+    scene.add(keyLight);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(0.65, 0.2, 128, 32),
+      new THREE.MeshStandardNodeMaterial({ color: 0xd4af37, metalness: 0.7, roughness: 0.25 })
+    );
+    ring.position.set(0, 1.0, 0);
+    ring.castShadow = true;
+    scene.add(ring);
+
+    const progressiveShadows = new ProgressiveShadows(renderer, scene, {
+      frames: 60,
+      size: 6,
+      lightRadius: 2.5,
+      ambientWeight: 0.5,
+      alphaTest: 0.30,
+    });
+    progressiveShadows.shadowCatcherMaterial.opacity = 0.75;
+    progressiveShadows.clear();
+
+    const backendLabel = renderer.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2 Fallback';
+    const info = document.getElementById('info');
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      progressiveShadows.update(camera);
+      info.textContent = `ProgressiveShadows ${backendLabel} TSL — ${Math.round(progressiveShadows.progress)}%`;
+      renderer.render(scene, camera);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

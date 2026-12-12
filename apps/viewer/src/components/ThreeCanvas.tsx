@@ -5,6 +5,7 @@ import {
   ThreeViewer,
   OrbitControlsPlugin,
   GridHelperPlugin,
+  CenterModelPlugin,
   GLTFPlugin,
   EnvironmentPlugin,
   SSGIPlugin,
@@ -71,6 +72,7 @@ export const ThreeCanvas = observer(() => {
     // Attach basic plugins (No license required)
     viewer.addPlugin(new OrbitControlsPlugin());
     viewer.addPlugin(new GridHelperPlugin());
+    viewer.addPlugin(new CenterModelPlugin());
     viewer.addPlugin(new GLTFPlugin());
 
     // Scene Setup
@@ -84,27 +86,16 @@ export const ThreeCanvas = observer(() => {
         });
       }
     } else {
-      // Fallback: Default Torus Knot
-      const geometry = new THREE.TorusKnotGeometry(1.2, 0.4, 150, 16);
-      const material = new THREE.MeshStandardMaterial({
-        color: '#6366f1',
-        metalness: 0.9,
-        roughness: 0.1,
-      });
-
-      const torusKnot = new THREE.Mesh(geometry, material);
-      torusKnot.name = 'TorusKnot';
-      torusKnot.position.y = 1.8;
-      torusKnot.castShadow = true;
-      torusKnot.receiveShadow = true;
-
-      // Cleanly clear and add directly to runtimeRoot via modelManager
-      viewer.runtimeRoot.clear();
-      const torusNode = modelManager.convert(torusKnot);
-      viewer.runtimeRoot.add(torusNode);
-
-      viewerStore.setCurrentModel(torusKnot);
-      viewerStore.setActiveModelName('Metallic Torus Knot (Protected Engine)');
+      const gltfPlugin = viewer.getPlugin(GLTFPlugin);
+      if (gltfPlugin) {
+        viewerStore.setActiveModelName('Loading ring2.glb...');
+        gltfPlugin.loadModel(`${import.meta.env.BASE_URL}models/ring2.glb`, 'ring2.glb').then((model) => {
+          viewerStore.setActiveModelName(model.name || 'Ring 2');
+        }).catch((err: unknown) => {
+          console.error('Failed to load default ring2.glb:', err);
+          viewerStore.setActiveModelName('Failed to load ring2.glb');
+        });
+      }
     }
   }, [viewer]);
 
@@ -122,7 +113,7 @@ export const ThreeCanvas = observer(() => {
     });
     viewer.addPlugin(new SSGIPlugin());
     viewer.addPlugin(new SSRPlugin());
-    viewer.addPlugin(new ProgressiveShadowPlugin());
+   viewer.addPlugin(new ProgressiveShadowPlugin());
     viewer.addPlugin(new FloorPlugin());
     viewer.addPlugin(new BloomPlugin());
     viewer.addPlugin(new DiamondPlugin());
@@ -136,6 +127,8 @@ export const ThreeCanvas = observer(() => {
     viewer.addPlugin(new MeasurementPlugin());
     viewer.addPlugin(new CinematicPlugin());
     viewer.addPlugin(new BlenderPlugin());
+
+    
     viewerStore.viewer = viewer;
   }, [isAuthComplete, viewer]);
 

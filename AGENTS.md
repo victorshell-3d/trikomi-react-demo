@@ -7,11 +7,12 @@ Before performing **ANY** action (reading files, executing commands, creating fi
 - **WHERE**: The exact target location (repository, path, file, function, line numbers).
 - **FINDINGS / RESULT**: Immediately explain what was discovered or changed before deciding the next step.
 
-## 2. Respect Existing Architecture & Code Freeze
+## 2. Respect Existing Architecture & Active Core Development
 - **UI WRAPPER ONLY**: `trikomi-demo` is strictly a **UI wrapper**. All business logic, 3D rendering, and core features live inside the sibling **`trikomi`** repository (`../trikomi`). Do **NOT** read `node_modules` for core internals when the sibling `trikomi` repo is available, and do **NOT** implement core business logic inside `trikomi-demo`.
-- **CODE FREEZE ON CORE**: The core engine code (`@trikomi/core`, core monorepo packages, and precompiled bundles) is **FROZEN**.
-  - **NEVER** edit, rewrite, or modify core engine source files (`@trikomi/core` or `projects/3dviewer/packages/core/src`).
-  - Work strictly within application layers (`apps/*`) and respect existing exported core APIs.
+- **ACTIVE CORE DEVELOPMENT**: `@trikomi/core` (`../trikomi/packages/core/src`) is under active development.
+  - Core engine and plugin changes belong in `../trikomi/packages/core/src` (never manually edit precompiled bundles or duplicate core engine logic inside `trikomi-demo`).
+  - Work within application layers (`apps/*`) for UI/demo state and respect exported core APIs.
+  - Whenever core engine code (`packages/core/src` in `../trikomi`) is updated, run the build and propagation steps in Section 5.
 - **NEVER** discard, rewrite, or bypass existing core architecture (such as `@trikomi/core`, existing plugins, managers, or stores) without explicit agreement.
 - Always inspect how the existing codebase implements features first (view related files, understand data flow, and respect established conventions).
 - Propose architectural adjustments clearly before executing large-scale refactors.

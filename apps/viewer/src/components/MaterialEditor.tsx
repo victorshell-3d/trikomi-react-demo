@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import * as THREE from 'three/webgpu';
 import { observer } from 'mobx-react-lite';
-import { useViewerStore, ThreeViewer } from '@trikomi/core';
+import { useViewerStore, ThreeViewer, TrikomiMeshNode } from '@trikomi/core';
 
 export const MaterialEditor: React.FC = observer(() => {
   const viewerStore = useViewerStore();
@@ -15,6 +15,7 @@ export const MaterialEditor: React.FC = observer(() => {
     return null;
   }
 
+  const meshNode = selectedNode instanceof TrikomiMeshNode ? selectedNode : undefined;
   const rawObject = selectedNode.nativeObject;
   const nativeMesh = (rawObject && 'isMesh' in rawObject && rawObject.isMesh)
     ? (rawObject as THREE.Mesh)
@@ -33,6 +34,7 @@ export const MaterialEditor: React.FC = observer(() => {
         texture.colorSpace = THREE.SRGBColorSpace;
         standardMaterial.map = texture;
         standardMaterial.needsUpdate = true;
+        URL.revokeObjectURL(url);
       });
     }
   };
@@ -76,10 +78,10 @@ export const MaterialEditor: React.FC = observer(() => {
   ];
   const scl = selectedNode.scale;
 
-  // Material color hex
-  const currentColorHex = standardMaterial?.color
-    ? `#${standardMaterial.color.getHexString()}`
-    : '#ffffff';
+  // Material properties (reactive via TrikomiMeshNode.material)
+  const currentColorHex = meshNode?.material.color ?? '#ffffff';
+  const currentMetalness = meshNode?.material.metalness ?? 0;
+  const currentRoughness = meshNode?.material.roughness ?? 0.5;
 
   return (
     <div
@@ -244,8 +246,9 @@ export const MaterialEditor: React.FC = observer(() => {
               type="color"
               value={currentColorHex}
               onChange={(e) => {
-                standardMaterial.color.set(e.target.value);
-                standardMaterial.needsUpdate = true;
+                if (meshNode) {
+                  meshNode.material.color = e.target.value;
+                }
               }}
               style={{
                 width: '32px',
@@ -303,16 +306,18 @@ export const MaterialEditor: React.FC = observer(() => {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '0.75rem', color: '#e5e7eb' }}>Metalness</span>
-                <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{standardMaterial.metalness.toFixed(2)}</span>
+                <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{currentMetalness.toFixed(2)}</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="1"
                 step="0.01"
-                value={standardMaterial.metalness}
+                value={currentMetalness}
                 onChange={(e) => {
-                  standardMaterial.metalness = parseFloat(e.target.value);
+                  if (meshNode) {
+                    meshNode.material.metalness = parseFloat(e.target.value);
+                  }
                 }}
                 style={{ width: '100%', accentColor: '#818cf8', cursor: 'pointer', height: '4px' }}
               />
@@ -320,16 +325,18 @@ export const MaterialEditor: React.FC = observer(() => {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <span style={{ fontSize: '0.75rem', color: '#e5e7eb' }}>Roughness</span>
-                <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{standardMaterial.roughness.toFixed(2)}</span>
+                <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>{currentRoughness.toFixed(2)}</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="1"
                 step="0.01"
-                value={standardMaterial.roughness}
+                value={currentRoughness}
                 onChange={(e) => {
-                  standardMaterial.roughness = parseFloat(e.target.value);
+                  if (meshNode) {
+                    meshNode.material.roughness = parseFloat(e.target.value);
+                  }
                 }}
                 style={{ width: '100%', accentColor: '#818cf8', cursor: 'pointer', height: '4px' }}
               />

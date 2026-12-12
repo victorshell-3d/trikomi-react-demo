@@ -218,7 +218,20 @@ describe('Architecture Audit', () => {
     const measurePath = path.join(TRIKOMI_PACKAGES_DIR, 'core/src/engine/plugins/MeasurementPlugin.ts');
     const gridContent = fs.readFileSync(gridPath, 'utf8');
     const measureContent = fs.readFileSync(measurePath, 'utf8');
-    expect(/\bvisible\s*=\s*false\b/.test(gridContent)).toBe(true);
+    expect(/\benabled\s*=\s*false\b/.test(gridContent)).toBe(true);
     expect(/\benabled\s*=\s*false\b/.test(measureContent)).toBe(true);
+  });
+
+  it('ensures post-processing plugins use observable/uniform defaults instead of hardcoded numbers in setupPostProcessing', () => {
+    const files = collectAllPluginFiles();
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      const setupMatch = content.match(/setupPostProcessing\s*\([^)]*\)[^{]*\{([\s\S]*?)\n  \}/);
+      if (setupMatch && /\b(bloom|dof|ssr|ssgi)\s*\([^)]*,\s*\d+(\.\d+)?/.test(setupMatch[1])) {
+        violations.push(path.basename(file));
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });
