@@ -10,12 +10,13 @@ declare global {
 
 export const AnimationTimeline: React.FC = observer(() => {
   const viewerStore = useViewerStore();
-  if (viewerStore.animations.length === 0 || !viewerStore.showAnimationTimeline) {
+  const animPlugin = viewerStore.viewer?.getPlugin(AnimationPlugin);
+  if (!animPlugin || animPlugin.animations.length === 0 || !viewerStore.showAnimationTimeline) {
     return null;
   }
 
-  const activeAnimation = viewerStore.activeAnimationIndex >= 0
-    ? viewerStore.animations[viewerStore.activeAnimationIndex]
+  const activeAnimation = animPlugin.activeAnimationIndex >= 0
+    ? animPlugin.animations[animPlugin.activeAnimationIndex]
     : null;
 
   return (
@@ -41,7 +42,9 @@ export const AnimationTimeline: React.FC = observer(() => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <button
-            onClick={() => viewerStore.setIsAnimationPlaying(!viewerStore.isAnimationPlaying)}
+            onClick={() => {
+              animPlugin.isAnimationPlaying = !animPlugin.isAnimationPlaying;
+            }}
             style={{
               background: 'transparent',
               border: 'none',
@@ -56,7 +59,7 @@ export const AnimationTimeline: React.FC = observer(() => {
               backgroundColor: 'rgba(255,255,255,0.1)'
             }}
           >
-            {viewerStore.isAnimationPlaying ? (
+            {animPlugin.isAnimationPlaying ? (
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                 <rect x="6" y="4" width="4" height="16" />
                 <rect x="14" y="4" width="4" height="16" />
@@ -110,7 +113,7 @@ export const AnimationTimeline: React.FC = observer(() => {
               const animPlugin = viewer?.getPlugin(AnimationPlugin);
               if (animPlugin) {
                 viewerStore.setIsAnimationPlaying(true);
-                animPlugin.playAnimation(viewerStore.activeAnimationIndex, true);
+                animPlugin.playAnimation(animPlugin.activeAnimationIndex, true);
               }
             }}
             title="Play Forward"
@@ -134,7 +137,7 @@ export const AnimationTimeline: React.FC = observer(() => {
           </button>
 
           <select
-            value={viewerStore.activeAnimationIndex}
+            value={animPlugin.activeAnimationIndex}
             onChange={(e) => {
               const idx = Number(e.target.value);
               viewerStore.setActiveAnimationIndex(idx);
@@ -155,7 +158,7 @@ export const AnimationTimeline: React.FC = observer(() => {
               fontSize: '13px'
             }}
           >
-            {viewerStore.animations.map((anim, i) => (
+            {animPlugin.animations.map((anim, i) => (
               <option key={i} value={i}>{anim.name}</option>
             ))}
           </select>
@@ -163,7 +166,7 @@ export const AnimationTimeline: React.FC = observer(() => {
 
         <div style={{ fontSize: '12px', fontFamily: 'monospace', opacity: 0.7 }}>
           {activeAnimation ? (
-            `${viewerStore.animationTime.toFixed(2)}s / ${activeAnimation.duration.toFixed(2)}s`
+            `${animPlugin.animationTime.toFixed(2)}s / ${activeAnimation.duration.toFixed(2)}s`
           ) : '0.00s / 0.00s'}
         </div>
       </div>
@@ -174,7 +177,7 @@ export const AnimationTimeline: React.FC = observer(() => {
           min="0"
           max={activeAnimation.duration}
           step="0.01"
-          value={viewerStore.animationTime}
+          value={animPlugin.animationTime}
           onChange={(e) => {
             viewerStore.setIsAnimationPlaying(false);
             viewerStore.setAnimationTime(Number(e.target.value));

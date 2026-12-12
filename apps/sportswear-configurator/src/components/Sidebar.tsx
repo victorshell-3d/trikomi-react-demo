@@ -404,11 +404,11 @@ export const Sidebar: React.FC = observer(() => {
                     <div className="color-picker-wrap">
                       <input
                         type="color"
-                        value={textItem.textColor || (textItem as any).color || '#ffffff'}
+                        value={textItem.textColor || '#ffffff'}
                         onChange={(e) => configStore.updateText(textItem.id, { color: e.target.value })}
                         className="color-input"
                       />
-                      <span className="hex-text">{textItem.textColor || (textItem as any).color || '#ffffff'}</span>
+                      <span className="hex-text">{textItem.textColor || '#ffffff'}</span>
                     </div>
                   </div>
                 </div>

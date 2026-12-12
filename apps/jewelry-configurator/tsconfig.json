@@ -18,7 +18,10 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"]
+    }
   },
   "include": ["src"]
 }

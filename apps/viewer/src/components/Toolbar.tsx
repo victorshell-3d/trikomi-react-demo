@@ -4,6 +4,10 @@ import { observer } from 'mobx-react-lite';
 import {
   useViewerStore,
   ThreeViewer,
+  GridHelperPlugin,
+  FloorPlugin,
+  MeasurementPlugin,
+  AnimationPlugin,
   GLTFPlugin,
   OrbitControlsPlugin,
   TransformGizmoPlugin,
@@ -231,7 +235,7 @@ export const Toolbar: React.FC = observer(() => {
 
 
       {/* Animation Timeline Toggle */}
-      {viewerStore.animations.length > 0 && (
+      {(viewerStore.viewer?.getPlugin(AnimationPlugin)?.animations.length ?? 0) > 0 && (
         <button
           onClick={() => viewerStore.setShowAnimationTimeline(!viewerStore.showAnimationTimeline)}
           className={`toolbar-btn ${viewerStore.showAnimationTimeline ? 'active' : ''}`}
@@ -271,8 +275,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Measurement Toggle */}
       <button
-        onClick={() => viewerStore.setShowMeasurements(!viewerStore.showMeasurements)}
-        className={`toolbar-btn ${viewerStore.showMeasurements ? 'active' : ''}`}
+        onClick={() => {
+          const measurementPlugin = viewerStore.viewer?.getPlugin(MeasurementPlugin);
+          if (measurementPlugin) {
+            measurementPlugin.enabled = !measurementPlugin.enabled;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(MeasurementPlugin)?.enabled ? 'active' : ''}`}
         title="Toggle Measurement Dimensions"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -285,8 +294,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Editing Mode Toggle */}
       <button
-        onClick={() => viewerStore.setEditingMode(!viewerStore.editingMode)}
-        className={`toolbar-btn ${viewerStore.editingMode ? 'active' : ''}`}
+        onClick={() => {
+          const gizmoPlugin = viewerStore.viewer?.getPlugin(TransformGizmoPlugin);
+          if (gizmoPlugin) {
+            gizmoPlugin.editingMode = !gizmoPlugin.editingMode;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(TransformGizmoPlugin)?.editingMode ? 'active' : ''}`}
         title="Toggle Object Editing Mode"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -296,7 +310,7 @@ export const Toolbar: React.FC = observer(() => {
       </button>
 
       {/* Gizmo Tools (Only visible in Editing Mode) */}
-      {viewerStore.editingMode && (
+      {viewerStore.viewer?.getPlugin(TransformGizmoPlugin)?.editingMode && (
         <div style={{ display: 'flex', flexShrink: 0, background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '2px', marginLeft: '8px' }}>
           {(() => {
             const gizmoPlugin = viewerStore.viewer?.getPlugin(TransformGizmoPlugin);
@@ -362,8 +376,13 @@ export const Toolbar: React.FC = observer(() => {
       </button>
       {/* Grid & Axes Toggle */}
       <button
-        onClick={() => viewerStore.setShowGrid(!viewerStore.showGrid)}
-        className={`toolbar-btn ${viewerStore.showGrid ? 'active' : ''}`}
+        onClick={() => {
+          const gridPlugin = viewerStore.viewer?.getPlugin(GridHelperPlugin);
+          if (gridPlugin) {
+            gridPlugin.visible = !gridPlugin.visible;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(GridHelperPlugin)?.visible ? 'active' : ''}`}
         title="Toggle Grid & Axes"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -374,8 +393,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Auto-Rotate Toggle */}
       <button
-        onClick={() => viewerStore.setAutoRotate(!viewerStore.autoRotate)}
-        className={`toolbar-btn ${viewerStore.autoRotate ? 'active' : ''}`}
+        onClick={() => {
+          const orbitPlugin = viewerStore.viewer?.getPlugin(OrbitControlsPlugin);
+          if (orbitPlugin) {
+            orbitPlugin.autoRotate = !orbitPlugin.autoRotate;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(OrbitControlsPlugin)?.autoRotate ? 'active' : ''}`}
         title="Toggle Camera Auto-Rotate"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -411,8 +435,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Floor Transparency Toggle */}
       <button
-        onClick={() => viewerStore.setFloorTransparent(!viewerStore.floorTransparent)}
-        className={`toolbar-btn ${viewerStore.floorTransparent ? 'active' : ''}`}
+        onClick={() => {
+          const floorPlugin = viewerStore.viewer?.getPlugin(FloorPlugin);
+          if (floorPlugin) {
+            floorPlugin.transparent = !floorPlugin.transparent;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(FloorPlugin)?.transparent ? 'active' : ''}`}
         title="Toggle Floor Transparency (Receive Shadows Only)"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useViewerStore, ThreeViewer } from '@trikomi/core';
+import { useViewerStore, ThreeViewer, MeasurementPlugin } from '@trikomi/core';
 import * as THREE from 'three/webgpu';
 
 declare global {
@@ -75,11 +75,12 @@ const MeasurementLabel: React.FC<LabelProps> = ({ text, worldPos, color }) => {
 export const MeasurementOverlay: React.FC = observer(() => {
   const viewerStore = useViewerStore();
 
-  if (!viewerStore.showMeasurements || !viewerStore.measurementData) {
+  const measurementPlugin = viewerStore.viewer?.getPlugin(MeasurementPlugin);
+  if (!measurementPlugin?.enabled || !measurementPlugin?.measurementData) {
     return null;
   }
 
-  const data = viewerStore.measurementData;
+  const data = measurementPlugin.measurementData;
 
   return (
     <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 100 }}>

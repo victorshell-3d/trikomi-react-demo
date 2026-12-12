@@ -16,6 +16,7 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
+      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
       "@runtime-sdk/core": ["/media/vijaykc/projects/trikomi-runtime/packages/core/src/index.ts"],
       "three": ["../../node_modules/@types/three"]
     }

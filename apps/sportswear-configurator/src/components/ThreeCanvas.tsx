@@ -73,7 +73,7 @@ export const ThreeCanvas: React.FC = observer(() => {
     // Safety: ensure dragging state is always cleanly reset on pointer release
     const dom = viewer.renderer.domElement;
     const handleGlobalPointerUp = () => {
-      (configurator as any)._isDraggingOverlay = false;
+      Object.assign(configurator, { _isDraggingOverlay: false });
     };
     dom.addEventListener('pointerup', handleGlobalPointerUp);
     dom.addEventListener('pointercancel', handleGlobalPointerUp);

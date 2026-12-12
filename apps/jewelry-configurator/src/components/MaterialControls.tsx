@@ -46,7 +46,7 @@ export const MaterialControls: React.FC<MaterialControlsProps> = observer(({ vie
       const ring = AVAILABLE_RINGS[index];
       await plugin.loadModel(ring.url, `jewelry_model_${index}`);
       viewer.getPlugin(OrbitControlsPlugin)?.resetView();
-      const diamondPlugin = viewer.getPlugin(DiamondPlugin) as any;
+      const diamondPlugin = viewer.getPlugin(DiamondPlugin);
       if (diamondPlugin && typeof diamondPlugin.applyDiamondMaterial === 'function') {
         diamondPlugin.applyDiamondMaterial();
       }

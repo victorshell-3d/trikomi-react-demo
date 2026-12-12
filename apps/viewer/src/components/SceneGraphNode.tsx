@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import * as THREE from 'three/webgpu';
 import { observer } from 'mobx-react-lite';
-import { useViewerStore, ThreeViewer } from '@trikomi/core';
+import { useViewerStore, ThreeViewer, TransformGizmoPlugin } from '@trikomi/core';
 
 interface SceneGraphNodeProps {
   node: THREE.Object3D;
@@ -54,8 +54,9 @@ export const SceneGraphNode: React.FC<SceneGraphNodeProps> = observer(({ node, d
           e.stopPropagation();
           if ((node as THREE.Mesh).isMesh) {
             // Enable editing mode if it isn't already, since they specifically selected a mesh from the tree
-            if (!viewerStore.editingMode) {
-              viewerStore.setEditingMode(true);
+            const gizmoPlugin = viewer?.getPlugin(TransformGizmoPlugin);
+            if (gizmoPlugin && !gizmoPlugin.editingMode) {
+              gizmoPlugin.editingMode = true;
             }
             const runtimeRoot = viewer?.runtimeRoot;
             if (runtimeRoot) {

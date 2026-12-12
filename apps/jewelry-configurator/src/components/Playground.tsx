@@ -76,7 +76,7 @@ export const Playground = observer(() => {
     if (gltfPlugin) {
       gltfPlugin.loadModel(modelToLoad, 'jewelry_model').then(() => {
         viewer.getPlugin(OrbitControlsPlugin)?.resetView();
-        const diamondPlugin = viewer.getPlugin(DiamondPlugin) as any;
+        const diamondPlugin = viewer.getPlugin(DiamondPlugin);
         if (diamondPlugin && typeof diamondPlugin.applyDiamondMaterial === 'function') {
           diamondPlugin.applyDiamondMaterial();
         }

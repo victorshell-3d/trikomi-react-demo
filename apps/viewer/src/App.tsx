@@ -8,7 +8,6 @@ import { MaterialEditor } from './components/MaterialEditor';
 import { AnimationTimeline } from './components/AnimationTimeline';
 import { CameraViews } from './components/CameraViews';
 import { MeasurementOverlay } from './components/MeasurementOverlay';
-import { DiamondExtractor } from './components/DiamondExtractor';
 
 const App = observer(() => {
   const viewerStore = useViewerStore();
@@ -69,7 +68,6 @@ const App = observer(() => {
 
       {route === '#/diamond-extractor' ? (
         <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', overflowY: 'auto', pointerEvents: 'none', background: 'transparent' }}>
-          <DiamondExtractor />
         </div>
       ) : (
         <>

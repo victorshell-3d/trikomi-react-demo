@@ -53,7 +53,6 @@ export const ThreeCanvas = observer(() => {
     });
     // Publish into the store so sibling components (Toolbar, CameraViews, etc.)
     // can reach this viewer through their own Context store, not through window globals.
-    viewerStore.viewer = v;
     setViewer(v);
 
     return () => {
@@ -129,6 +128,7 @@ export const ThreeCanvas = observer(() => {
     viewer.addPlugin(new OutlinePlugin());
     viewer.addPlugin(new MeasurementPlugin());
     viewer.addPlugin(new CinematicPlugin());
+    viewerStore.viewer = viewer;
   }, [isAuthComplete, viewer]);
 
   return (

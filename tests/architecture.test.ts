@@ -3,7 +3,13 @@ import fs from 'fs';
 import path from 'path';
 
 const DEMO_ROOT = path.resolve(__dirname, '..');
-const TRIKOMI_PLUGINS_DIR = path.resolve(DEMO_ROOT, '../trikomi/packages/core/src/engine/plugins');
+const TRIKOMI_PACKAGES_DIR = path.resolve(DEMO_ROOT, '../trikomi/packages');
+
+function collectAllPluginFiles(): string[] {
+  return collectTsFiles(TRIKOMI_PACKAGES_DIR).filter(
+    (f) => f.endsWith('Plugin.ts') && !f.endsWith('ViewerPlugin.ts') && !f.endsWith('IViewerPlugin.ts')
+  );
+}
 
 function collectTsFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -21,8 +27,9 @@ function collectTsFiles(dir: string): string[] {
 }
 
 describe('Architecture Audit', () => {
-  it('forbids "as any" and "as unknown" in box-configurator', () => {
-    const files = collectTsFiles(path.join(DEMO_ROOT, 'apps/box-configurator/src'));
+  it('forbids "as any" and "as unknown" across all apps in trikomi-demo', () => {
+    const appsDir = path.join(DEMO_ROOT, 'apps');
+    const files = collectTsFiles(appsDir);
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
@@ -33,8 +40,21 @@ describe('Architecture Audit', () => {
     expect(violations).toEqual([]);
   });
 
+  it('forbids importing @trikomi/core/dist directly in trikomi-demo apps', () => {
+    const appsDir = path.join(DEMO_ROOT, 'apps');
+    const files = collectTsFiles(appsDir);
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/from\s+['"][^'"]*@trikomi\/core\/dist/.test(content)) {
+        violations.push(path.relative(DEMO_ROOT, file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
   it('forbids "as any" and "as unknown" in trikomi core plugins', () => {
-    const files = collectTsFiles(TRIKOMI_PLUGINS_DIR);
+    const files = collectAllPluginFiles();
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
@@ -45,10 +65,21 @@ describe('Architecture Audit', () => {
     expect(violations).toEqual([]);
   });
 
+  it('forbids "as any" and "as unknown" across all trikomi packages', () => {
+    const packagesDir = path.resolve(DEMO_ROOT, '../trikomi/packages');
+    const files = collectTsFiles(packagesDir);
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/\bas\s+(any|unknown)\b/.test(content)) {
+        violations.push(path.relative(packagesDir, file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
   it('ensures every plugin in trikomi extends ViewerPlugin and defines id', () => {
-    const files = collectTsFiles(TRIKOMI_PLUGINS_DIR).filter(
-      (f) => !f.endsWith('index.ts') && !f.endsWith('.d.ts')
-    );
+    const files = collectAllPluginFiles();
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
@@ -63,14 +94,12 @@ describe('Architecture Audit', () => {
     expect(violations).toEqual([]);
   });
 
-  it('ensures plugins own their state instead of calling store.set*', () => {
-    const files = collectTsFiles(TRIKOMI_PLUGINS_DIR).filter(
-      (f) => !f.endsWith('index.ts') && !f.endsWith('.d.ts')
-    );
+  it('forbids viewer.store access inside trikomi plugins', () => {
+    const files = collectAllPluginFiles();
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
-      if (/\bstore\.set[A-Z]/.test(content)) {
+      if (/\bstore\b\s*\./.test(content)) {
         violations.push(path.basename(file));
       }
     }
@@ -78,9 +107,7 @@ describe('Architecture Audit', () => {
   });
 
   it('forbids trivial plain get/set wrappers without business logic in trikomi plugins', () => {
-    const files = collectTsFiles(TRIKOMI_PLUGINS_DIR).filter(
-      (f) => !f.endsWith('index.ts') && !f.endsWith('.d.ts')
-    );
+    const files = collectAllPluginFiles();
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
@@ -98,13 +125,88 @@ describe('Architecture Audit', () => {
   });
 
   it('forbids requestRender() calls inside trikomi plugins', () => {
-    const files = collectTsFiles(TRIKOMI_PLUGINS_DIR).filter(
-      (f) => !f.endsWith('index.ts') && !f.endsWith('.d.ts')
-    );
+    const files = collectAllPluginFiles();
     const violations: string[] = [];
     for (const file of files) {
       const content = fs.readFileSync(file, 'utf8');
       if (/requestRender\s*\(/.test(content)) {
+        violations.push(path.basename(file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('ensures reactions in trikomi plugins are grouped (<=3) and wrapped in addDisposer', () => {
+    const files = collectAllPluginFiles();
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      const reactionMatches = content.match(/\breaction\s*\(/g) || [];
+      const disposerMatches = content.match(/addDisposer\s*\(\s*reaction\s*\(/g) || [];
+      if (reactionMatches.length > 3) {
+        violations.push(`${path.basename(file)}: ${reactionMatches.length} reactions (group by domain <= 3)`);
+      }
+      if (reactionMatches.length > disposerMatches.length) {
+        violations.push(`${path.basename(file)}: reaction() not wrapped in addDisposer()`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('forbids plugin-specific state properties in ViewerStore (plugins own their own state)', () => {
+    const viewerStorePath = path.join(TRIKOMI_PACKAGES_DIR, 'core/src/store/ViewerStore.ts');
+    expect(fs.existsSync(viewerStorePath)).toBe(true);
+    const content = fs.readFileSync(viewerStorePath, 'utf8');
+    const forbiddenPluginProps = ['progressiveShadowEnabled'];
+    const violations = forbiddenPluginProps.filter((prop) => new RegExp(`\\b${prop}\\b`).test(content));
+    expect(violations).toEqual([]);
+  });
+
+  it('forbids reactions in ViewerStore (ViewerStore is global scene config only)', () => {
+    const viewerStorePath = path.join(TRIKOMI_PACKAGES_DIR, 'core/src/store/ViewerStore.ts');
+    expect(fs.existsSync(viewerStorePath)).toBe(true);
+    const content = fs.readFileSync(viewerStorePath, 'utf8');
+    expect(/\breaction\s*\(/.test(content)).toBe(false);
+  });
+
+  it('ensures plugins using makeObservable include enabled as observable', () => {
+    const files = collectAllPluginFiles();
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/makeObservable\s*\(/.test(content) && !/\benabled\s*:\s*observable\b/.test(content)) {
+        violations.push(path.basename(file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('forbids computed getters reading non-observable Three.js properties in trikomi plugins', () => {
+    const files = collectAllPluginFiles();
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      const computedProps = [...content.matchAll(/\b(\w+)\s*:\s*computed\b/g)].map((m) => m[1]);
+      for (const prop of computedProps) {
+        const getterMatch = content.match(new RegExp(`get\\s+${prop}\\s*\\([^)]*\\)[^{]*\\{([^}]*)\\}`));
+        if (
+          getterMatch &&
+          (/this\.\w+[\w.?]*\.value\b/.test(getterMatch[1]) ||
+            /this\.(?!_)\w+\?\.\w+/.test(getterMatch[1]))
+        ) {
+          violations.push(`${path.basename(file)}: get ${prop}()`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('ensures post-processing plugins call updatePostProcessing() when enabled changes', () => {
+    const files = collectAllPluginFiles();
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/setupPostProcessing\s*\(/.test(content) && !/updatePostProcessing\s*\(/.test(content)) {
         violations.push(path.basename(file));
       }
     }
