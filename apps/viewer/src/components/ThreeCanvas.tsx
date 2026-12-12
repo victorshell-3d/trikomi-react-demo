@@ -113,7 +113,13 @@ export const ThreeCanvas = observer(() => {
     if (!isAuthComplete || !viewer) return;
 
     // Attach premium modules (Gated by license in ThreeViewer.ts)
-    viewer.addPlugin(new EnvironmentPlugin());
+    const envPlugin = new EnvironmentPlugin(false);
+    viewer.addPlugin(envPlugin);
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}environments/default-env.jpg`, (texture) => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      envPlugin.changeMap(texture, true, true);
+    });
     viewer.addPlugin(new SSGIPlugin());
     viewer.addPlugin(new SSRPlugin());
     viewer.addPlugin(new ProgressiveShadowPlugin());

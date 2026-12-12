@@ -212,4 +212,13 @@ describe('Architecture Audit', () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it('ensures GridHelperPlugin and MeasurementPlugin default to disabled/hidden', () => {
+    const gridPath = path.join(TRIKOMI_PACKAGES_DIR, 'core/src/engine/plugins/GridHelperPlugin.ts');
+    const measurePath = path.join(TRIKOMI_PACKAGES_DIR, 'core/src/engine/plugins/MeasurementPlugin.ts');
+    const gridContent = fs.readFileSync(gridPath, 'utf8');
+    const measureContent = fs.readFileSync(measurePath, 'utf8');
+    expect(/\bvisible\s*=\s*false\b/.test(gridContent)).toBe(true);
+    expect(/\benabled\s*=\s*false\b/.test(measureContent)).toBe(true);
+  });
 });

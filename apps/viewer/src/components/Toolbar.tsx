@@ -380,10 +380,10 @@ export const Toolbar: React.FC = observer(() => {
         onClick={() => {
           const gridPlugin = viewerStore.viewer?.getPlugin(GridHelperPlugin);
           if (gridPlugin) {
-            gridPlugin.visible = !gridPlugin.visible;
+            gridPlugin.enabled = !gridPlugin.enabled;
           }
         }}
-        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(GridHelperPlugin)?.visible ? 'active' : ''}`}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(GridHelperPlugin)?.enabled ? 'active' : ''}`}
         title="Toggle Grid & Axes"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -391,6 +391,7 @@ export const Toolbar: React.FC = observer(() => {
           <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
         </svg>
       </button>
+
 
       {/* Auto-Rotate Toggle */}
       <button
