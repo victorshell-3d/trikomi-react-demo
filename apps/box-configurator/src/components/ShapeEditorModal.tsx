@@ -20,7 +20,7 @@ export const ShapeEditorModal = observer(() => {
   const handleWheel = (e: any) => {
     e.evt.preventDefault();
     const scaleBy = 1.05;
-    const stage = stageRef.current as any;
+    const stage = stageRef.current;
     if (!stage) return;
     const oldScale = stage.scaleX();
     const mousePointTo = {

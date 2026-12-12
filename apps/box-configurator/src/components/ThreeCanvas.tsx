@@ -130,18 +130,20 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
         </svg>
       </button>
 
-      {/* Toggle Solid Floor Button */}
+      {/* Toggle Environment / Transparent Background Button */}
       <button
         onClick={() => {
-          const nextState = !viewerStore.floorTransparent;
-          viewerStore.setFloorTransparent(nextState);
-          viewerStore.setBackgroundColor(nextState ? 'transparent' : '#ffffff');
+          const nextUseEnvBg = !viewerStore.useEnvAsBackground;
+          viewerStore.setUseEnvAsBackground(nextUseEnvBg);
+          if (!nextUseEnvBg) {
+            viewerStore.setBackgroundColor('transparent');
+          }
         }}
-        title="Toggle Solid Floor"
+        title="Toggle Environment Background"
         style={{
-          background: !viewerStore.floorTransparent ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (!viewerStore.floorTransparent ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: !viewerStore.floorTransparent ? '#a5b4fc' : 'var(--color-text-muted)',
+          background: viewerStore.useEnvAsBackground ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (viewerStore.useEnvAsBackground ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: viewerStore.useEnvAsBackground ? '#a5b4fc' : 'var(--color-text-muted)',
           padding: '6px',
           borderRadius: '50%',
           cursor: 'pointer',
@@ -225,15 +227,16 @@ export const ThreeCanvas = observer(({ }: {}) => {
 
     // 1. Use the shared global Viewer Store
     const engineStore = viewerStore;
-    engineStore.backgroundColor = '#ffffff'; // Default to white
-    engineStore.floorTransparent = false;    // Ensure floor transparency is turned off by default
+    // engineStore.backgroundColor = '#ffffff'; // Default to white
+    engineStore.floorTransparent = true;     // Transparent shadow-receiving floor by default
+    engineStore.showEnvironment = true;
 
     // 2. Initialize Viewer
     const assetBaseUrl = import.meta.env.PROD ? '../assets/' : '/packages/core/dist/assets/';
     const viewer = new ThreeViewer(containerRef.current, engineStore, { 
       assetBaseUrl,
       onAuthorized: () => {
-        const envPlugin = new EnvironmentPlugin();
+        const envPlugin = new EnvironmentPlugin(false);
         viewer.addPlugin(envPlugin);
         const envLoader = new THREE.TextureLoader();
         envLoader.load(`${import.meta.env.BASE_URL}environments/studio-env.jpg`, (texture) => {
@@ -241,6 +244,7 @@ export const ThreeCanvas = observer(({ }: {}) => {
           texture.colorSpace = THREE.SRGBColorSpace;
           envPlugin.changeMap(texture, true, false);
         });
+        engineStore.useEnvAsBackground=true;
         viewer.addPlugin(new ExportPlugin());
         viewer.addPlugin(new SSRPlugin());
         viewer.addPlugin(new SSGIPlugin());
@@ -251,7 +255,11 @@ export const ThreeCanvas = observer(({ }: {}) => {
     window.__THREE_VIEWER_INSTANCE__ = viewer;
 
     // 2. Add Free Plugins
-    viewer.addPlugin(new OrbitControlsPlugin());
+    const orbitPlugin = new OrbitControlsPlugin();
+    viewer.addPlugin(orbitPlugin);
+    if (orbitPlugin.controls) {
+      orbitPlugin.controls.maxDistance = 80;
+    }
     viewer.addPlugin(new GridHelperPlugin());
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
 
