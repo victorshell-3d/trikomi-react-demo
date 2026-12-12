@@ -6,6 +6,7 @@ import {
   ThreeViewer,
   GridHelperPlugin,
   FloorPlugin,
+  EnvironmentPlugin,
   MeasurementPlugin,
   AnimationPlugin,
   GLTFPlugin,
@@ -409,8 +410,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Environment Lighting (IBL) Toggle */}
       <button
-        onClick={() => viewerStore.setShowEnvironment(!viewerStore.showEnvironment)}
-        className={`toolbar-btn ${viewerStore.showEnvironment ? 'active' : ''}`}
+        onClick={() => {
+          const envPlugin = viewerStore.viewer?.getPlugin(EnvironmentPlugin);
+          if (envPlugin) {
+            envPlugin.showEnvironment = !envPlugin.showEnvironment;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(EnvironmentPlugin)?.showEnvironment ? 'active' : ''}`}
         title="Toggle Environment Lighting (IBL)"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -422,8 +428,13 @@ export const Toolbar: React.FC = observer(() => {
 
       {/* Env as Background Toggle */}
       <button
-        onClick={() => viewerStore.setUseEnvAsBackground(!viewerStore.useEnvAsBackground)}
-        className={`toolbar-btn ${viewerStore.useEnvAsBackground ? 'active' : ''}`}
+        onClick={() => {
+          const envPlugin = viewerStore.viewer?.getPlugin(EnvironmentPlugin);
+          if (envPlugin) {
+            envPlugin.useEnvAsBackground = !envPlugin.useEnvAsBackground;
+          }
+        }}
+        className={`toolbar-btn ${viewerStore.viewer?.getPlugin(EnvironmentPlugin)?.useEnvAsBackground ? 'active' : ''}`}
         title="Toggle Environment Background"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

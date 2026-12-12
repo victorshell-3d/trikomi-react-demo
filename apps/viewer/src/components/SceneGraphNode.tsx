@@ -10,6 +10,7 @@ interface SceneGraphNodeProps {
 
 export const SceneGraphNode: React.FC<SceneGraphNodeProps> = observer(({ node, depth = 0 }) => {
   const viewerStore = useViewerStore();
+  const [, forceUpdate] = React.useReducer((x: number) => x + 1, 0);
   const viewer = viewerStore.viewer as ThreeViewer | null;
   const [expanded, setExpanded] = useState(true);
 
@@ -89,6 +90,7 @@ export const SceneGraphNode: React.FC<SceneGraphNodeProps> = observer(({ node, d
           onClick={(e) => {
             e.stopPropagation();
             node.visible = !node.visible;
+            forceUpdate();
             // Force re-render of this specific piece of state in MobX might require a hack, 
             // but since React state isn't strictly tied to node.visible, we can just force update.
             setExpanded(prev => prev); // dummy trigger

@@ -1,6 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useViewerStore, ProgressiveShadowPlugin, BloomPlugin, SSRPlugin, SSGIPlugin, CinematicPlugin, DOFPlugin, EnvironmentPlugin, CameraPlugin, GLTFPlugin } from '@trikomi/core';
+import { useViewerStore, ProgressiveShadowPlugin, BloomPlugin, SSRPlugin, SSGIPlugin, CinematicPlugin, DOFPlugin, EnvironmentPlugin, CameraPlugin, GLTFPlugin, toJS } from '@trikomi/core';
 import { SceneGraphNode } from './SceneGraphNode';
 
 export const Sidebar: React.FC = observer(() => {
@@ -14,6 +14,7 @@ export const Sidebar: React.FC = observer(() => {
   const envPlugin = viewerStore.viewer?.getPlugin(EnvironmentPlugin);
   const cameraPlugin = viewerStore.viewer?.getPlugin(CameraPlugin);
   const runtimeRoot = viewerStore.viewer?.runtimeRoot;
+  console.log('runtimeRoot:', toJS(runtimeRoot));
   const [lightIntensity, setLightIntensity] = React.useState(viewerStore.viewer?.lightIntensity ?? 2.0);
   if (!viewerStore.showSidebar) return null;
 
@@ -48,7 +49,7 @@ export const Sidebar: React.FC = observer(() => {
       </div>
 
       {/* Scene Graph Explorer */}
-      {runtimeRoot?.object && (
+      {runtimeRoot && runtimeRoot.children.length > 0 && (
         <div className="section">
           <span className="section-label">Scene Hierarchy</span>
           <div style={{
@@ -60,20 +61,9 @@ export const Sidebar: React.FC = observer(() => {
             marginTop: '8px',
             border: '1px solid rgba(255,255,255,0.05)'
           }}>
-            {runtimeRoot.object.children
-              .filter(
-                (child) =>
-                  !('isLight' in child && child.isLight) &&
-                  !('isCamera' in child && child.isCamera) &&
-                  child.type !== 'GridHelper' &&
-                  child.type !== 'AxesHelper' &&
-                  child.name !== 'Floor' &&
-                  child.name !== 'FloorShadow' &&
-                  !child.name.startsWith('ProgressiveShadow')
-              )
-              .map((child) => (
-                <SceneGraphNode key={child.uuid} node={child} />
-              ))}
+            {runtimeRoot.children.map((node) => (
+              <SceneGraphNode key={node.object.uuid} node={node.object} />
+            ))}
           </div>
         </div>
       )}
