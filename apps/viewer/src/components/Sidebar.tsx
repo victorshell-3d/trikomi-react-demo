@@ -1,23 +1,16 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useViewerStore, ProgressiveShadowPlugin, BloomPlugin, SSRPlugin, SSGIPlugin, CinematicPlugin, DOFPlugin, EnvironmentPlugin, CameraPlugin, GLTFPlugin, toJS } from '@trikomi/core';
+import { useViewerStore } from '@trikomi/core';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import { SceneGraphNode } from './SceneGraphNode';
 
 export const Sidebar: React.FC = observer(() => {
   const viewerStore = useViewerStore();
-  const progressiveShadowPlugin = viewerStore.viewer?.getPlugin(ProgressiveShadowPlugin);
-  const bloomPlugin = viewerStore.viewer?.getPlugin(BloomPlugin);
-  const ssrPlugin = viewerStore.viewer?.getPlugin(SSRPlugin);
-  const ssgiPlugin = viewerStore.viewer?.getPlugin(SSGIPlugin);
-  const cinematicPlugin = viewerStore.viewer?.getPlugin(CinematicPlugin);
-  const dofPlugin = viewerStore.viewer?.getPlugin(DOFPlugin);
-  const envPlugin = viewerStore.viewer?.getPlugin(EnvironmentPlugin);
-  const cameraPlugin = viewerStore.viewer?.getPlugin(CameraPlugin);
-  const runtimeRoot = viewerStore.viewer?.runtimeRoot;
-  console.log('runtimeRoot:', toJS(runtimeRoot));
+  const { progressiveShadowPlugin, bloomPlugin, ssrPlugin, ssgiPlugin, cinematicPlugin, dofPlugin, envPlugin, cameraPlugin, blenderPlugin, runtimeRoot } = useViewerPlugins();
   const [lightIntensity, setLightIntensity] = React.useState(viewerStore.viewer?.lightIntensity ?? 2.0);
   if (!viewerStore.showSidebar) return null;
 
+  console.log("rerender")
   // React to sceneGraphVersion changes to re-render the tree root when objects are added/removed
   const __version = viewerStore.sceneGraphVersion;
 
@@ -793,6 +786,24 @@ export const Sidebar: React.FC = observer(() => {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Blender Shortcuts Controls */}
+      <div className="section">
+        <span className="section-label">Blender Tools (G / R / S)</span>
+        <div className="toggle-row">
+          <span>Enable Blender Shortcuts</span>
+          <button
+            onClick={() => {
+              if (blenderPlugin) {
+                blenderPlugin.enabled = !blenderPlugin.enabled;
+              }
+            }}
+            className={`toggle-btn ${blenderPlugin?.enabled ? 'active' : ''}`}
+          >
+            {blenderPlugin?.enabled ? 'ON' : 'OFF'}
+          </button>
+        </div>
       </div>
 
       <div className="sidebar-footer">

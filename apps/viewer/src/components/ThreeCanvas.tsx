@@ -12,6 +12,7 @@ import {
   ProgressiveShadowPlugin,
   FloorPlugin,
   BloomPlugin,
+  BlenderPlugin,
   DiamondPlugin,
   DOFPlugin,
   CameraPlugin,
@@ -128,6 +129,7 @@ export const ThreeCanvas = observer(() => {
     viewer.addPlugin(new OutlinePlugin());
     viewer.addPlugin(new MeasurementPlugin());
     viewer.addPlugin(new CinematicPlugin());
+    viewer.addPlugin(new BlenderPlugin());
     viewerStore.viewer = viewer;
   }, [isAuthComplete, viewer]);
 
