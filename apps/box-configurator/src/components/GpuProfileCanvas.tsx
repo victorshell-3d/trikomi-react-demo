@@ -4,9 +4,10 @@ import {
   GpuProfileControllerProps,
   GpuVectorShape,
   GpuReferenceBox,
+  GpuBoxOverlay,
 } from '@trikomi/core/box';
 
-export type { GpuVectorShape, GpuReferenceBox };
+export type { GpuVectorShape, GpuReferenceBox, GpuBoxOverlay };
 export type GpuProfileCanvasProps = GpuProfileControllerProps;
 
 const toolbarButtonStyle: React.CSSProperties = {
