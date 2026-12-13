@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useConfigStore } from '../store/ConfiguratorStore';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 type CameraAngle = 'front' | 'back' | 'left' | 'right';
 
 export const CameraViewGrid: React.FC = observer(() => {
-  const configStore = useConfigStore();
+  const { sportswearPlugin } = useViewerPlugins();
   const [activeAngle, setActiveAngle] = useState<CameraAngle>('front');
 
   const handleAngleSelect = (angle: CameraAngle) => {
     setActiveAngle(angle);
-    configStore.triggerViewChange(angle);
+    sportswearPlugin?.setView(angle);
   };
 
   return (

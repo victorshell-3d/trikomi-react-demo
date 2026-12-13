@@ -39,7 +39,8 @@ export default defineConfig(({ command }) => {
     '@trikomi/core/viewer': path.resolve(localSdkRoot, 'viewer/src/index.ts'),
     '@trikomi/core/box': path.resolve(localSdkRoot, 'box/src/index.ts'),
     '@trikomi/core': path.resolve(localSdkRoot, 'core/src/index.ts'),
-    '@trikomi/sportswear': localSportswearEntry
+    '@trikomi/sportswear': localSportswearEntry,
+    '@runtime-sdk/core': path.resolve(__dirname, '../../../trikomi-runtime/packages/core/src/index.ts')
   } : {};
 
   return {
@@ -56,7 +57,8 @@ export default defineConfig(({ command }) => {
     },
     
     resolve: {
-      alias: dynamicAlias
+      alias: dynamicAlias,
+      dedupe: ['three', 'mobx']
     },
     plugins: [react(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],

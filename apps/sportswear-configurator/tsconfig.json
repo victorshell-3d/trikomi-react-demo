@@ -16,7 +16,10 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"]
+      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
+      "@trikomi/core/sportswear": ["../../../trikomi/packages/sportswear/src/index.ts"],
+      "@runtime-sdk/core": ["../../../trikomi-runtime/packages/core/src/index.ts"],
+      "three": ["../../node_modules/@types/three"]
     }
   },
   "include": ["src"]

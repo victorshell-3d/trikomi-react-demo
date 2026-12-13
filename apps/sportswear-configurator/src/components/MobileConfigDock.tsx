@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useConfigStore } from '../store/ConfiguratorStore';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 type ActivePanel = 'color' | 'texture' | 'logo' | 'text' | 'finishing' | null;
 
@@ -11,6 +12,7 @@ const COLOR_PALETTE = [
 
 export const MobileConfigDock: React.FC = observer(() => {
   const configStore = useConfigStore();
+  const { sportswearPlugin } = useViewerPlugins();
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,13 +47,13 @@ export const MobileConfigDock: React.FC = observer(() => {
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !sportswearPlugin) return;
     const reader = new FileReader();
     reader.onload = (event) => {
-      const targetX = configStore.centerUV ? configStore.centerUV.x * 2048 - 140 : 850;
-      const targetY = configStore.centerUV ? configStore.centerUV.y * 2048 - 140 : 850;
+      const targetX = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.x * 2048 - 140 : 850;
+      const targetY = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.y * 2048 - 140 : 850;
       const newId = `logo-${Date.now()}`;
-      configStore.addLogo({
+      sportswearPlugin.addLogo({
         id: newId,
         src: event.target?.result as string,
         x: targetX,
@@ -60,18 +62,18 @@ export const MobileConfigDock: React.FC = observer(() => {
         height: 280,
         rotation: 0
       });
-      configStore.setSelectedLogo(newId);
+      sportswearPlugin.selectedLogoId = newId;
     };
     reader.readAsDataURL(file);
     e.target.value = '';
   };
 
   const handleAddText = () => {
-    if (!newTextStr.trim()) return;
-    const targetX = configStore.centerUV ? configStore.centerUV.x * 2048 - 150 : 850;
-    const targetY = configStore.centerUV ? configStore.centerUV.y * 2048 - 60 : 850;
+    if (!newTextStr.trim() || !sportswearPlugin) return;
+    const targetX = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.x * 2048 - 150 : 850;
+    const targetY = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.y * 2048 - 60 : 850;
     const newId = `text-${Date.now()}`;
-    configStore.addText({
+    sportswearPlugin.addText({
       id: newId,
       text: newTextStr.trim(),
       fontFamily: selectedFont,
@@ -82,20 +84,26 @@ export const MobileConfigDock: React.FC = observer(() => {
       height: 120,
       rotation: 0
     });
-    configStore.setSelectedText(newId);
+    sportswearPlugin.selectedLogoId = newId;
     setNewTextStr('');
   };
 
   const handleTextColorSelect = (hex: string) => {
     setSelectedTextColor(hex);
-    if (configStore.selectedTextId) {
-      configStore.updateText(configStore.selectedTextId, { color: hex });
+    if (sportswearPlugin?.selectedTextId) {
+      sportswearPlugin.updateText(sportswearPlugin.selectedTextId, { color: hex });
     }
   };
 
-  const activePart = configStore.parts.find(p => p.id === configStore.activePartId) || configStore.parts[0];
-  const logoCount = configStore.logos.filter(l => !l.isText).length;
-  const textCount = configStore.texts.length;
+  const parts = sportswearPlugin?.parts ?? [];
+  const activePartId = sportswearPlugin?.activePartId ?? '';
+  const activePart = parts.find(p => p.id === activePartId) || parts[0];
+  const logos = sportswearPlugin?.logos ?? [];
+  const texts = sportswearPlugin?.texts ?? [];
+  const selectedLogoId = sportswearPlugin?.selectedLogoId ?? null;
+  const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
+  const logoCount = logos.filter(l => !l.isText).length;
+  const textCount = texts.length;
 
   return (
     <>
@@ -106,13 +114,15 @@ export const MobileConfigDock: React.FC = observer(() => {
           {activePanel === 'color' && (
             <div className="tooltip-color-wrap">
               <div className="layer-numbers-bar">
-                {configStore.parts.map((part, idx) => {
-                  const isActive = configStore.activePartId === part.id;
+                {parts.map((part, idx) => {
+                  const isActive = activePartId === part.id;
                   return (
                     <button
                       key={part.id}
                       className={`layer-num-btn ${isActive ? 'active' : ''}`}
-                      onClick={() => configStore.setActivePart(part.id)}
+                      onClick={() => {
+                        if (sportswearPlugin) sportswearPlugin.activePartId = part.id;
+                      }}
                     >
                       <span className="layer-dot" style={{ backgroundColor: part.color }} />
                       <span className="layer-num">#{idx + 1}</span>
@@ -123,7 +133,7 @@ export const MobileConfigDock: React.FC = observer(() => {
 
               <div className="swatch-ribbon">
                 {COLOR_PALETTE.map(hex => {
-                  const currentPart = configStore.parts.find(p => p.id === configStore.activePartId);
+                  const currentPart = parts.find(p => p.id === activePartId);
                   const isSelected = currentPart?.color.toLowerCase() === hex.toLowerCase();
                   return (
                     <button
@@ -131,23 +141,23 @@ export const MobileConfigDock: React.FC = observer(() => {
                       className={`micro-swatch ${isSelected ? 'selected' : ''}`}
                       style={{ backgroundColor: hex }}
                       onClick={() => {
-                        if (configStore.activePartId) {
-                          configStore.setPartColor(configStore.activePartId, hex);
+                        if (sportswearPlugin && activePartId) {
+                          sportswearPlugin.setPartColor(activePartId, hex);
                         }
                       }}
                     />
                   );
                 })}
 
-                {configStore.activePartId && (
+                {activePartId && (
                   <label className="native-picker-trigger" title="Custom Color">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M12 5v14M5 12h14" />
                     </svg>
                     <input
                       type="color"
-                      value={configStore.parts.find(p => p.id === configStore.activePartId)?.color || '#ffffff'}
-                      onChange={e => configStore.setPartColor(configStore.activePartId, e.target.value)}
+                      value={parts.find(p => p.id === activePartId)?.color || '#ffffff'}
+                      onChange={e => sportswearPlugin?.setPartColor(activePartId, e.target.value)}
                       className="hidden-color-input"
                     />
                   </label>
@@ -160,12 +170,14 @@ export const MobileConfigDock: React.FC = observer(() => {
           {activePanel === 'texture' && (
             <div className="tooltip-pills-row">
               {(['mesh', 'knit', 'smooth'] as const).map(type => {
-                const isSelected = configStore.fabricType === type;
+                const isSelected = fabricType === type;
                 return (
                   <button
                     key={type}
                     className={`micro-pill-btn ${isSelected ? 'active' : ''}`}
-                    onClick={() => configStore.setFabricType(type)}
+                    onClick={() => {
+                      if (sportswearPlugin) sportswearPlugin.fabricType = type;
+                    }}
                   >
                     <span className="pill-text">
                       {type === 'mesh' ? 'Mesh' : type === 'knit' ? 'Knit' : 'Smooth'}
@@ -199,20 +211,22 @@ export const MobileConfigDock: React.FC = observer(() => {
 
               {logoCount > 0 && (
                 <div className="chips-scroller">
-                  {configStore.logos.filter(l => !l.isText).map(logo => {
-                    const isSelected = configStore.selectedLogoId === logo.id;
+                  {logos.filter(l => !l.isText).map(logo => {
+                    const isSelected = selectedLogoId === logo.id;
                     return (
                       <div
                         key={logo.id}
                         className={`micro-chip ${isSelected ? 'active' : ''}`}
-                        onClick={() => configStore.setSelectedLogo(logo.id)}
+                        onClick={() => {
+                          if (sportswearPlugin) sportswearPlugin.selectedLogoId = logo.id;
+                        }}
                       >
                         <img src={logo.src} alt="" className="chip-img" />
                         <button
                           className="chip-del"
                           onClick={(e) => {
                             e.stopPropagation();
-                            configStore.removeLogo(logo.id);
+                            sportswearPlugin?.removeLogo(logo.id);
                           }}
                         >
                           ✕
@@ -253,7 +267,7 @@ export const MobileConfigDock: React.FC = observer(() => {
               {/* Text Color Swatches Ribbon */}
               <div className="swatch-ribbon" style={{ marginTop: '8px' }}>
                 {COLOR_PALETTE.map(hex => {
-                  const activeText = configStore.texts.find(t => t.id === configStore.selectedLogoId);
+                  const activeText = texts.find(t => t.id === selectedLogoId);
                   const currentHex = activeText?.textColor || selectedTextColor;
                   const isSelected = currentHex.toLowerCase() === hex.toLowerCase();
                   return (
@@ -273,7 +287,7 @@ export const MobileConfigDock: React.FC = observer(() => {
                   </svg>
                   <input
                     type="color"
-                    value={configStore.texts.find(t => t.id === configStore.selectedLogoId)?.textColor || selectedTextColor}
+                    value={texts.find(t => t.id === selectedLogoId)?.textColor || selectedTextColor}
                     onChange={e => handleTextColorSelect(e.target.value)}
                     className="hidden-color-input"
                   />
@@ -282,13 +296,15 @@ export const MobileConfigDock: React.FC = observer(() => {
 
               {textCount > 0 && (
                 <div className="chips-scroller" style={{ marginTop: '8px' }}>
-                  {configStore.texts.map(textItem => {
-                    const isSelected = configStore.selectedLogoId === textItem.id;
+                  {texts.map(textItem => {
+                    const isSelected = selectedLogoId === textItem.id;
                     return (
                       <div
                         key={textItem.id}
                         className={`micro-chip text-chip ${isSelected ? 'active' : ''}`}
-                        onClick={() => configStore.setSelectedText(textItem.id)}
+                        onClick={() => {
+                          if (sportswearPlugin) sportswearPlugin.selectedLogoId = textItem.id;
+                        }}
                       >
                         <span
                           className="chip-color-dot"
@@ -306,7 +322,7 @@ export const MobileConfigDock: React.FC = observer(() => {
                           className="chip-del"
                           onClick={(e) => {
                             e.stopPropagation();
-                            configStore.removeText(textItem.id);
+                            sportswearPlugin?.removeText(textItem.id);
                           }}
                         >
                           ✕
@@ -326,7 +342,9 @@ export const MobileConfigDock: React.FC = observer(() => {
                 className="micro-order-btn"
                 onClick={() => {
                   setActivePanel(null);
-                  configStore.triggerGenerateScreenshots();
+                  if (sportswearPlugin) {
+                    configStore.setOrderScreenshots(sportswearPlugin.generateScreenshots());
+                  }
                   configStore.setShowOrderForm(true);
                 }}
               >
@@ -369,7 +387,7 @@ export const MobileConfigDock: React.FC = observer(() => {
               <polyline points="2 17 12 22 22 17" />
             </svg>
           </div>
-          <span className="dock-label capitalize">{configStore.fabricType}</span>
+          <span className="dock-label capitalize">{fabricType}</span>
         </button>
 
         {/* 3. Logo Button with Live Count Badge */}

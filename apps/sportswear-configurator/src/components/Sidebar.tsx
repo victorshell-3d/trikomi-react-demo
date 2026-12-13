@@ -1,9 +1,17 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { useConfigStore } from '../store/ConfiguratorStore';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 export const Sidebar: React.FC = observer(() => {
   const configStore = useConfigStore();
+  const { sportswearPlugin } = useViewerPlugins();
+  const parts = sportswearPlugin?.parts ?? [];
+  const logos = sportswearPlugin?.logos ?? [];
+  const texts = sportswearPlugin?.texts ?? [];
+  const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
+  const selectedLogoId = sportswearPlugin?.selectedLogoId ?? null;
+  const selectedTextId = sportswearPlugin?.selectedTextId ?? null;
   return (
     <>
       <style>{`
@@ -197,28 +205,28 @@ export const Sidebar: React.FC = observer(() => {
         
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '24px' }}>
           <button 
-            onClick={() => configStore.triggerViewChange('front')}
+            onClick={() => sportswearPlugin?.setView('front')}
             className="btn-primary" 
             style={{ padding: '8px', fontSize: '12px', background: 'rgba(255,255,255,0.1)', boxShadow: 'none' }}
           >
             Front View
           </button>
           <button 
-            onClick={() => configStore.triggerViewChange('back')}
+            onClick={() => sportswearPlugin?.setView('back')}
             className="btn-primary" 
             style={{ padding: '8px', fontSize: '12px', background: 'rgba(255,255,255,0.1)', boxShadow: 'none' }}
           >
             Back View
           </button>
           <button 
-            onClick={() => configStore.triggerViewChange('left')}
+            onClick={() => sportswearPlugin?.setView('left')}
             className="btn-primary" 
             style={{ padding: '8px', fontSize: '12px', background: 'rgba(255,255,255,0.1)', boxShadow: 'none' }}
           >
             Left View
           </button>
           <button 
-            onClick={() => configStore.triggerViewChange('right')}
+            onClick={() => sportswearPlugin?.setView('right')}
             className="btn-primary" 
             style={{ padding: '8px', fontSize: '12px', background: 'rgba(255,255,255,0.1)', boxShadow: 'none' }}
           >
@@ -230,23 +238,23 @@ export const Sidebar: React.FC = observer(() => {
           <h3 style={{ fontSize: '10px', fontWeight: 'bold', color: '#8892b0', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '12px' }}>FABRIC MATERIAL</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
             <button 
-              onClick={() => configStore.setFabricType('mesh')}
+              onClick={() => { if (sportswearPlugin) sportswearPlugin.fabricType = 'mesh'; }}
               className="btn-primary" 
-              style={{ padding: '8px', fontSize: '12px', background: configStore.fabricType === 'mesh' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
+              style={{ padding: '8px', fontSize: '12px', background: fabricType === 'mesh' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
             >
               Mesh
             </button>
             <button 
-              onClick={() => configStore.setFabricType('knit')}
+              onClick={() => { if (sportswearPlugin) sportswearPlugin.fabricType = 'knit'; }}
               className="btn-primary" 
-              style={{ padding: '8px', fontSize: '12px', background: configStore.fabricType === 'knit' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
+              style={{ padding: '8px', fontSize: '12px', background: fabricType === 'knit' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
             >
               Knit
             </button>
             <button 
-              onClick={() => configStore.setFabricType('smooth')}
+              onClick={() => { if (sportswearPlugin) sportswearPlugin.fabricType = 'smooth'; }}
               className="btn-primary" 
-              style={{ padding: '8px', fontSize: '12px', background: configStore.fabricType === 'smooth' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
+              style={{ padding: '8px', fontSize: '12px', background: fabricType === 'smooth' ? '#5865F2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', transition: 'background 0.2s' }}
             >
               Smooth
             </button>
@@ -254,14 +262,14 @@ export const Sidebar: React.FC = observer(() => {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {configStore.parts.map((part) => (
+          {parts.map((part) => (
             <div key={part.id} className="color-row">
               <label className="color-label">{part.name}</label>
               <div className="color-picker-wrap">
                 <input
                   type="color"
                   value={part.color}
-                  onChange={(e) => configStore.setPartColor(part.id, e.target.value)}
+                  onChange={(e) => sportswearPlugin?.setPartColor(part.id, e.target.value)}
                   className="color-input"
                 />
                 <span className="hex-text">{part.color}</span>
@@ -280,14 +288,14 @@ export const Sidebar: React.FC = observer(() => {
             style={{ display: 'none' }}
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (!file) return;
+              if (!file || !sportswearPlugin) return;
               const reader = new FileReader();
               reader.onload = (event) => {
-                const targetX = configStore.centerUV ? configStore.centerUV.x * 2048 - 150 : 800;
-                const targetY = configStore.centerUV ? configStore.centerUV.y * 2048 - 150 : 800;
+                const targetX = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.x * 2048 - 150 : 800;
+                const targetY = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.y * 2048 - 150 : 800;
                 const newId = `logo-${Date.now()}`;
 
-                configStore.addLogo({
+                sportswearPlugin.addLogo({
                   id: newId,
                   src: event.target?.result as string,
                   x: targetX,
@@ -296,7 +304,7 @@ export const Sidebar: React.FC = observer(() => {
                   height: 300,
                   rotation: 0
                 });
-                configStore.setSelectedLogo(newId);
+                sportswearPlugin.selectedLogoId = newId;
               };
               reader.readAsDataURL(file);
               e.target.value = '';
@@ -305,13 +313,13 @@ export const Sidebar: React.FC = observer(() => {
         </label>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {configStore.logos.filter(l => !l.isText).map((logo, index) => {
-            const isSelected = configStore.selectedLogoId === logo.id;
+          {logos.filter(l => !l.isText).map((logo, index) => {
+            const isSelected = selectedLogoId === logo.id;
             return (
               <div 
                 key={logo.id} 
                 className="card"
-                onClick={() => configStore.setSelectedLogo(logo.id)}
+                onClick={() => { if (sportswearPlugin) sportswearPlugin.selectedLogoId = logo.id; }}
                 style={{ 
                   cursor: 'pointer',
                   border: isSelected ? '1px solid #00a8ff' : undefined,
@@ -323,7 +331,7 @@ export const Sidebar: React.FC = observer(() => {
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
-                      configStore.removeLogo(logo.id);
+                      sportswearPlugin?.removeLogo(logo.id);
                     }}
                     className="btn-remove"
                   >
@@ -339,11 +347,12 @@ export const Sidebar: React.FC = observer(() => {
 
         <button
           onClick={() => {
-            const targetX = configStore.centerUV ? configStore.centerUV.x * 2048 - 150 : 850;
-            const targetY = configStore.centerUV ? configStore.centerUV.y * 2048 - 75 : 850;
+            if (!sportswearPlugin) return;
+            const targetX = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.x * 2048 - 150 : 850;
+            const targetY = sportswearPlugin.centerUV ? sportswearPlugin.centerUV.y * 2048 - 75 : 850;
             const newId = `text-${Date.now()}`;
 
-            configStore.addText({
+            sportswearPlugin.addText({
               id: newId,
               text: '10',
               fontFamily: 'Impact',
@@ -354,7 +363,7 @@ export const Sidebar: React.FC = observer(() => {
               height: 150,
               rotation: 0
             });
-            configStore.setSelectedText(newId);
+            sportswearPlugin.selectedLogoId = newId;
           }}
           className="btn-primary"
           style={{ marginBottom: '16px' }}
@@ -363,13 +372,13 @@ export const Sidebar: React.FC = observer(() => {
         </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {configStore.texts.map((textItem, index) => {
-            const isSelected = configStore.selectedTextId === textItem.id;
+          {texts.map((textItem, index) => {
+            const isSelected = selectedTextId === textItem.id;
             return (
               <div 
                 key={textItem.id} 
                 className="card"
-                onClick={() => configStore.setSelectedText(textItem.id)}
+                onClick={() => { if (sportswearPlugin) sportswearPlugin.selectedLogoId = textItem.id; }}
                 style={{ 
                   cursor: 'pointer',
                   border: isSelected ? '1px solid #00a8ff' : undefined,
@@ -381,7 +390,7 @@ export const Sidebar: React.FC = observer(() => {
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
-                      configStore.removeText(textItem.id);
+                      sportswearPlugin?.removeText(textItem.id);
                     }}
                     className="btn-remove"
                   >
@@ -393,7 +402,7 @@ export const Sidebar: React.FC = observer(() => {
                   <input 
                     type="text" 
                     value={textItem.text} 
-                    onChange={(e) => configStore.updateText(textItem.id, { text: e.target.value })}
+                    onChange={(e) => sportswearPlugin?.updateText(textItem.id, { text: e.target.value })}
                     className="text-input"
                     placeholder="Enter text..."
                     onClick={(e) => e.stopPropagation()}
@@ -405,7 +414,7 @@ export const Sidebar: React.FC = observer(() => {
                       <input
                         type="color"
                         value={textItem.textColor || '#ffffff'}
-                        onChange={(e) => configStore.updateText(textItem.id, { color: e.target.value })}
+                        onChange={(e) => sportswearPlugin?.updateText(textItem.id, { color: e.target.value })}
                         className="color-input"
                       />
                       <span className="hex-text">{textItem.textColor || '#ffffff'}</span>
@@ -419,7 +428,12 @@ export const Sidebar: React.FC = observer(() => {
         
         <div style={{ marginTop: '32px', marginBottom: '8px' }}>
           <button 
-            onClick={() => configStore.triggerGenerateScreenshots()}
+            onClick={() => {
+              if (sportswearPlugin) {
+                configStore.setOrderScreenshots(sportswearPlugin.generateScreenshots());
+                configStore.setShowOrderForm(true);
+              }
+            }}
             className="btn-primary" 
             style={{ width: '100%', padding: '12px', fontSize: '14px', background: 'linear-gradient(135deg, #6366f1, #4f46e5)', boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)', textTransform: 'uppercase', letterSpacing: '1px' }}
           >

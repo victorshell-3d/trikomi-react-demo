@@ -1,11 +1,18 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { useConfigStore } from '../store/ConfiguratorStore';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import './OrderFormModal.css';
 
 export const OrderFormModal: React.FC = observer(() => {
   const configStore = useConfigStore();
+  const { sportswearPlugin } = useViewerPlugins();
   if (!configStore.showOrderForm) return null;
+
+  const parts = sportswearPlugin?.parts ?? [];
+  const logos = sportswearPlugin?.logos ?? [];
+  const texts = sportswearPlugin?.texts ?? [];
+  const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
 
   const generateAndDownloadPDF = () => {
     if (window.kendo && window.kendo.drawing) {
@@ -83,14 +90,14 @@ export const OrderFormModal: React.FC = observer(() => {
                 <h3 className="tp-section-title">Material Spec</h3>
                 <div className="tp-box">
                   <span className="tp-label">Fabric Type:</span>
-                  <span className="tp-value">{configStore.fabricType.toUpperCase()}</span>
+                  <span className="tp-value">{fabricType.toUpperCase()}</span>
                 </div>
               </div>
 
               <div className="tp-section" style={{ flex: 2 }}>
                 <h3 className="tp-section-title">Color Breakdown</h3>
                 <div className="tp-colors-grid">
-                  {configStore.parts.map(part => (
+                  {parts.map(part => (
                     <div key={part.id} className="tp-color-item">
                       <div className="tp-color-swatch" style={{ background: part.color }}></div>
                       <div className="tp-color-info">
@@ -107,10 +114,10 @@ export const OrderFormModal: React.FC = observer(() => {
             <div className="tp-section">
               <h3 className="tp-section-title">Graphics & Typography</h3>
               <div className="tp-assets-list">
-                {configStore.logos.length === 0 && configStore.texts.length === 0 && (
+                {logos.length === 0 && texts.length === 0 && (
                   <p className="tp-empty">No graphics or text applied to this garment.</p>
                 )}
-                {configStore.logos.map(logo => (
+                {logos.map(logo => (
                   <div key={logo.id} className="tp-asset-item">
                     <div className="tp-asset-thumb">
                       <img src={logo.src} alt="logo" />
@@ -121,7 +128,7 @@ export const OrderFormModal: React.FC = observer(() => {
                     </div>
                   </div>
                 ))}
-                {configStore.texts.map(text => (
+                {texts.map(text => (
                   <div key={text.id} className="tp-asset-item">
                     <div className="tp-asset-thumb tp-text-thumb">
                       <span style={{ fontFamily: text.fontFamily, color: text.textColor || '#ffffff' }}>T</span>
