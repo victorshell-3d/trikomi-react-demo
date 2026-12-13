@@ -749,3 +749,218 @@ html, body, #root {
     padding: 8px 10px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   LOADING PILL, PATTERN DOTS & TEAM ROSTER POPOVER
+   -------------------------------------------------------------------------- */
+.canvas-loading-pill {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-dark-main);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.loading-spinner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-blue);
+  animation: pulseDot 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulseDot {
+  from { opacity: 0.35; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+.pattern-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pattern-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pattern-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+.tooltip-roster-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+  max-width: 340px;
+}
+
+.roster-add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-name-input {
+  flex: 1;
+  min-width: 100px;
+}
+
+.roster-num-input {
+  width: 48px;
+  text-align: center;
+}
+
+.roster-size-select,
+.roster-row-size {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-dark-main);
+  cursor: pointer;
+}
+
+.roster-row-size {
+  height: 24px;
+  border-radius: 6px;
+}
+
+.roster-size-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.size-count-pill {
+  padding: 3px 7px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.06);
+  font-size: 10px;
+  color: var(--color-dark-muted);
+}
+
+.size-count-pill strong {
+  color: var(--color-dark-main);
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.roster-row.active {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.roster-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-accent-blue);
+  min-width: 28px;
+}
+
+.roster-player-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-dark-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   WEAR & PATTERN IMAGE THUMBNAIL CARDS
+   -------------------------------------------------------------------------- */
+.thumb-cards-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  max-width: min(88vw, 420px);
+  padding: 2px;
+}
+
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 74px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.thumb-card:hover {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.thumb-card.active {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: var(--color-accent-blue);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
+}
+
+.thumb-card-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.thumb-card-img.pattern-thumb {
+  object-fit: cover;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.thumb-card-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-dark-main);
+  white-space: nowrap;
+}

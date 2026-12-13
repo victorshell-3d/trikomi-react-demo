@@ -1,8 +1,28 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useConfigStore } from '../store/ConfiguratorStore';
+import { GARMENT_SIZES, useConfigStore } from '../store/ConfiguratorStore';
+import { getPatternById, getWearById } from '../catalog/garmentCatalog';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import './OrderFormModal.css';
+
+declare global {
+  interface Window {
+    kendo?: {
+      drawing?: {
+        drawDOM: (
+          selector: string,
+          options: { scale: number; height: string; width: string }
+        ) => Promise<Record<string, unknown> | string | number | boolean>;
+        pdf: {
+          toBlob: (
+            group: Record<string, unknown> | string | number | boolean,
+            callback: (blob: Blob) => void
+          ) => void;
+        };
+      };
+    };
+  }
+}
 
 export const OrderFormModal: React.FC = observer(() => {
   const configStore = useConfigStore();
@@ -13,6 +33,8 @@ export const OrderFormModal: React.FC = observer(() => {
   const logos = sportswearPlugin?.logos ?? [];
   const texts = sportswearPlugin?.texts ?? [];
   const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
+  const currentWear = getWearById(configStore.selectedWearId);
+  const currentPattern = getPatternById(currentWear, configStore.selectedPatternId);
 
   const generateAndDownloadPDF = () => {
     if (window.kendo && window.kendo.drawing) {
@@ -65,8 +87,8 @@ export const OrderFormModal: React.FC = observer(() => {
                   <span className="tp-meta-value">{new Date().toLocaleDateString()}</span>
                 </div>
                 <div className="tp-meta-item">
-                  <span className="tp-meta-label">Garment Type</span>
-                  <span className="tp-meta-value">Sportswear (Custom)</span>
+                  <span className="tp-meta-label">Garment &amp; Pattern</span>
+                  <span className="tp-meta-value">{currentWear.name} — {currentPattern.name}</span>
                 </div>
               </div>
             </div>
@@ -140,6 +162,43 @@ export const OrderFormModal: React.FC = observer(() => {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Team Roster & Size Breakdown */}
+            <div className="tp-section">
+              <h3 className="tp-section-title">
+                Sizes &amp; Team Roster ({configStore.roster.length} pcs)
+              </h3>
+              <div className="tp-size-summary">
+                {GARMENT_SIZES.map((sz) => (
+                  <div key={sz} className="tp-size-chip">
+                    <span className="tp-size-label">{sz}</span>
+                    <span className="tp-size-val">{configStore.sizeBreakdown[sz]}</span>
+                  </div>
+                ))}
+              </div>
+              {configStore.roster.length > 0 && (
+                <table className="tp-roster-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Player Name</th>
+                      <th>Number</th>
+                      <th>Size</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {configStore.roster.map((entry, idx) => (
+                      <tr key={entry.id}>
+                        <td>{idx + 1}</td>
+                        <td>{entry.name}</td>
+                        <td>#{entry.number}</td>
+                        <td>{entry.size}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
 
           </div>
