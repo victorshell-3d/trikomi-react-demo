@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { configStore } from '../store/ConfigStore';
+import { configStore, uiStore } from '../store/ConfigStore';
 import { StructureTab } from './tabs/StructureTab';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { RenderTab } from './tabs/RenderTab';
@@ -52,11 +52,17 @@ export const Sidebar = observer(() => {
           <img src={`${import.meta.env.BASE_URL}logos/box.png`} style={{ height: '24px', width: 'auto', objectFit: 'contain' }} alt="Box Logo" />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
             <h1 style={{ fontSize: '13px', fontWeight: 700, margin: 0 }}>Box Configurator</h1>
-            {configStore.activeBoxTemplateId && (
-              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {configStore.boxTemplates.find(t => t.id === configStore.activeBoxTemplateId)?.name ?? configStore.activeBoxTemplateId}
-              </span>
-            )}
+            {configStore.activeBoxTemplateId && (() => {
+              const tplName = configStore.boxTemplates.find(t => t.id === configStore.activeBoxTemplateId)?.name ?? configStore.activeBoxTemplateId;
+              return (
+                <span
+                  title={tplName}
+                  style={{ fontSize: '11.5px', fontWeight: 500, color: '#a5b4fc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                >
+                  {tplName}
+                </span>
+              );
+            })()}
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
@@ -64,7 +70,7 @@ export const Sidebar = observer(() => {
                 const url = new URL(window.location.href);
                 url.searchParams.delete('template');
                 window.history.replaceState(null, '', url.toString());
-                configStore.setLandingPageOpen(true);
+                uiStore.setLandingPageOpen(true);
               }}
               title="Return to Landing Page"
               style={{

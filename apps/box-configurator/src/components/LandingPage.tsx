@@ -1,9 +1,9 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { configStore } from '../store/ConfigStore';
+import { configStore, uiStore } from '../store/ConfigStore';
 
 export const LandingPage = observer(() => {
-  if (!configStore.landingPageOpen) return null;
+  if (!uiStore.landingPageOpen) return null;
 
   return (
     <div className="landing-page">
@@ -14,7 +14,7 @@ export const LandingPage = observer(() => {
       </div>
       <div className="landing-grid">
         {configStore.boxTemplates.map((tpl) => {
-          let category = "TUCK END";
+          let category = tpl.category || "TUCK END";
           let svgIcon = (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -54,7 +54,7 @@ export const LandingPage = observer(() => {
               className="landing-card"
               onClick={() => {
                 configStore.loadBoxTemplate(tpl.id);
-                configStore.setLandingPageOpen(false);
+                uiStore.setLandingPageOpen(false);
                 const url = new URL(window.location.href);
                 url.searchParams.set('template', tpl.id);
                 window.history.replaceState(null, '', url.toString());

@@ -5,7 +5,7 @@ import { Playground } from './components/Playground';
 import { LandingPage } from './components/LandingPage';
 import { Sidebar } from './components/Sidebar';
 import { MainContent } from './components/MainContent';
-import { configStore } from './store/ConfigStore';
+import { configStore, uiStore } from './store/ConfigStore';
 import './index.css';
 
 /** Options passed in by the widget host (e.g. a CMS embed or iframe parent). */
@@ -28,12 +28,12 @@ export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions 
     const templateParam = params.get('template');
     if (templateParam) {
       configStore.loadBoxTemplate(templateParam);
-      configStore.setLandingPageOpen(false);
+      uiStore.setLandingPageOpen(false);
     }
 
     // Check for data-config provided by widget
     if (widgetOptions?.config) {
-      configStore.fetchRemoteConfig(widgetOptions.config);
+      configStore.fetchRemoteConfig(widgetOptions.config, () => uiStore.setLandingPageOpen(false));
     }
 
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -43,7 +43,7 @@ export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions 
     return <Playground onBack={() => { window.location.hash = '#/'; }} />;
   }
 
-  if (configStore.landingPageOpen) {
+  if (uiStore.landingPageOpen) {
     return <LandingPage />;
   }
 

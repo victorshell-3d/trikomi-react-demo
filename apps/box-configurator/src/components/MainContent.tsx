@@ -2,9 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Editor2D } from './Editor2D';
 import { ThreeCanvas } from './ThreeCanvas';
+import { configStore, uiStore } from '../store/ConfigStore';
 
 export const MainContent = observer(() => {
   const [viewMode, setViewMode] = useState<'2d' | '3d' | 'split'>('split');
+  const activeTemplateName =
+    configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId)?.name ??
+    configStore.activeBoxTemplateId;
 
   // Recalculate canvas sizes when view mode (2D, 3D, or Split) changes
   useEffect(() => {
@@ -36,6 +40,25 @@ export const MainContent = observer(() => {
         >
           3D Mockup
         </button>
+        {activeTemplateName && (
+          <button
+            className="view-switcher-btn"
+            onClick={() => uiStore.setLandingPageOpen(true)}
+            title={`Active Template: ${activeTemplateName} (Click to switch)`}
+            style={{
+              marginLeft: '6px',
+              paddingLeft: '10px',
+              borderLeft: '1px solid rgba(255,255,255,0.12)',
+              color: '#c7d2fe',
+              maxWidth: '220px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {activeTemplateName}
+          </button>
+        )}
       </div>
       <div
         className="editor-2d-wrapper"
