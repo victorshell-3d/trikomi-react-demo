@@ -5,7 +5,7 @@ import {
   boxTemplates, flapTemplates,
   computeFlattenedLayout, computeLayoutBounds,
   findBoxNode, findParentNodeAndEdge,
-  propagateWidthChange, clampHoleToBounds,
+  propagateWidthChange, applyBoxDimensions, clampHoleToBounds,
   applyGlobalAnimationTiming, applyGlobalBoxColor,
   convertToDisplay, convertToInternal, getFormattedValue,
   DESIGN_SCALE,
@@ -460,6 +460,28 @@ export class ConfigStore {
 
   updateNodeDimension(nodeId: string, dimension: 'width' | 'height', value: number) {
     propagateWidthChange(this.rootNode, nodeId, dimension, value);
+  }
+
+  get boxWidth(): number {
+    return this.rootNode.crossExtent ?? 1.5;
+  }
+  set boxWidth(v: number) {
+    if (v > 0) applyBoxDimensions(this.rootNode, 'width', v);
+  }
+
+  get boxHeight(): number {
+    return this.rootNode.extent ?? 2.0;
+  }
+  set boxHeight(v: number) {
+    if (v > 0) applyBoxDimensions(this.rootNode, 'height', v);
+  }
+
+  get boxDepth(): number {
+    const att = this.rootNode.attachments;
+    return att.left?.extent ?? att.right?.extent ?? att.top?.extent ?? 1.0;
+  }
+  set boxDepth(v: number) {
+    if (v > 0) applyBoxDimensions(this.rootNode, 'depth', v);
   }
 
   setNodeFlipped(nodeId: string, value: boolean) {

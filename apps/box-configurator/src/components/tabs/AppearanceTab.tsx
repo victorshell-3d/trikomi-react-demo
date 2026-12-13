@@ -1,6 +1,7 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { configStore } from '../../store/ConfigStore';
+import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const BoxMaterialThemeCard = observer(() => {
   return (
@@ -347,10 +348,172 @@ const SelectedLayerEditorCard = observer(() => {
   );
 });
 
+const MaterialFinishCard = observer(() => {
+  const { boxPlugin } = useViewerPlugins();
+  const roughness = boxPlugin?.roughness ?? 0.5;
+  const metalness = boxPlugin?.metalness ?? 0.1;
+
+  return (
+    <div className="control-card">
+      <div className="control-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" />
+          <path d="M2 17l10 5 10-5" />
+          <path d="M2 12l10 5 10-5" />
+        </svg>
+        Cardboard Finish & Finish
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '12px' }}>
+        <button
+          className="camera-btn"
+          onClick={() => {
+            if (boxPlugin) {
+              boxPlugin.roughness = 1.0;
+              boxPlugin.metalness = 0.0;
+            }
+          }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 1 && metalness === 0) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 1 && metalness === 0) ? '#818cf8' : '' }}
+        >
+          Matte Cardboard
+        </button>
+        <button
+          className="camera-btn"
+          onClick={() => {
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.2;
+              boxPlugin.metalness = 0.05;
+            }
+          }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.2 && metalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.2 && metalness === 0.05) ? '#818cf8' : '' }}
+        >
+          Glossy Coated
+        </button>
+        <button
+          className="camera-btn"
+          onClick={() => {
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.55;
+              boxPlugin.metalness = 0.05;
+            }
+          }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.55 && metalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.55 && metalness === 0.05) ? '#818cf8' : '' }}
+        >
+          Satin Finish
+        </button>
+        <button
+          className="camera-btn"
+          onClick={() => {
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.25;
+              boxPlugin.metalness = 0.85;
+            }
+          }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.25 && metalness === 0.85) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.25 && metalness === 0.85) ? '#818cf8' : '' }}
+        >
+          Metallic Foil
+        </button>
+      </div>
+
+      <div className="control-group">
+        <label>Surface Roughness</label>
+        <input
+          type="range"
+          min="0.0"
+          max="1.0"
+          step="0.05"
+          value={roughness}
+          onChange={e => {
+            if (boxPlugin) {
+              boxPlugin.roughness = parseFloat(e.target.value);
+            }
+          }}
+        />
+      </div>
+
+      <div className="control-group">
+        <label>Metallic Reflection</label>
+        <input
+          type="range"
+          min="0.0"
+          max="1.0"
+          step="0.05"
+          value={metalness}
+          onChange={e => {
+            if (boxPlugin) {
+              boxPlugin.metalness = parseFloat(e.target.value);
+            }
+          }}
+        />
+      </div>
+
+      <div className="control-group" style={{ marginTop: '12px' }}>
+        <label>Board Thickness</label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '4px' }}>
+          {[
+            { label: 'Thin Sheet', val: 0 },
+            { label: 'SBS (0.5mm)', val: 0.005 },
+            { label: 'E-Flute (1.5mm)', val: 0.015 },
+            { label: 'B-Flute (3mm)', val: 0.03 },
+          ].map(opt => (
+            <button
+              key={opt.label}
+              className="camera-btn"
+              onClick={() => {
+                if (boxPlugin) boxPlugin.boardThickness = opt.val;
+              }}
+              style={{
+                fontSize: '11px',
+                padding: '5px',
+                background: (boxPlugin?.boardThickness ?? 0.015) === opt.val ? 'rgba(129, 140, 248, 0.15)' : '',
+                borderColor: (boxPlugin?.boardThickness ?? 0.015) === opt.val ? '#818cf8' : ''
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="control-group" style={{ marginTop: '10px' }}>
+        <label>Inner Liner Material</label>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
+          {[
+            { name: 'Kraft', color: '#c8a878', edge: '#9e7b4f' },
+            { name: 'White', color: '#f1f5f9', edge: '#cbd5e1' },
+            { name: 'Black', color: '#1e293b', edge: '#0f172a' },
+          ].map(preset => (
+            <button
+              key={preset.name}
+              className="camera-btn"
+              onClick={() => {
+                if (boxPlugin) {
+                  boxPlugin.innerColor = preset.color;
+                  boxPlugin.edgeColor = preset.edge;
+                }
+              }}
+              style={{
+                flex: 1,
+                fontSize: '11px',
+                padding: '5px',
+                background: (boxPlugin?.innerColor ?? '#c8a878') === preset.color ? 'rgba(129, 140, 248, 0.15)' : '',
+                borderColor: (boxPlugin?.innerColor ?? '#c8a878') === preset.color ? '#818cf8' : ''
+              }}
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export const AppearanceTab = observer(() => {
   return (
     <>
       <BoxMaterialThemeCard />
+      <MaterialFinishCard />
       <GraphicsOverlayCard />
       <ActiveLayersCard />
       <SelectedLayerEditorCard />

@@ -78,3 +78,30 @@
 ### 3.5 3D Scene Dimensions per Piece (with Toggle)
 - Render `W × H × D` dimension lines and unit-aware labels (`cm` / `in` / `mm`) around each assembly piece directly in the 3D scene (using each piece's posed bounding box).
 - Add a toggle button in the 3D canvas toolbar to show/hide 3D piece dimensions.
+
+---
+
+## Phase 4: Photorealistic Thumbnails & Prebuilt Branded Presets
+
+### 4.1 Photorealistic Template Thumbnails
+- Generate studio-lit photorealistic 3D thumbnail renders (with soft shadows, HDRI reflections, and realistic cardboard/finish shading) for every box template in the landing page / template picker.
+
+### 4.2 Prebuilt Designs with Logo & Infographics
+- Ship ready-to-use packaging design presets featuring brand logos, product titles, nutrition/spec infographics, barcodes, recycling icons, and Spot UV / Metallic Foil accents mapped cleanly across box panels.
+
+### 4.3 Migrate & Adapt Presets from Manish's Pull Request
+- Import the box presets from Manish's PR and update their node trees, fold angles, multi-piece assemblies, and artwork/overlay coordinates to match the latest `@trikomi/core/box` architecture.
+
+---
+
+## Phase 5: UI Redesign, Parametric W×H×L Controls & Minimal Workflow
+
+### 5.1 Parametric Width, Height & Length Controls
+- Expose intuitive **Width (W)**, **Height (H)**, and **Length / Depth (L)** inputs (global for single-piece boxes, per-piece for multi-piece assemblies) that proportionally propagate across all connected panels and flaps.
+
+### 5.2 Replace Timeline & Animation Cards with Inline Sliders + Active Panel Highlight
+- Remove the bulky Timeline and Animation cards from the sidebar.
+- Replace them with compact inline sliders (`Fold / Unfold`, `Open / Slide` for multi-piece) and clear visual highlighting of the **active/selected panel** in both 2D and 3D views.
+
+### 5.3 User-Friendly Layout Redesign (Minimal + Progressive Advanced Controls)
+- Redesign the configurator shell with a clean, uncluttered layout: quick-access top/bottom floating bars for primary actions (Dimensions, Fold/Open sliders, Template Picker, Export) and a streamlined collapsible inspector that keeps advanced material/shader/CAD settings tucked behind a clean "Advanced" toggle.

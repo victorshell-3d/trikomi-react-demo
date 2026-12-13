@@ -26,6 +26,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
   const showGrid = gridHelperPlugin?.enabled ?? false;
   const useEnvAsBackground = activeEnvPlugin?.useEnvAsBackground ?? false;
   const wireframe = boxPlugin?.wireframe ?? false;
+  const showDimensions3D = boxPlugin?.showDimensions3D ?? false;
 
   return (
     <div
@@ -181,6 +182,38 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
           <line x1="12" y1="2" x2="12" y2="22" />
           <line x1="2" y1="8.5" x2="22" y2="15.5" />
           <line x1="22" y1="8.5" x2="2" y2="15.5" />
+        </svg>
+      </button>
+
+      {/* Toggle 3D Dimensions Button */}
+      <button
+        onClick={() => {
+          if (boxPlugin) {
+            boxPlugin.showDimensions3D = !boxPlugin.showDimensions3D;
+          }
+        }}
+        title="Toggle 3D Piece Dimensions"
+        style={{
+          background: showDimensions3D ? 'rgba(96, 165, 250, 0.15)' : 'transparent',
+          border: '1px solid ' + (showDimensions3D ? '#60a5fa' : 'rgba(255,255,255,0.15)'),
+          color: showDimensions3D ? '#93c5fd' : 'var(--color-text-muted)',
+          padding: '6px',
+          borderRadius: '50%',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'all 0.2s ease',
+          outline: 'none'
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 6H3" />
+          <path d="M6 3v6" />
+          <path d="M18 3v6" />
+          <path d="M3 18h18" />
+          <path d="M6 15v6" />
+          <path d="M18 15v6" />
         </svg>
       </button>
 

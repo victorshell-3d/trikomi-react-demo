@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
+import { convertToDisplay, convertToInternal, computeManufacturingEstimate } from '@trikomi/core/box';
 import { configStore } from '../../store/ConfigStore';
+import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const DimensionInput = ({ value, onChange }: { value: number, onChange: (val: number) => void }) => {
   const [localVal, setLocalVal] = useState(value.toString());
@@ -390,22 +392,69 @@ const CutoutEditorCard = observer(() => {
   );
 });
 
-const AnglesTimelineEditor = observer(() => {
+const BoxDimensionsAndSlidersCard = observer(() => {
+  const unit = configStore.activeUnit;
+  const roundDisp = (v: number) => Math.round(convertToDisplay(v, unit) * 10) / 10;
+  const activeLayout = configStore.selectedNodeId ? configStore.flattenedLayout[configStore.selectedNodeId] : null;
+  const activePanelName = activeLayout?.node.name ?? 'None';
+
   return (
     <div className="control-card">
-      <div className="control-card-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="8" y1="6" x2="21" y2="6"></line>
-          <line x1="8" y1="12" x2="21" y2="12"></line>
-          <line x1="8" y1="18" x2="21" y2="18"></line>
-          <line x1="3" y1="6" x2="3.01" y2="6"></line>
-          <line x1="3" y1="12" x2="3.01" y2="12"></line>
-          <line x1="3" y1="18" x2="3.01" y2="18"></line>
-        </svg>
-        Angles & Timeline
+      <div className="control-card-title" style={{ justifyContent: 'space-between' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          </svg>
+          Box Size & Animation
+        </span>
+        <span
+          style={{
+            fontSize: '10px',
+            padding: '2px 8px',
+            borderRadius: '999px',
+            background: 'rgba(99, 102, 241, 0.18)',
+            border: '1px solid rgba(129, 140, 248, 0.45)',
+            color: '#c7d2fe',
+            maxWidth: '125px',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+          title={`Active Panel: ${activePanelName}`}
+        >
+          Active: {activePanelName}
+        </span>
       </div>
-      <div className="control-group" style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <label>Folding Progress (0 to 1)</label>
+
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <label style={{ fontSize: '0.75rem' }}>Width ({unit})</label>
+        <DimensionInput
+          value={roundDisp(configStore.boxWidth)}
+          onChange={(v) => { configStore.boxWidth = convertToInternal(v, unit); }}
+        />
+      </div>
+
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <label style={{ fontSize: '0.75rem' }}>Height ({unit})</label>
+        <DimensionInput
+          value={roundDisp(configStore.boxHeight)}
+          onChange={(v) => { configStore.boxHeight = convertToInternal(v, unit); }}
+        />
+      </div>
+
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <label style={{ fontSize: '0.75rem' }}>Length / Depth ({unit})</label>
+        <DimensionInput
+          value={roundDisp(configStore.boxDepth)}
+          onChange={(v) => { configStore.boxDepth = convertToInternal(v, unit); }}
+        />
+      </div>
+
+      <div className="control-group" style={{ marginTop: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+          <label style={{ margin: 0 }}>Fold ↔ Unfold</label>
+          <span style={{ fontSize: '11px', color: '#94a3b8' }}>{Math.round(configStore.unfoldProgress * 100)}%</span>
+        </div>
         <input
           type="range"
           min="0"
@@ -415,110 +464,93 @@ const AnglesTimelineEditor = observer(() => {
           onChange={e => configStore.setUnfoldProgress(parseFloat(e.target.value))}
         />
       </div>
-      <div className="angle-list">
-        {Object.values(configStore.flattenedLayout)
-          .sort((a, b) => a.node.name.localeCompare(b.node.name))
-          .map(({ node }) => (
-          <div key={node.id} className="angle-row">
-            <span className="angle-row-name" title={node.name}>
-              {node.name}
-            </span>
 
-            <div className="angle-row-inputs">
-              {/* Angle */}
-              <div className="angle-row-input-group">
-                <span>A:</span>
-                <input
-                  type="number"
-                  value={node.foldedAngle}
-                  onChange={e => { node.foldedAngle = parseFloat(e.target.value) || 0; }}
-                />
-              </div>
-
-              {/* Start */}
-              <div className="angle-row-input-group">
-                <span>S:</span>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  max="1"
-                  value={node.animStart ?? 0}
-                  onChange={e => { node.animStart = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0)); }}
-                />
-              </div>
-
-              {/* End */}
-              <div className="angle-row-input-group">
-                <span>E:</span>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  max="1"
-                  value={node.animEnd ?? 1}
-                  onChange={e => { node.animEnd = Math.max(0, Math.min(1, parseFloat(e.target.value) || 1)); }}
-                />
-              </div>
-            </div>
+      {configStore.assemblies.length > 1 && (
+        <div className="control-group" style={{ marginTop: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+            <label style={{ margin: 0 }}>Open ↔ Close</label>
+            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{Math.round(configStore.assemblyOpenProgress * 100)}%</span>
           </div>
-        ))}
-      </div>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={configStore.assemblyOpenProgress}
+            onChange={e => configStore.setAssemblyOpenProgress(parseFloat(e.target.value))}
+          />
+        </div>
+      )}
     </div>
   );
 });
 
-const MasterTimelineEditor = observer(() => {
-  const [globalStart, setGlobalStart] = useState(0);
-  const [globalEnd, setGlobalEnd] = useState(1);
+const ManufacturingEstimatorCard = observer(() => {
+  const { boxPlugin } = useViewerPlugins();
+  const [quantity, setQuantity] = useState(500);
 
-  const handleGlobalStartChange = (val: number) => {
-    setGlobalStart(val);
-    configStore.setGlobalAnimationTiming(val, globalEnd);
-  };
-
-  const handleGlobalEndChange = (val: number) => {
-    setGlobalEnd(val);
-    configStore.setGlobalAnimationTiming(globalStart, val);
-  };
+  const hasSpecialFinish = configStore.designElements.some(
+    (el) => el.finish && el.finish !== 'standard'
+  );
+  const est = computeManufacturingEstimate({
+    flattenedLayout: configStore.flattenedLayout,
+    layoutBounds: configStore.layoutBounds,
+    assemblies: configStore.assemblies,
+    boardThickness: boxPlugin?.boardThickness ?? 0.015,
+    quantity,
+    hasSpecialFinish,
+  });
 
   return (
     <div className="control-card">
       <div className="control-card-title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
         </svg>
-        Master Timeline Editor
+        Manufacturing & Cost Estimator
       </div>
+
       <div className="control-group">
-        <label>Global Animation Sequence</label>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>Start</span>
-            <input
-              type="number"
-              step="0.05"
-              min="0"
-              max="1"
-              value={globalStart}
-              onChange={e => handleGlobalStartChange(parseFloat(e.target.value) || 0)}
-            />
-          </div>
-          <span style={{ color: 'var(--color-text-muted)' }}>→</span>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>End</span>
-            <input
-              type="number"
-              step="0.05"
-              min="0"
-              max="1"
-              value={globalEnd}
-              onChange={e => handleGlobalEndChange(parseFloat(e.target.value) || 1)}
-            />
-          </div>
+        <label>Run Quantity</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', marginTop: '4px' }}>
+          {[100, 500, 1000, 5000].map((q) => (
+            <button
+              key={q}
+              className="camera-btn"
+              onClick={() => setQuantity(q)}
+              style={{
+                fontSize: '11px',
+                padding: '4px',
+                background: quantity === q ? 'rgba(129, 140, 248, 0.15)' : '',
+                borderColor: quantity === q ? '#818cf8' : '',
+              }}
+            >
+              {q.toLocaleString()}
+            </button>
+          ))}
         </div>
-        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '6px' }}>
-          Applies proportional animation timing to all panels based on hierarchy.
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '10px', fontSize: '11px', color: '#cbd5e1' }}>
+        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
+          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Blank Size</div>
+          <div>{est.blankWidthCm.toFixed(1)} × {est.blankHeightCm.toFixed(1)} cm</div>
+        </div>
+        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
+          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Net / Sheet Area</div>
+          <div>{est.netPanelAreaCm2.toFixed(0)} / {est.boundingAreaCm2.toFixed(0)} cm²</div>
+        </div>
+        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
+          <div style={{ color: '#94a3b8', fontSize: '10px' }}>B1 Sheet Nesting</div>
+          <div>{est.unitsPerSheet} / sheet ({est.sheetUtilizationPct.toFixed(0)}%)</div>
+        </div>
+        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
+          <div style={{ color: '#94a3b8', fontSize: '10px' }}>{est.stockLabel}</div>
+          <div style={{ color: '#34d399', fontWeight: 600 }}>
+            ${est.unitCostUsd.toFixed(2)}/ea · ${est.totalCostUsd.toFixed(0)}
+          </div>
         </div>
       </div>
     </div>
@@ -526,12 +558,38 @@ const MasterTimelineEditor = observer(() => {
 });
 
 export const StructureTab = observer(() => {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   return (
     <>
-      <SelectedNodeEditor />
-      <CutoutEditorCard />
-      <AnglesTimelineEditor />
-      <MasterTimelineEditor />
+      <BoxDimensionsAndSlidersCard />
+      <ManufacturingEstimatorCard />
+
+      <button
+        className="camera-btn"
+        onClick={() => setShowAdvanced(!showAdvanced)}
+        style={{
+          width: '100%',
+          marginBottom: '10px',
+          padding: '7px 10px',
+          fontSize: '11px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: showAdvanced ? 'rgba(129, 140, 248, 0.14)' : 'rgba(15, 23, 42, 0.45)',
+          borderColor: showAdvanced ? '#818cf8' : 'rgba(255,255,255,0.1)',
+        }}
+      >
+        <span>Advanced Panel & Cutout Controls</span>
+        <span>{showAdvanced ? '▴' : '▾'}</span>
+      </button>
+
+      {showAdvanced && (
+        <>
+          <SelectedNodeEditor />
+          <CutoutEditorCard />
+        </>
+      )}
     </>
   );
 });
