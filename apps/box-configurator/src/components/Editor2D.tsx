@@ -28,7 +28,7 @@ function rotatePt(lx: number, ly: number, ox: number, oy: number, deg: number): 
   };
 }
 
-function buildDielineData(): {
+function buildDielineData(includeHoles: boolean = true): {
   shapes: GpuVectorShape[];
   dimensions: GpuDimensionLine[];
   badges: GpuActionBadge[];
@@ -43,6 +43,7 @@ function buildDielineData(): {
   } = configStore;
   const scale = DESIGN_SCALE;
   const shapes: GpuVectorShape[] = [];
+  const holeShapes: GpuVectorShape[] = [];
   const dimensions: GpuDimensionLine[] = [];
   const badges: GpuActionBadge[] = [];
 
@@ -110,14 +111,14 @@ function buildDielineData(): {
       path,
       fill: activePattern === 'none' ? node.color : undefined,
       fillPattern: patternImg,
-      stroke: isSelected ? '#818cf8' : 'rgba(255,255,255,0.28)',
-      strokeWidth: isSelected ? 3 : 2,
+      stroke: includeHoles ? (isSelected ? '#818cf8' : 'rgba(255,255,255,0.28)') : 'transparent',
+      strokeWidth: includeHoles ? (isSelected ? 3 : 2) : 0,
       closed: true,
       editable: false,
     });
 
     // Die-cut holes
-    if (node.holes && node.holes.length > 0) {
+    if (includeHoles && node.holes && node.holes.length > 0) {
       const factorX = node.flipped ? -1 : 1;
       for (const hole of node.holes) {
         const collected: PathCommand[] = [];
@@ -142,7 +143,7 @@ function buildDielineData(): {
         };
         drawUniversalHole(adapter, hole, cx, cy, scale, 0, factorX, false, false, templates);
         if (collected.length > 0) {
-          shapes.push({
+          holeShapes.push({
             id: `${node.id}-hole-${hole.id}`,
             path: collected,
             fill: '#1a1d24',
@@ -205,12 +206,27 @@ function buildDielineData(): {
     }
   }
 
+  shapes.push(...holeShapes);
   return { shapes, dimensions, badges };
 }
 
-function buildOverlays(): GpuBoxOverlay[] {
-  const { designElements, selectedDesignElementId } = configStore;
-  return designElements.map((el) => ({
+function inverseRotatePt(wx: number, wy: number, ox: number, oy: number, deg: number): { x: number; y: number } {
+  const dx = wx - ox;
+  const dy = wy - oy;
+  if (!deg) return { x: dx, y: dy };
+  const rad = (-deg * Math.PI) / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  return {
+    x: dx * c - dy * s,
+    y: dx * s + dy * c,
+  };
+}
+
+function buildOverlays(selectedHoleId: string | null = null, includeHoles: boolean = true): GpuBoxOverlay[] {
+  const { designElements, selectedDesignElementId, flattenedLayout, layoutBounds } = configStore;
+  const scale = DESIGN_SCALE;
+  const overlays: GpuBoxOverlay[] = designElements.map((el) => ({
     id: el.id,
     type: el.type === 'logo' ? 'image' : 'text',
     x: el.x,
@@ -225,6 +241,35 @@ function buildOverlays(): GpuBoxOverlay[] {
     color: el.color,
     selected: selectedDesignElementId === el.id,
   }));
+
+  if (includeHoles) {
+    for (const layout of Object.values(flattenedLayout)) {
+      const { node, x, y, h, rotation } = layout;
+      if (!node.holes || node.holes.length === 0) continue;
+      const ox = x - layoutBounds.minX;
+      const oy = y - layoutBounds.minY;
+      const factorX = node.flipped ? -1 : 1;
+
+      for (const hole of node.holes) {
+        const pt = rotatePt(hole.x * factorX * scale, (-h * scale) / 2 - hole.y * scale, ox, oy, rotation);
+        const hw = hole.type === 'circle' ? (hole.radius ?? 0.3) * 2 * scale : (hole.width ?? 0.6) * scale;
+        const hh = hole.type === 'circle' ? (hole.radius ?? 0.3) * 2 * scale : (hole.height ?? 0.6) * scale;
+        const overlayId = `hole:${node.id}:${hole.id}`;
+        overlays.push({
+          id: overlayId,
+          type: 'hole',
+          x: pt.x,
+          y: pt.y,
+          width: hw,
+          height: hh,
+          rotation,
+          selected: selectedHoleId === overlayId,
+        });
+      }
+    }
+  }
+
+  return overlays;
 }
 
 export const Editor2D = observer(() => {
@@ -235,9 +280,10 @@ export const Editor2D = observer(() => {
     edge: 'top' | 'bottom' | 'left' | 'right';
   } | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [selectedHoleId, setSelectedHoleId] = useState<string | null>(null);
 
   const { shapes, dimensions, badges } = buildDielineData();
-  const overlays = buildOverlays();
+  const overlays = buildOverlays(selectedHoleId, true);
   const bounds = configStore.layoutBounds;
   const boundsW = Number.isFinite(bounds.width) && bounds.width > 0 ? bounds.width : 800;
   const boundsH = Number.isFinite(bounds.height) && bounds.height > 0 ? bounds.height : 600;
@@ -265,8 +311,8 @@ export const Editor2D = observer(() => {
             const atlas = renderTextureAtlas({
               width: b.width,
               height: b.height,
-              shapes: buildDielineData().shapes,
-              overlays: buildOverlays(),
+              shapes: buildDielineData(false).shapes,
+              overlays: buildOverlays(null, false),
               backgroundColor: '#1a1d24',
             });
             configStore.setTextureCanvas(atlas);
@@ -302,6 +348,7 @@ export const Editor2D = observer(() => {
               configStore.setSelectedNodeId(id);
             }
             configStore.setSelectedDesignElementId(null);
+            setSelectedHoleId(null);
             setAddMenuOverlay(null);
           }}
           onClickBadge={(badgeId, sx, sy) => {
@@ -309,11 +356,86 @@ export const Editor2D = observer(() => {
             setAddMenuOverlay({ x: sx, y: sy, nodeId, edge });
           }}
           onSelectOverlay={(id) => {
-            configStore.setSelectedDesignElementId(id);
-            if (id) configStore.setSelectedNodeId(null);
+            if (id?.startsWith('hole:')) {
+              setSelectedHoleId(id);
+              const [, ownerId] = id.split(':');
+              if (ownerId) configStore.setSelectedNodeId(ownerId);
+              configStore.setSelectedDesignElementId(null);
+            } else {
+              setSelectedHoleId(null);
+              configStore.setSelectedDesignElementId(id);
+              if (id) configStore.setSelectedNodeId(null);
+            }
             setAddMenuOverlay(null);
           }}
           onUpdateOverlay={(id, patch) => {
+            if (id.startsWith('hole:')) {
+              const [, oldNodeId, holeId] = id.split(':');
+              const oldLayout = configStore.flattenedLayout[oldNodeId];
+              const holeIdx = oldLayout?.node.holes?.findIndex((h) => h.id === holeId) ?? -1;
+              if (!oldLayout || holeIdx < 0 || !oldLayout.node.holes) return;
+
+              const hole = oldLayout.node.holes[holeIdx];
+              const scale = DESIGN_SCALE;
+              const bounds = configStore.layoutBounds;
+              const oldPt = rotatePt(
+                hole.x * (oldLayout.node.flipped ? -1 : 1) * scale,
+                (-oldLayout.h * scale) / 2 - hole.y * scale,
+                oldLayout.x - bounds.minX,
+                oldLayout.y - bounds.minY,
+                oldLayout.rotation
+              );
+              const wx = patch.x ?? oldPt.x;
+              const wy = patch.y ?? oldPt.y;
+              const hw = (patch.width ?? (hole.type === 'circle' ? (hole.radius ?? 0.3) * 2 * scale : (hole.width ?? 0.6) * scale)) / 2;
+              const hh = (patch.height ?? (hole.type === 'circle' ? (hole.radius ?? 0.3) * 2 * scale : (hole.height ?? 0.6) * scale)) / 2;
+
+              // Find panel with largest overlap area
+              let bestNodeId = oldNodeId;
+              let bestArea = -1;
+              let bestLocalX = hole.x;
+              let bestLocalY = hole.y;
+
+              for (const [candId, cand] of Object.entries(configStore.flattenedLayout)) {
+                const lp = inverseRotatePt(wx, wy, cand.x - bounds.minX, cand.y - bounds.minY, cand.rotation);
+                const cwHalf = (cand.w * scale) / 2;
+                const chFull = cand.h * scale;
+                const overlapW = Math.max(0, Math.min(lp.x + hw, cwHalf) - Math.max(lp.x - hw, -cwHalf));
+                const overlapH = Math.max(0, Math.min(lp.y + hh, 0) - Math.max(lp.y - hh, -chFull));
+                const area = overlapW * overlapH;
+                if (area > bestArea) {
+                  bestArea = area;
+                  bestNodeId = candId;
+                  const factorX = cand.node.flipped ? -1 : 1;
+                  bestLocalX = lp.x / (factorX * scale);
+                  bestLocalY = (-lp.y - chFull / 2) / scale;
+                }
+              }
+
+              hole.x = bestLocalX;
+              hole.y = bestLocalY;
+              if (patch.width !== undefined && patch.height !== undefined) {
+                if (hole.type === 'circle') {
+                  hole.radius = Math.max(0.05, Math.min(patch.width, patch.height) / (2 * scale));
+                } else {
+                  hole.width = Math.max(0.1, patch.width / scale);
+                  hole.height = Math.max(0.1, patch.height / scale);
+                }
+              }
+
+              if (bestNodeId !== oldNodeId) {
+                const [movedHole] = oldLayout.node.holes.splice(holeIdx, 1);
+                const newOwner = configStore.flattenedLayout[bestNodeId]?.node;
+                if (newOwner) {
+                  if (!newOwner.holes) newOwner.holes = [];
+                  newOwner.holes.push(movedHole);
+                  setSelectedHoleId(`hole:${bestNodeId}:${movedHole.id}`);
+                  configStore.setSelectedNodeId(bestNodeId);
+                }
+              }
+              return;
+            }
+
             const el = configStore.designElements.find((item) => item.id === id);
             if (!el) return;
             if (patch.x !== undefined) el.x = patch.x;
