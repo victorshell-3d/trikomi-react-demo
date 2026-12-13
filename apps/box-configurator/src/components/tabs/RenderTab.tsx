@@ -234,6 +234,65 @@ const MaterialFinishCard = observer(() => {
           }}
         />
       </div>
+
+      <div className="control-group" style={{ marginTop: '12px' }}>
+        <label>Board Thickness</label>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '4px' }}>
+          {[
+            { label: 'Thin Sheet', val: 0 },
+            { label: 'SBS (0.5mm)', val: 0.005 },
+            { label: 'E-Flute (1.5mm)', val: 0.015 },
+            { label: 'B-Flute (3mm)', val: 0.03 },
+          ].map(opt => (
+            <button
+              key={opt.label}
+              className="camera-btn"
+              onClick={() => {
+                if (boxPlugin) boxPlugin.boardThickness = opt.val;
+              }}
+              style={{
+                fontSize: '11px',
+                padding: '5px',
+                background: (boxPlugin?.boardThickness ?? 0.015) === opt.val ? 'rgba(129, 140, 248, 0.15)' : '',
+                borderColor: (boxPlugin?.boardThickness ?? 0.015) === opt.val ? '#818cf8' : ''
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="control-group" style={{ marginTop: '10px' }}>
+        <label>Inner Liner Material</label>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
+          {[
+            { name: 'Kraft', color: '#c8a878', edge: '#9e7b4f' },
+            { name: 'White', color: '#f1f5f9', edge: '#cbd5e1' },
+            { name: 'Black', color: '#1e293b', edge: '#0f172a' },
+          ].map(preset => (
+            <button
+              key={preset.name}
+              className="camera-btn"
+              onClick={() => {
+                if (boxPlugin) {
+                  boxPlugin.innerColor = preset.color;
+                  boxPlugin.edgeColor = preset.edge;
+                }
+              }}
+              style={{
+                flex: 1,
+                fontSize: '11px',
+                padding: '5px',
+                background: (boxPlugin?.innerColor ?? '#c8a878') === preset.color ? 'rgba(129, 140, 248, 0.15)' : '',
+                borderColor: (boxPlugin?.innerColor ?? '#c8a878') === preset.color ? '#818cf8' : ''
+              }}
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 });

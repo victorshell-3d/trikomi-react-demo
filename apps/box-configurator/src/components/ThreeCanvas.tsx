@@ -20,9 +20,12 @@ import { configStore } from '../store/ConfigStore';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
-  const { gridHelperPlugin, envPlugin, exportPlugin } = useViewerPlugins();
+  const { viewer, gridHelperPlugin, envPlugin, exportPlugin, boxPlugin } = useViewerPlugins();
+  const activeEnvPlugin = envPlugin ?? viewer?.getPlugin(EnvironmentPlugin) ?? null;
+  const activeExportPlugin = exportPlugin ?? viewer?.getPlugin(ExportPlugin) ?? null;
   const showGrid = gridHelperPlugin?.enabled ?? false;
-  const useEnvAsBackground = envPlugin?.useEnvAsBackground ?? false;
+  const useEnvAsBackground = activeEnvPlugin?.useEnvAsBackground ?? false;
+  const wireframe = boxPlugin?.wireframe ?? false;
 
   return (
     <div
@@ -151,14 +154,49 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
         </svg>
       </button>
 
+      {/* Toggle Wireframe Button */}
+      <button
+        onClick={() => {
+          if (boxPlugin) {
+            boxPlugin.wireframe = !boxPlugin.wireframe;
+          }
+        }}
+        title="Toggle Wireframe"
+        style={{
+          background: wireframe ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (wireframe ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: wireframe ? '#a5b4fc' : 'var(--color-text-muted)',
+          padding: '6px',
+          borderRadius: '50%',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'all 0.2s ease',
+          outline: 'none'
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <line x1="2" y1="8.5" x2="22" y2="15.5" />
+          <line x1="22" y1="8.5" x2="2" y2="15.5" />
+        </svg>
+      </button>
+
       {/* Toggle Environment / Transparent Background Button */}
       <button
         onClick={() => {
-          if (!envPlugin) return;
-          const nextUseEnvBg = !envPlugin.useEnvAsBackground;
-          envPlugin.useEnvAsBackground = nextUseEnvBg;
+          const env = activeEnvPlugin ?? viewer?.getPlugin(EnvironmentPlugin);
+          if (!env) return;
+          const nextUseEnvBg = !env.useEnvAsBackground;
+          env.useEnvAsBackground = nextUseEnvBg;
           if (!nextUseEnvBg) {
-            envPlugin.backgroundColor = 'transparent';
+            env.backgroundColor = 'transparent';
+          }
+          const floor = viewer?.getPlugin(FloorPlugin);
+          if (floor) {
+            floor.enabled = nextUseEnvBg;
           }
         }}
         title="Toggle Environment Background"
@@ -186,7 +224,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 
       {/* Take Screenshot (PNG) */}
       <button
-        onClick={() => exportPlugin?.takeScreenshot()}
+        onClick={() => (activeExportPlugin ?? viewer?.getPlugin(ExportPlugin))?.takeScreenshot()}
         title="Take PNG Screenshot"
         style={{
           background: 'rgba(34, 197, 94, 0.15)',
@@ -212,7 +250,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 
       {/* Export GLB */}
       <button
-        onClick={() => exportPlugin?.exportGLTF()}
+        onClick={() => (activeExportPlugin ?? viewer?.getPlugin(ExportPlugin))?.exportGLTF()}
         title="Export GLB Model"
         style={{
           background: 'rgba(255, 255, 255, 0.05)',

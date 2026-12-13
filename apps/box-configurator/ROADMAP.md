@@ -71,3 +71,6 @@
 
 ### 3.3 Manufacturing & Cost Estimator
 - Compute total die-cut bounding area (`cm²` / `in²`), sheet nesting utilization %, and estimated per-unit board + print cost based on quantity and selected board stock.
+
+### 3.4 3D Panel Raycasting & Selection (Proxy Quads)
+- Attach lightweight invisible dummy quad planes (`visible: false` / raycast-only) to the bone hierarchy (or map `faceToPanelId`) so clicking/hovering panels directly in the 3D scene selects them in `ConfigStore` without CPU `SkinnedMesh` triangle skinning.
