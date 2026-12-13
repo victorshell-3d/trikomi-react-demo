@@ -62,7 +62,16 @@ export const LandingPage = observer(() => {
               }}
             >
               <div className="landing-card-preview">
-                {svgIcon}
+                <img
+                  src={`${import.meta.env.BASE_URL}thumbnails/${tpl.id}.webp`}
+                  alt={tpl.name}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
+                    if (fallback) fallback.style.display = 'block';
+                  }}
+                />
+                <span style={{ display: 'none' }}>{svgIcon}</span>
               </div>
               <div className="landing-card-content">
                 <div className="landing-card-category">{category}</div>

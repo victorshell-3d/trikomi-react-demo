@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="54" fill="none" stroke="#eab308" stroke-width="4"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="#eab308" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="60,22 68,44 92,44 73,58 80,80 60,67 40,80 47,58 28,44 52,44" fill="#eab308"/>
+  <text x="60" y="99" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#eab308" text-anchor="middle" letter-spacing="1.5">PREMIUM QUALITY</text>
+</svg>

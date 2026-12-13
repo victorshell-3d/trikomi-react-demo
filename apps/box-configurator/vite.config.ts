@@ -20,6 +20,26 @@ const serveSecurityTxtPlugin = () => ({
           return;
         }
       }
+      if (req.url === "/__save-thumbnail" && req.method === "POST") {
+        let body = "";
+        req.on("data", (chunk) => { body += chunk; });
+        req.on("end", () => {
+          try {
+            const { id, dataUrl } = JSON.parse(body);
+            const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, "");
+            const base64 = String(dataUrl).replace(/^data:image\/\w+;base64,/, "");
+            const outDir = path.resolve(__dirname, "../../public/thumbnails");
+            fs.mkdirSync(outDir, { recursive: true });
+            fs.writeFileSync(path.join(outDir, `${safeId}.webp`), Buffer.from(base64, "base64"));
+            res.statusCode = 200;
+            res.end("ok");
+          } catch (err) {
+            res.statusCode = 500;
+            res.end(String(err));
+          }
+        });
+        return;
+      }
       next();
     });
   }
