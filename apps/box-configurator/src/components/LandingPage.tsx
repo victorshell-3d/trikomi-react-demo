@@ -1,6 +1,7 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { configStore, uiStore } from '../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
+import { uiStore } from '../store/uiStore';
 
 export const LandingPage = observer(() => {
   if (!uiStore.landingPageOpen) return null;

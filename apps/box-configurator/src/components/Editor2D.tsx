@@ -17,7 +17,7 @@ import {
   BoxPlugin,
 } from '@trikomi/core/box';
 import { useViewerStore } from '@trikomi/core';
-import { configStore } from '../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { GpuProfileCanvas } from './GpuProfileCanvas';
 
 function rotatePt(lx: number, ly: number, ox: number, oy: number, deg: number): { x: number; y: number } {

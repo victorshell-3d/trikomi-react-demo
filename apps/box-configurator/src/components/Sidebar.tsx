@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { configStore, uiStore } from '../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
+import { uiStore } from '../store/uiStore';
 import { StructureTab } from './tabs/StructureTab';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { RenderTab } from './tabs/RenderTab';

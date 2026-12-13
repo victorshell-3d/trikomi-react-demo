@@ -16,7 +16,7 @@ import {
   useViewerStore,
 } from '@trikomi/core';
 import { BoxPlugin } from '@trikomi/core/box';
-import { configStore } from '../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {

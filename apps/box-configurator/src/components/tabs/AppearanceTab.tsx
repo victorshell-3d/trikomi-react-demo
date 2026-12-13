@@ -1,6 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { configStore } from '../../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const BoxMaterialThemeCard = observer(() => {

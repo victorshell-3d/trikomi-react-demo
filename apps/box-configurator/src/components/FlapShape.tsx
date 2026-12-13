@@ -1,7 +1,7 @@
 import React from 'react';
 import { Shape, Group } from 'react-konva';
 import { observer } from 'mobx-react-lite';
-import { configStore, BoxNode } from '../store/ConfigStore';
+import { boxConfigStore as configStore, BoxNode } from '@trikomi/core/box';
 import { DESIGN_SCALE, getPatternCanvasCached } from '@trikomi/core/box';
 
 interface FlapShapeProps {

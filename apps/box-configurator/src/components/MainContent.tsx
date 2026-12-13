@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Editor2D } from './Editor2D';
 import { ThreeCanvas } from './ThreeCanvas';
-import { configStore, uiStore } from '../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
+import { uiStore } from '../store/uiStore';
 
 export const MainContent = observer(() => {
   const [viewMode, setViewMode] = useState<'2d' | '3d' | 'split'>('split');

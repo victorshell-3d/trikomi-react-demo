@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { convertToDisplay, convertToInternal, computeManufacturingEstimate } from '@trikomi/core/box';
-import { configStore } from '../../store/ConfigStore';
+import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const DimensionInput = ({ value, onChange }: { value: number, onChange: (val: number) => void }) => {
