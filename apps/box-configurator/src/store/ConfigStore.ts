@@ -8,6 +8,7 @@ import {
   propagateWidthChange, clampHoleToBounds,
   applyGlobalAnimationTiming, applyGlobalBoxColor,
   convertToDisplay, convertToInternal, getFormattedValue,
+  DESIGN_SCALE,
 } from '@trikomi/core/box';
 
 // Re-export package types for convenience — UI components can import from here
@@ -349,7 +350,7 @@ export class ConfigStore {
     this.editingTemplateId = newId;
   }
 
-  exportDielineToSVG() {
+  exportDielineToSVG(fallbackSvg?: string) {
     const secureSdk = this.viewerInstance?.secureSdk;
     if (!secureSdk || !secureSdk.isInitialised) {
       alert("Verification Pending: License authentication required to export dielines.");
@@ -361,7 +362,7 @@ export class ConfigStore {
       const layoutBoundsJson = JSON.stringify(this.layoutBounds);
       const templatesJson = JSON.stringify(this.templates);
 
-      const svgContent = secureSdk.generateDielineSvg(
+      let svgContent = secureSdk.generateDielineSvg(
         flattenedLayoutJson,
         layoutBoundsJson,
         templatesJson,
@@ -370,6 +371,10 @@ export class ConfigStore {
         this.activeUnit,
         this.activeBoxTemplateId
       );
+
+      if ((!svgContent || svgContent === '<svg></svg>') && fallbackSvg) {
+        svgContent = fallbackSvg;
+      }
 
       const blob = new Blob([svgContent], { type: 'image/svg+xml' });
       const url = URL.createObjectURL(blob);

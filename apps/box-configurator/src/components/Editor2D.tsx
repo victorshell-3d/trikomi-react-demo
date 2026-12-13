@@ -12,6 +12,7 @@ import {
   GpuActionBadge,
   GpuDimensionLine,
   renderTextureAtlas,
+  exportDielineSvg,
 } from '@trikomi/core/box';
 import { configStore } from '../store/ConfigStore';
 import { GpuProfileCanvas } from './GpuProfileCanvas';
@@ -457,7 +458,17 @@ export const Editor2D = observer(() => {
           <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
           <button
-            onClick={() => configStore.exportDielineToSVG()}
+            onClick={() =>
+              configStore.exportDielineToSVG(
+                exportDielineSvg({
+                  width: boundsW,
+                  height: boundsH,
+                  shapes,
+                  dimensions: configStore.showMeasurements ? dimensions : [],
+                  bleedOffset: 8,
+                })
+              )
+            }
             title="Export Dieline (SVG)"
             style={{
               background: 'rgba(99, 102, 241, 0.15)',

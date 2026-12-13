@@ -257,7 +257,7 @@ export const ThreeCanvas = observer(() => {
         envPlugin.useEnvAsBackground = true;
         viewer.addPlugin(envPlugin);
         const envLoader = new THREE.TextureLoader();
-        envLoader.load(`${import.meta.env.BASE_URL}environments/studio-env.jpg`, (texture) => {
+        envLoader.load(`${import.meta.env.BASE_URL}environments/78070459-878f-4cc4-971a-d4887e0b60c6.webp`, (texture) => {
           if (disposed) {
             texture.dispose();
             return;
