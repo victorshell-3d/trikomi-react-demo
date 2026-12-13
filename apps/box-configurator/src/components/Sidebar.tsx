@@ -130,6 +130,51 @@ export const Sidebar = observer(() => {
           </button>
         </div>
 
+        {configStore.assemblies.length > 1 && (
+          <div style={{ padding: '10px 14px', borderBottom: '1px solid #262933', background: '#14171f', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Piece ({configStore.assemblies.length})
+              </span>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                {configStore.assemblies.map((asm) => (
+                  <button
+                    key={asm.id}
+                    onClick={() => configStore.setActiveAssembly(asm.id)}
+                    style={{
+                      padding: '3px 8px',
+                      fontSize: '11px',
+                      borderRadius: '4px',
+                      border: '1px solid',
+                      borderColor: configStore.activeAssemblyId === asm.id ? '#3b82f6' : '#334155',
+                      background: configStore.activeAssemblyId === asm.id ? '#1d4ed8' : '#1e293b',
+                      color: '#f8fafc',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {asm.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '11px', color: '#94a3b8', minWidth: '64px' }}>Open / Slide</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={configStore.assemblyOpenProgress}
+                onChange={(e) => configStore.setAssemblyOpenProgress(parseFloat(e.target.value))}
+                style={{ flex: 1, accentColor: '#3b82f6' }}
+              />
+              <span style={{ fontSize: '11px', color: '#cbd5e1', minWidth: '32px', textAlign: 'right' }}>
+                {Math.round(configStore.assemblyOpenProgress * 100)}%
+              </span>
+            </div>
+          </div>
+        )}
+
         <div className="sidebar-content">
           {activeTab === 'structure' && <StructureTab />}
           {activeTab === 'appearance' && <AppearanceTab />}

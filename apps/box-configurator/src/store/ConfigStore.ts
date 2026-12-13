@@ -1,7 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import { ThreeViewer, CenterModelPlugin, ExportPlugin } from '@trikomi/core';
 import {
-  BoxNode, EdgeType, NodeLayout, LayoutBounds, Cutout, ShapeTemplate, PathCommand,
+  BoxNode, BoxAssembly, EdgeType, NodeLayout, LayoutBounds, Cutout, ShapeTemplate, PathCommand,
   boxTemplates, flapTemplates,
   computeFlattenedLayout, computeLayoutBounds,
   findBoxNode, findParentNodeAndEdge,
@@ -13,7 +13,7 @@ import {
 } from '@trikomi/core/box';
 
 // Re-export package types for convenience — UI components can import from here
-export type { BoxNode, EdgeType, NodeLayout, LayoutBounds, Cutout, ShapeTemplate, PathCommand };
+export type { BoxNode, BoxAssembly, EdgeType, NodeLayout, LayoutBounds, Cutout, ShapeTemplate, PathCommand };
 
 // App-specific type for 2D design overlay elements (logos, text) on the canvas
 export interface DesignElement {
@@ -48,6 +48,9 @@ export class ConfigStore {
 
   // Animation State
   unfoldProgress: number = 0; // 0 = fully folded (closed), 1 = fully unfolded (flat)
+  assemblyOpenProgress: number = 0.25; // 0 = closed, 1 = slid/lifted open
+  assemblies: BoxAssembly[] = [];
+  activeAssemblyId: string = 'main';
 
   // Whole Box Templates (sourced from @trikomi/box package + Spot UV/Foil test preset)
   boxTemplates = [
@@ -62,6 +65,20 @@ export class ConfigStore {
         applyGlobalBoxColor(cloned, '#1e293b');
         return cloned;
       })(),
+    },
+    {
+      ...boxTemplates[0],
+      id: 'multi-matchbox',
+      name: 'Matchbox (Sleeve & Tray)',
+      description: 'Two-piece sliding matchbox with outer sleeve and inner drawer tray.',
+      rootNode: JSON.parse(JSON.stringify(boxTemplates[0].rootNode)) as BoxNode,
+    },
+    {
+      ...boxTemplates[0],
+      id: 'multi-sweet-box',
+      name: 'Two-Piece Sweet / Gift Box',
+      description: 'Telescoping lid and inner base tray for sweets, jewelry, or rigid gifts.',
+      rootNode: JSON.parse(JSON.stringify(boxTemplates[0].rootNode)) as BoxNode,
     },
   ];
   activeBoxTemplateId: string = 'box-tuck-end';
@@ -88,6 +105,58 @@ export class ConfigStore {
       this.rootNode = JSON.parse(JSON.stringify(boxTpl.rootNode));
       this.setSelectedNodeId(this.rootNode.id);
       this.unfoldProgress = 0; // Reset animation
+      this.assemblies = [];
+      this.activeAssemblyId = 'main';
+      this.assemblyOpenProgress = 0;
+
+      if (boxTemplateId === 'multi-matchbox') {
+        const trayRoot = this.createTrayNode('tray', 'Inner Tray', 2.0, 1.4, 0.5, '#d2b48c', false);
+        const sleeveRoot = this.createSleeveNode('sleeve', 'Outer Sleeve', 2.08, 1.48, 0.58, '#334155');
+        this.assemblies = [
+          {
+            id: 'tray',
+            name: 'Inner Tray',
+            rootNode: trayRoot,
+            offset: [0, 0.02, 0.04],
+            openMidOffset: [0, 0.02, 1.85],
+            openOffset: [2.4, 0, 0.04],
+          },
+          {
+            id: 'sleeve',
+            name: 'Outer Sleeve',
+            rootNode: sleeveRoot,
+            offset: [0, 0, 0],
+            openOffset: [0, 0, 0],
+          },
+        ];
+        this.activeAssemblyId = 'tray';
+        this.rootNode = trayRoot;
+        this.setSelectedNodeId(trayRoot.id);
+      } else if (boxTemplateId === 'multi-sweet-box') {
+        const baseRoot = this.createTrayNode('base', 'Base Tray', 2.2, 1.6, 0.6, '#f1f5f9', false);
+        const lidRoot = this.createTrayNode('lid', 'Top Lid', 2.28, 1.68, 0.35, '#4f46e5', true);
+        this.assemblies = [
+          {
+            id: 'base',
+            name: 'Base Tray',
+            rootNode: baseRoot,
+            offset: [0, 0, 0],
+            openOffset: [0, 0, 0],
+          },
+          {
+            id: 'lid',
+            name: 'Top Lid',
+            rootNode: lidRoot,
+            offset: [0, 0.61, 1.64],
+            openLiftY: 0.75,
+            openRotation: [90, 0, 0],
+            openOffset: [2.6, 0.35, 1.64],
+          },
+        ];
+        this.activeAssemblyId = 'base';
+        this.rootNode = baseRoot;
+        this.setSelectedNodeId(baseRoot.id);
+      }
 
       if (boxTemplateId === 'spot-uv-foil-test') {
         this.activePattern = 'none';
@@ -215,6 +284,65 @@ export class ConfigStore {
   get flattenedLayout(): Record<string, NodeLayout> { return computeFlattenedLayout(this.rootNode); }
 
   setUnfoldProgress(val: number) { this.unfoldProgress = val; }
+  setAssemblyOpenProgress(val: number) { this.assemblyOpenProgress = val; }
+  setActiveAssembly(id: string) {
+    const found = this.assemblies.find((a) => a.id === id);
+    if (!found) return;
+    const prev = this.assemblies.find((a) => a.id === this.activeAssemblyId);
+    if (prev) prev.rootNode = this.rootNode;
+    this.activeAssemblyId = id;
+    this.rootNode = found.rootNode;
+    this.setSelectedNodeId(found.rootNode.id);
+  }
+
+  private createTrayNode(idPrefix: string, name: string, w: number, d: number, h: number, color: string, isLid: boolean = false): BoxNode {
+    return {
+      id: `${idPrefix}-root`,
+      name,
+      type: 'panel',
+      extent: d,
+      crossExtent: w,
+      rotation: isLid ? [-90, 0, 0] : [90, 0, 0],
+      foldedAngle: 0,
+      unfoldedAngle: 0,
+      color,
+      attachments: {
+        top: { id: `${idPrefix}-top`, name: `${name} Back`, type: 'panel', extent: h, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+        bottom: { id: `${idPrefix}-bot`, name: `${name} Front`, type: 'panel', extent: h, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+        left: { id: `${idPrefix}-left`, name: `${name} Left`, type: 'panel', extent: h, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+        right: { id: `${idPrefix}-right`, name: `${name} Right`, type: 'panel', extent: h, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+      },
+    };
+  }
+
+  private createSleeveNode(idPrefix: string, name: string, w: number, d: number, h: number, color: string): BoxNode {
+    return {
+      id: `${idPrefix}-root`,
+      name,
+      type: 'panel',
+      extent: d,
+      crossExtent: w,
+      rotation: [90, 0, 0],
+      foldedAngle: 0,
+      unfoldedAngle: 0,
+      color,
+      attachments: {
+        left: { id: `${idPrefix}-left`, name: `${name} Left`, type: 'panel', extent: h, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+        right: {
+          id: `${idPrefix}-right`,
+          name: `${name} Right`,
+          type: 'panel',
+          extent: h,
+          foldedAngle: -90,
+          unfoldedAngle: 0,
+          color,
+          attachments: {
+            top: { id: `${idPrefix}-top-wrap`, name: `${name} Top`, type: 'panel', extent: w, foldedAngle: -90, unfoldedAngle: 0, color, attachments: {} },
+          },
+        },
+      },
+    };
+  }
   setTextureCanvas(canvas: HTMLCanvasElement | null) { this.textureCanvas = canvas; }
   setFinishCanvases(
     roughness: HTMLCanvasElement | null,
