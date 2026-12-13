@@ -12,8 +12,11 @@ import {
   GpuActionBadge,
   GpuDimensionLine,
   renderTextureAtlas,
+  renderFinishAtlas,
   exportDielineSvg,
+  BoxPlugin,
 } from '@trikomi/core/box';
+import { useViewerStore } from '@trikomi/core';
 import { configStore } from '../store/ConfigStore';
 import { GpuProfileCanvas } from './GpuProfileCanvas';
 
@@ -239,6 +242,7 @@ function buildOverlays(selectedHoleId: string | null = null, includeHoles: boole
     fontSize: el.fontSize,
     fontFamily: el.fontFamily,
     color: el.color,
+    finish: el.finish,
     selected: selectedDesignElementId === el.id,
   }));
 
@@ -273,6 +277,7 @@ function buildOverlays(selectedHoleId: string | null = null, includeHoles: boole
 }
 
 export const Editor2D = observer(() => {
+  const viewerStore = useViewerStore();
   const [addMenuOverlay, setAddMenuOverlay] = useState<{
     x: number;
     y: number;
@@ -295,27 +300,48 @@ export const Editor2D = observer(() => {
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const disposer = reaction(
-      () => [
-        configStore.designElements.map((el) => ({ ...el })),
-        JSON.stringify(configStore.rootNode),
-        JSON.stringify(configStore.flattenedLayout),
-        JSON.stringify(configStore.templates),
-        JSON.stringify(configStore.layoutBounds),
-        configStore.activePattern,
-      ],
+      () => {
+        const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
+        return [
+          configStore.designElements.map((el) => ({ ...el })),
+          JSON.stringify(configStore.rootNode),
+          JSON.stringify(configStore.flattenedLayout),
+          JSON.stringify(configStore.templates),
+          JSON.stringify(configStore.layoutBounds),
+          configStore.activePattern,
+          boxPlugin?.roughness ?? 0.5,
+          boxPlugin?.metalness ?? 0.1,
+        ];
+      },
       () => {
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
           const b = configStore.layoutBounds;
           if (b.width > 0 && b.height > 0) {
+            const ovs = buildOverlays(null, false);
             const atlas = renderTextureAtlas({
               width: b.width,
               height: b.height,
               shapes: buildDielineData(false).shapes,
-              overlays: buildOverlays(null, false),
+              overlays: ovs,
               backgroundColor: '#1a1d24',
             });
             configStore.setTextureCanvas(atlas);
+
+            const hasSpecialFinish = ovs.some((o) => o.finish && o.finish !== 'standard');
+            if (hasSpecialFinish) {
+              const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
+              const { roughnessCanvas, metalnessCanvas, normalCanvas } = renderFinishAtlas({
+                width: b.width,
+                height: b.height,
+                overlays: ovs,
+                baseRoughness: boxPlugin?.roughness ?? 0.5,
+                baseMetalness: boxPlugin?.metalness ?? 0.1,
+              });
+              configStore.setFinishCanvases(roughnessCanvas, metalnessCanvas, normalCanvas);
+            } else {
+              configStore.setFinishCanvases(null, null, null);
+            }
           }
         }, 120);
       },
@@ -325,7 +351,7 @@ export const Editor2D = observer(() => {
       disposer();
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, []);
+  }, [viewerStore]);
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#1a1d24' }}>

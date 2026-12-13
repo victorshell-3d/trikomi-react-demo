@@ -262,6 +262,39 @@ const SelectedLayerEditorCard = observer(() => {
           </>
         )}
 
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Print Finish</label>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            {([
+              { id: 'standard', label: 'Standard' },
+              { id: 'spot-uv', label: 'Spot UV' },
+              { id: 'metallic-foil', label: 'Metallic Foil' },
+            ] as const).map((opt) => {
+              const active = (el.finish ?? 'standard') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => { el.finish = opt.id; }}
+                  style={{
+                    flex: 1,
+                    padding: '6px 4px',
+                    fontSize: '0.72rem',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    border: '1px solid ' + (active ? '#818cf8' : 'var(--color-border)'),
+                    background: active ? 'rgba(129, 140, 248, 0.18)' : '#1a1d24',
+                    color: active ? '#e0e7ff' : 'var(--color-text-muted)',
+                    fontWeight: active ? 600 : 400,
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {el.type === 'logo' && (
           <>
             <div style={{ display: 'flex', gap: '12px' }}>

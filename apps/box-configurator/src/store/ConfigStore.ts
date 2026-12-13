@@ -9,6 +9,7 @@ import {
   applyGlobalAnimationTiming, applyGlobalBoxColor,
   convertToDisplay, convertToInternal, getFormattedValue,
   DESIGN_SCALE,
+  BoxPlugin,
 } from '@trikomi/core/box';
 
 // Re-export package types for convenience — UI components can import from here
@@ -29,6 +30,7 @@ export interface DesignElement {
   src?: string;
   fontSize?: number;
   fontFamily?: string;
+  finish?: 'standard' | 'spot-uv' | 'metallic-foil';
 }
 
 
@@ -47,8 +49,21 @@ export class ConfigStore {
   // Animation State
   unfoldProgress: number = 0; // 0 = fully folded (closed), 1 = fully unfolded (flat)
 
-  // Whole Box Templates (sourced from @trikomi/box package)
-  boxTemplates = boxTemplates;
+  // Whole Box Templates (sourced from @trikomi/box package + Spot UV/Foil test preset)
+  boxTemplates = [
+    ...boxTemplates,
+    {
+      ...boxTemplates[0],
+      id: 'spot-uv-foil-test',
+      name: 'Spot UV & Gold Foil Test',
+      description: 'Matte charcoal box with glossy Spot UV and Metallic Gold Foil overlays for testing finish masks.',
+      rootNode: (() => {
+        const cloned = JSON.parse(JSON.stringify(boxTemplates[0].rootNode)) as BoxNode;
+        applyGlobalBoxColor(cloned, '#1e293b');
+        return cloned;
+      })(),
+    },
+  ];
   activeBoxTemplateId: string = 'box-tuck-end';
   landingPageOpen: boolean = true;
 
@@ -73,6 +88,51 @@ export class ConfigStore {
       this.rootNode = JSON.parse(JSON.stringify(boxTpl.rootNode));
       this.setSelectedNodeId(this.rootNode.id);
       this.unfoldProgress = 0; // Reset animation
+
+      if (boxTemplateId === 'spot-uv-foil-test') {
+        this.activePattern = 'none';
+        const layout = this.flattenedLayout[this.rootNode.id];
+        const bounds = this.layoutBounds;
+        const cx = layout ? layout.x - bounds.minX : bounds.width / 2;
+        const cy = layout ? layout.y - bounds.minY - (layout.h * DESIGN_SCALE) / 2 : bounds.height / 2;
+        this.designElements = [
+          {
+            id: 'test-spot-uv-1',
+            type: 'text',
+            text: 'TRIKOMI',
+            x: cx,
+            y: cy - 18,
+            scale: 1,
+            rotation: 0,
+            width: 180,
+            height: 44,
+            fontSize: 36,
+            fontFamily: 'Impact',
+            color: '#0f172a',
+            finish: 'spot-uv',
+          },
+          {
+            id: 'test-foil-1',
+            type: 'text',
+            text: 'GOLD FOIL EDITION',
+            x: cx,
+            y: cy + 22,
+            scale: 1,
+            rotation: 0,
+            width: 180,
+            height: 28,
+            fontSize: 18,
+            fontFamily: 'Inter',
+            color: '#eab308',
+            finish: 'metallic-foil',
+          },
+        ];
+        const boxPlugin = this.viewerInstance?.getPlugin(BoxPlugin);
+        if (boxPlugin) {
+          boxPlugin.roughness = 0.9;
+          boxPlugin.metalness = 0.0;
+        }
+      }
       
       // Auto-recenter camera or trigger updates
       if (this.viewerInstance) {
@@ -113,6 +173,9 @@ export class ConfigStore {
   
   // Base 2D Texture from Konva
   textureCanvas: HTMLCanvasElement | null = null;
+  roughnessCanvas: HTMLCanvasElement | null = null;
+  metalnessCanvas: HTMLCanvasElement | null = null;
+  normalCanvas: HTMLCanvasElement | null = null;
 
   setViewerInstance(val: ThreeViewer | null) {
     this.viewerInstance = val;
@@ -153,6 +216,15 @@ export class ConfigStore {
 
   setUnfoldProgress(val: number) { this.unfoldProgress = val; }
   setTextureCanvas(canvas: HTMLCanvasElement | null) { this.textureCanvas = canvas; }
+  setFinishCanvases(
+    roughness: HTMLCanvasElement | null,
+    metalness: HTMLCanvasElement | null,
+    normal: HTMLCanvasElement | null = null
+  ) {
+    this.roughnessCanvas = roughness;
+    this.metalnessCanvas = metalness;
+    this.normalCanvas = normal;
+  }
   setSelectedNodeId(id: string | null) {
     this.selectedNodeId = id;
     if (id !== null) {
