@@ -199,50 +199,6 @@ const AdvancedShadersCard = observer(() => {
   );
 });
 
-const ViewportBackgroundsCard = observer(() => {
-  const { envPlugin } = useViewerPlugins();
-  const backgroundColor = envPlugin?.backgroundColor ?? '#ffffff';
-
-  const backdrops = [
-    { name: 'Dark Space', color: '#0a0b0d' },
-    { name: 'Slate Gray', color: '#1f2937' },
-    { name: 'Clean White', color: '#ffffff' },
-    { name: 'Transparent', color: 'transparent' }
-  ];
-
-  return (
-    <div className="control-card">
-      <div className="control-card-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          <path d="M2 12h20"></path>
-        </svg>
-        3D View Background
-      </div>
-      <div className="color-swatch-grid">
-        {backdrops.map(bd => (
-          <div
-            key={bd.name}
-            className={`color-swatch-item ${backgroundColor === bd.color ? 'active' : ''}`}
-            style={{ backgroundColor: bd.color === 'transparent' ? '#2d3748' : bd.color }}
-            onClick={() => {
-              if (envPlugin) {
-                envPlugin.useEnvAsBackground = false;
-                envPlugin.backgroundColor = bd.color;
-              }
-            }}
-            title={bd.name}
-          >
-            {bd.color === 'transparent' && (
-              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(45deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%)' }} />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-});
-
 const CameraViewportsCard = observer(() => {
   const { orbitControlsPlugin } = useViewerPlugins();
 
@@ -279,7 +235,6 @@ export const RenderTab = observer(() => {
     <>
       <StudioEnvironmentCard />
       <AdvancedShadersCard />
-      <ViewportBackgroundsCard />
       <CameraViewportsCard />
     </>
   );

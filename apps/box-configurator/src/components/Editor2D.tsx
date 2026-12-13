@@ -313,6 +313,27 @@ export const Editor2D = observer(() => {
 
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const scheduleTextureAtlas = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        const b = configStore.layoutBounds;
+        if (b.width > 0 && b.height > 0) {
+          const t0 = performance.now();
+          const ovs = buildOverlays(null, false);
+          const atlas = renderTextureAtlas({
+            width: b.width,
+            height: b.height,
+            shapes: buildDielineData(false).shapes,
+            overlays: ovs,
+            backgroundColor: '#1a1d24',
+            onImageLoad: scheduleTextureAtlas,
+          });
+          console.log(`[Perf] Editor2D.renderTextureAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
+          configStore.setTextureCanvas(atlas);
+        }
+      }, 120);
+    };
+
     const disposer = reaction(
       () => [
         configStore.designElements.map((el) => ({ ...el })),
@@ -322,25 +343,7 @@ export const Editor2D = observer(() => {
         JSON.stringify(configStore.layoutBounds),
         configStore.activePattern,
       ],
-      () => {
-        if (timeoutId) clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-          const b = configStore.layoutBounds;
-          if (b.width > 0 && b.height > 0) {
-            const t0 = performance.now();
-            const ovs = buildOverlays(null, false);
-            const atlas = renderTextureAtlas({
-              width: b.width,
-              height: b.height,
-              shapes: buildDielineData(false).shapes,
-              overlays: ovs,
-              backgroundColor: '#1a1d24',
-            });
-            console.log(`[Perf] Editor2D.renderTextureAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
-            configStore.setTextureCanvas(atlas);
-          }
-        }, 120);
-      },
+      scheduleTextureAtlas,
       { fireImmediately: true }
     );
     return () => {

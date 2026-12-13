@@ -6,7 +6,7 @@ import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { uiStore } from '../store/uiStore';
 
 export const MainContent = observer(() => {
-  const [viewMode, setViewMode] = useState<'2d' | '3d' | 'split'>('split');
+  const [viewMode, setViewMode] = useState<'2d' | '3d' | 'split'>('3d');
   const activeTemplateName =
     configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId)?.name ??
     configStore.activeBoxTemplateId;
