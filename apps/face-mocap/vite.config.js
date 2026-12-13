@@ -40,7 +40,8 @@ export default defineConfig(({ command }) => {
     '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
     '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
     '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
-    '@trikomi/face': path.resolve(__dirname, '../../../trikomi/packages/face/src/index.ts')
+    '@trikomi/face': path.resolve(__dirname, '../../../trikomi/packages/face/src/index.ts'),
+    '@runtime-sdk/core': path.resolve(__dirname, '../../../trikomi-runtime/packages/core/src/index.ts')
   } : {};
 
   return {
@@ -57,7 +58,11 @@ export default defineConfig(({ command }) => {
     },
     
     resolve: {
-      alias: dynamicAlias
+      alias: dynamicAlias,
+      dedupe: ['three', 'mobx']
+    },
+    optimizeDeps: {
+      exclude: ['@trikomi/core', '@trikomi/core/face-mocap']
     },
     plugins: [react(), basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],

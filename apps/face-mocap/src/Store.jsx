@@ -4,22 +4,8 @@ import { observable } from "mobx";
 
 const store = observable({
     camera: '',
-    avatar: 'raccoon',
     cameras: [],
-    runningMode: 'VIDEO',
-    recording: false,
     canvasElement: undefined,
-    grid: false,
-    tracking: false,
-    time: '',
-    smoothStep: .5,
-    mirror: true,
-    serverAddress: "127.0.0.1:5000",
-    connected: false,
-    booster: false,
-    blendshapes: {},
-    loaded: false
-
 });
 
 export const boosters = {};

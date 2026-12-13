@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import Controls from "./Controls";
 import ThreeD from "./ThreeD";
 import LiveLink from "./LiveLink";
+import { useViewerPlugins } from "./hooks/useViewerPlugins";
 const spinnerSvg = `${import.meta.env.BASE_URL}svgs/spinner.svg`;
 
 
 const _videoWidth = Math.min(480, window.innerWidth * .8);
 
 const MediaSelector = observer(() => {
+    const { faceMocapPlugin } = useViewerPlugins();
     const vidRef = useRef(0);
     const fileRef = useRef(0);
     const canvasRef = useRef(0);
@@ -65,7 +67,7 @@ const MediaSelector = observer(() => {
         <div className="viewer-wrapper">
 
             {/* Fullscreen Video and Canvas */}
-            {!store.loaded && (
+            {!faceMocapPlugin?.isLoaded && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'absolute', inset: 0, zIndex: 99, background: 'rgba(0,0,0,0.8)', color: 'var(--accent)' }}>
                     <img src={spinnerSvg} width={60} alt="Loading..." style={{ marginBottom: '15px' }} />
                     <div style={{ letterSpacing: '2px', fontSize: '0.9rem' }}>INITIALIZING ENGINE</div>
@@ -91,7 +93,7 @@ const MediaSelector = observer(() => {
                     />
                     <video
                         className="viewer-video"
-                        style={{ transform: store.mirror ? 'scaleX(-1)' : 'scaleX(1)', transition: 'transform 0.3s ease' }}
+                        style={{ transform: (faceMocapPlugin?.mirror ?? true) ? 'scaleX(-1)' : 'scaleX(1)', transition: 'transform 0.3s ease' }}
                         autoPlay
                         playsInline
                         loop
@@ -164,8 +166,12 @@ const MediaSelector = observer(() => {
                         <select
                             className="premium-select"
                             style={{ width: '100%', marginTop: '5px' }}
-                            value={store.avatar}
-                            onChange={e => store.avatar = e.target.value}
+                            value={faceMocapPlugin?.activeModelId ?? 'raccoon'}
+                            onChange={e => {
+                                if (faceMocapPlugin) {
+                                    faceMocapPlugin.activeModelId = e.target.value;
+                                }
+                            }}
                         >
                             <option value="raccoon">Raccoon Head</option>
                             <option value="glasses">3D Glasses</option>
@@ -181,11 +187,15 @@ const MediaSelector = observer(() => {
                             <input
                                 type="range"
                                 className="premium-range"
-                                defaultValue={0.5}
+                                value={faceMocapPlugin?.smoothStep ?? 0.5}
                                 min={0.5}
                                 max={1}
                                 step={0.005}
-                                onChange={e => store.smoothStep = parseFloat(e.target.value)}
+                                onChange={e => {
+                                    if (faceMocapPlugin) {
+                                        faceMocapPlugin.smoothStep = parseFloat(e.target.value);
+                                    }
+                                }}
                             />
                         </div>
 
@@ -193,8 +203,12 @@ const MediaSelector = observer(() => {
                             <input
                                 type="checkbox"
                                 className="premium-checkbox"
-                                defaultChecked={store.mirror}
-                                onChange={e => store.mirror = e.target.checked}
+                                checked={faceMocapPlugin?.mirror ?? true}
+                                onChange={e => {
+                                    if (faceMocapPlugin) {
+                                        faceMocapPlugin.mirror = e.target.checked;
+                                    }
+                                }}
                             />
                             Mirror View
                         </label>

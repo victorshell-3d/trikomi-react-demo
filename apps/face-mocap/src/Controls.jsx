@@ -1,14 +1,16 @@
 import { observer } from "mobx-react-lite";
-import store from "./Store";
-import { mocapPlugin } from "./ThreeD";
+import { useViewerPlugins } from "./hooks/useViewerPlugins";
 
 const Controls = observer(() => {
+    const { faceMocapPlugin } = useViewerPlugins();
+
     const handleRecordToggle = () => {
-        if (store.recording) {
-            store.recording = false;
-            mocapPlugin.downloadCSV('BlendshapeData.csv');
+        if (!faceMocapPlugin) return;
+        if (faceMocapPlugin.isRecording) {
+            faceMocapPlugin.isRecording = false;
+            faceMocapPlugin.downloadCSV('BlendshapeData.csv');
         } else {
-            store.recording = true;
+            faceMocapPlugin.isRecording = true;
         }
     };
 
@@ -18,18 +20,22 @@ const Controls = observer(() => {
                 <input 
                     type="checkbox" 
                     className="premium-checkbox"
-                    checked={store.grid} 
-                    onChange={e => store.grid = e.target.checked} 
+                    checked={faceMocapPlugin?.debugGrid ?? false} 
+                    onChange={e => {
+                        if (faceMocapPlugin) {
+                            faceMocapPlugin.debugGrid = e.target.checked;
+                        }
+                    }} 
                 />
                 Show Grid
             </label>
             <button 
-                className={`premium-btn ${store.recording ? 'danger' : 'accent'}`}
+                className={`premium-btn ${faceMocapPlugin?.isRecording ? 'danger' : 'accent'}`}
                 style={{ width: '100%' }}
                 onClick={handleRecordToggle} 
-                disabled={!store.tracking}
+                disabled={!faceMocapPlugin?.isTracking}
             >
-                {store.recording ? 'Stop Recording' : 'Record'}
+                {faceMocapPlugin?.isRecording ? 'Stop Recording' : 'Record'}
             </button>
         </div>
     );

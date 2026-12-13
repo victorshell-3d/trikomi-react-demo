@@ -2,55 +2,18 @@
 import _React, { useEffect, useRef } from 'react';
 import { autorun } from 'mobx';
 import * as THREE from 'three';
-import store, { boosters, unityBlendShapes, unRealblendshapes } from "./Store";
-import { ThreeViewer, viewerStore, GLTFPlugin } from '@trikomi/core';
+import store from "./Store";
+import { ThreeViewer, useViewerStore, GLTFPlugin } from '@trikomi/core';
 import { FaceMocapPlugin } from '@trikomi/core/face-mocap';
 const glassesUrl = import.meta.env.BASE_URL + 'models/glasses.glb';
 const raccoonUrl = import.meta.env.BASE_URL + 'models/raccoon_head_small.glb';
 const headOccluderUrl = import.meta.env.BASE_URL + 'models/head_occluder.obj';
-import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 
 const wasmBase = `${import.meta.env.BASE_URL}assets/wasm`.replace(/\/+/g, '/').replace(':/', '://');
 const modelTaskPath = `${import.meta.env.BASE_URL}ml/face_landmarker.task`.replace(/\/+/g, '/').replace(':/', '://');
 
-export const mocapPlugin = new FaceMocapPlugin(wasmBase);
-
-mocapPlugin.initFaceLandmarker = async function() {
-    try {
-        const filesetResolver = await FilesetResolver.forVisionTasks(wasmBase);
-        let landmarker;
-        try {
-            landmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-                baseOptions: {
-                    modelAssetPath: modelTaskPath,
-                    delegate: 'GPU'
-                },
-                outputFacialTransformationMatrixes: true,
-                outputFaceBlendshapes: true,
-                runningMode: 'VIDEO',
-                numFaces: 1
-            });
-        } catch (gpuErr) {
-            console.warn('[FaceMocapPlugin] GPU delegate failed, falling back to CPU:', gpuErr);
-            landmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-                baseOptions: {
-                    modelAssetPath: modelTaskPath,
-                    delegate: 'CPU'
-                },
-                outputFacialTransformationMatrixes: true,
-                outputFaceBlendshapes: true,
-                runningMode: 'VIDEO',
-                numFaces: 1
-            });
-        }
-        this.faceLandmarker = landmarker;
-        this.isLoaded = true;
-    } catch (err) {
-        console.error('[FaceMocapPlugin] Failed to initialize FaceLandmarker:', err);
-    }
-};
-
 const ThreeD = () => {
+    const viewerStore = useViewerStore();
     const mountRef = useRef(null);
     const viewerRef = useRef(null);
 
@@ -58,19 +21,22 @@ const ThreeD = () => {
         if (!mountRef.current) return;
 
         // 1. Initialize ThreeViewer from @trikomi/core
-        const viewer = new ThreeViewer(mountRef.current, viewerStore, {
-            onAuthorized: () => {
-                // 3. Setup Core FaceMocapPlugin
-                viewer.addPlugin(mocapPlugin);
-            }
-        });
+        const viewer = new ThreeViewer(mountRef.current, viewerStore);
         viewerRef.current = viewer;
 
-        // 2. Ensure GLTFPlugin is attached (if not already added by default config)
+        // 2. Attach GLTFPlugin and FaceMocapPlugin
         if (!viewer.getPlugin(GLTFPlugin)) {
             viewer.addPlugin(new GLTFPlugin());
         }
 
+        const mocapPlugin = new FaceMocapPlugin(wasmBase, modelTaskPath);
+        mocapPlugin.activeModelId = 'raccoon';
+        mocapPlugin.smoothStep = 0.5;
+        mocapPlugin.mirror = true;
+        mocapPlugin.liveLinkUrl = 'ws://127.0.0.1:5000';
+        viewer.addPlugin(mocapPlugin);
+
+        viewerStore.viewer = viewer;
 
         viewer.camera.position.set(0, 0, 0);
         viewer.camera.rotation.set(0, 0, 0);
@@ -80,8 +46,7 @@ const ThreeD = () => {
         viewer.camera.fov = 63;
         viewer.camera.updateProjectionMatrix();
 
-
-        // Sync local app state to the core plugin
+        // Sync DOM video/canvas sources to the core plugin
         const videoAutorun = autorun(() => {
             if (store.camera) {
                 mocapPlugin.setVideoSource(store.camera);
@@ -89,46 +54,7 @@ const ThreeD = () => {
             if (store.canvasElement && store.canvasElement !== mocapPlugin.debugCanvas) {
                 mocapPlugin.setDebugCanvas(store.canvasElement);
             }
-            mocapPlugin.debugGrid = store.grid;
-
-            mocapPlugin.activeModelId = store.avatar;
-            mocapPlugin.smoothStep = store.smoothStep;
-            mocapPlugin.isRecording = store.recording;
-            mocapPlugin.mirror = store.mirror;
-
-            // Sync LiveLink to plugin
-            mocapPlugin.enableLiveLink = store.connected;
-            mocapPlugin.liveLinkUrl = 'ws://' + store.serverAddress;
-
-            // Sync boosters from store to plugin
-            for (const key in boosters) {
-                // Ensure key mapping matches Tracker.jsx capitalized keys
-                const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
-                mocapPlugin.boosters[camelKey] = boosters[key];
-            }
         });
-
-        // Sync tracking state from plugin back to store for UI
-        const syncInterval = setInterval(() => {
-            if (store.tracking !== mocapPlugin.isTracking) {
-                store.tracking = mocapPlugin.isTracking;
-            }
-
-            if (store.loaded !== mocapPlugin.isLoaded) {
-                store.loaded = mocapPlugin.isLoaded;
-            }
-
-            if (mocapPlugin.isTracking) {
-                // Format blendshapes for UI display only!
-                for (const [key, value] of Object.entries(mocapPlugin.blendShapes)) {
-                    const unrealKey = key.charAt(0).toUpperCase() + key.slice(1);
-                    const finalVal = value.toFixed(6);
-                    unRealblendshapes[unrealKey] = finalVal;
-                    unityBlendShapes[key] = finalVal;
-                }
-                Object.assign(store.blendshapes, unRealblendshapes);
-            }
-        }, 16);
 
         // Ensure transparent background so video underneath is visible
         viewerStore.setBackgroundColor('transparent');
@@ -185,8 +111,8 @@ const ThreeD = () => {
         // Cleanup
         return () => {
             if (videoAutorun) videoAutorun();
-            clearInterval(syncInterval);
             resizeObserver.disconnect();
+            viewerStore.viewer = null;
             if (viewerRef.current) {
                 viewerRef.current.dispose();
             }
