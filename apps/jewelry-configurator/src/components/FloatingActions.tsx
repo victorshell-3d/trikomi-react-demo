@@ -1,26 +1,16 @@
 import React, { useRef } from 'react';
 import { observer } from 'mobx-react-lite';
-import { ExportPlugin, GLTFPlugin, ThreeViewer } from '@trikomi/core';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
-interface FloatingActionsProps {
-  viewerRef: React.MutableRefObject<ThreeViewer | null>;
-}
-
-export const FloatingActions: React.FC<FloatingActionsProps> = observer(({ viewerRef }) => {
+export const FloatingActions: React.FC = observer(() => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-
-
+  const { gltfPlugin, exportPlugin } = useViewerPlugins();
 
   const handleExport = () => {
-    const viewer = viewerRef.current as ThreeViewer;
-    if (viewer) {
-      const exportPlugin = viewer.getPlugin(ExportPlugin);
-      if (exportPlugin) {
-        exportPlugin.exportGLTF();
-      } else {
-        alert("Export plugin not found.");
-      }
+    if (exportPlugin) {
+      exportPlugin.exportGLTF();
+    } else {
+      alert("Export plugin not found.");
     }
   };
 
@@ -29,12 +19,8 @@ export const FloatingActions: React.FC<FloatingActionsProps> = observer(({ viewe
     if (!file) return;
 
     const url = URL.createObjectURL(file);
-    const viewer = viewerRef.current;
-    if (viewer) {
-      const gltfPlugin = viewer.getPlugin(GLTFPlugin);
-      if (gltfPlugin) {
-        gltfPlugin.loadModel(url, file.name);
-      }
+    if (gltfPlugin) {
+      gltfPlugin.loadModel(url, file.name);
     }
 
     // Reset input
