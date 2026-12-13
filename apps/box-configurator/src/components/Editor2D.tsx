@@ -33,6 +33,7 @@ function rotatePt(lx: number, ly: number, ox: number, oy: number, deg: number): 
 
 function buildDielineData(includeHoles: boolean = true): {
   shapes: GpuVectorShape[];
+  creases: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   dimensions: GpuDimensionLine[];
   badges: GpuActionBadge[];
 } {
@@ -47,6 +48,7 @@ function buildDielineData(includeHoles: boolean = true): {
   const scale = DESIGN_SCALE;
   const shapes: GpuVectorShape[] = [];
   const holeShapes: GpuVectorShape[] = [];
+  const creases: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
   const dimensions: GpuDimensionLine[] = [];
   const badges: GpuActionBadge[] = [];
 
@@ -160,6 +162,12 @@ function buildDielineData(includeHoles: boolean = true): {
       }
     }
 
+    if (incomingEdge) {
+      const c1 = rotatePt(-pw / 2, 0, ox, oy, rotation);
+      const c2 = rotatePt(pw / 2, 0, ox, oy, rotation);
+      creases.push({ x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y });
+    }
+
     // Measurement lines
     if (showMeasurements) {
       const h1 = rotatePt(-pw / 2, 14, ox, oy, rotation);
@@ -209,8 +217,14 @@ function buildDielineData(includeHoles: boolean = true): {
     }
   }
 
+  if (includeHoles && configStore.showGrainDirection) {
+    const gy1 = 16;
+    const gy2 = Math.max(80, layoutBounds.height - 16);
+    dimensions.push({ x1: -28, y1: gy1, x2: -28, y2: gy2, label: '↑ FLUTE / GRAIN ↓' });
+  }
+
   shapes.push(...holeShapes);
-  return { shapes, dimensions, badges };
+  return { shapes, creases, dimensions, badges };
 }
 
 function inverseRotatePt(wx: number, wy: number, ox: number, oy: number, deg: number): { x: number; y: number } {
@@ -287,7 +301,7 @@ export const Editor2D = observer(() => {
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [selectedHoleId, setSelectedHoleId] = useState<string | null>(null);
 
-  const { shapes, dimensions, badges } = buildDielineData();
+  const { shapes, creases, dimensions, badges } = buildDielineData();
   const overlays = buildOverlays(selectedHoleId, true);
   const bounds = configStore.layoutBounds;
   const boundsW = Number.isFinite(bounds.width) && bounds.width > 0 ? bounds.width : 800;
@@ -606,18 +620,43 @@ export const Editor2D = observer(() => {
           <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
           <button
+            onClick={() => configStore.setShowGrainDirection(!configStore.showGrainDirection)}
+            title="Toggle Flute / Grain Direction"
+            style={{
+              background: configStore.showGrainDirection ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
+              border: configStore.showGrainDirection ? '1px solid #f59e0b' : '1px solid transparent',
+              color: configStore.showGrainDirection ? '#fbbf24' : 'var(--color-text-muted)',
+              padding: '6px',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              outline: 'none',
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v18" />
+              <polyline points="8 7 12 3 16 7" />
+              <polyline points="8 17 12 21 16 17" />
+            </svg>
+          </button>
+
+          <button
             onClick={() =>
               configStore.exportDielineToSVG(
                 exportDielineSvg({
                   width: boundsW,
                   height: boundsH,
                   shapes,
+                  creases,
                   dimensions: configStore.showMeasurements ? dimensions : [],
                   bleedOffset: 8,
+                  showGrainDirection: configStore.showGrainDirection,
                 })
               )
             }
-            title="Export Dieline (SVG)"
+            title="Export Multi-Layer CAD Dieline (SVG)"
             style={{
               background: 'rgba(99, 102, 241, 0.15)',
               border: '1px solid #6366f1',
@@ -635,6 +674,41 @@ export const Editor2D = observer(() => {
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </button>
+
+          <button
+            onClick={() => {
+              if (boundsW > 0 && boundsH > 0) {
+                const hiRes = renderTextureAtlas({
+                  width: boundsW,
+                  height: boundsH,
+                  shapes: buildDielineData(false).shapes,
+                  overlays: buildOverlays(null, false),
+                  backgroundColor: '#1a1d24',
+                  scale: 4,
+                });
+                configStore.exportHighResArtwork(hiRes);
+              }
+            }}
+            title="Export High-Res Print Artwork (4K PNG)"
+            style={{
+              background: 'rgba(16, 185, 129, 0.15)',
+              border: '1px solid #10b981',
+              color: '#6ee7b7',
+              padding: '6px',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              outline: 'none',
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
             </svg>
           </button>
 

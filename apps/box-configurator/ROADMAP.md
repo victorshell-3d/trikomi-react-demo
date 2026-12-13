@@ -74,3 +74,7 @@
 
 ### 3.4 3D Panel Raycasting & Selection (Proxy Quads)
 - Attach lightweight invisible dummy quad planes (`visible: false` / raycast-only) to the bone hierarchy (or map `faceToPanelId`) so clicking/hovering panels directly in the 3D scene selects them in `ConfigStore` without CPU `SkinnedMesh` triangle skinning.
+
+### 3.5 3D Scene Dimensions per Piece (with Toggle)
+- Render `W × H × D` dimension lines and unit-aware labels (`cm` / `in` / `mm`) around each assembly piece directly in the 3D scene (using each piece's posed bounding box).
+- Add a toggle button in the 3D canvas toolbar to show/hide 3D piece dimensions.

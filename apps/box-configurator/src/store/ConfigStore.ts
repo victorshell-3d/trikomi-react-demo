@@ -119,14 +119,12 @@ export class ConfigStore {
             rootNode: trayRoot,
             offset: [0, 0.02, 0.04],
             openMidOffset: [0, 0.02, 1.85],
-            openOffset: [2.4, 0, 0.04],
           },
           {
             id: 'sleeve',
             name: 'Outer Sleeve',
             rootNode: sleeveRoot,
             offset: [0, 0, 0],
-            openOffset: [0, 0, 0],
           },
         ];
         this.activeAssemblyId = 'tray';
@@ -141,7 +139,6 @@ export class ConfigStore {
             name: 'Base Tray',
             rootNode: baseRoot,
             offset: [0, 0, 0],
-            openOffset: [0, 0, 0],
           },
           {
             id: 'lid',
@@ -150,7 +147,6 @@ export class ConfigStore {
             offset: [0, 0.61, 1.64],
             openLiftY: 0.75,
             openRotation: [90, 0, 0],
-            openOffset: [2.6, 0.35, 1.64],
           },
         ];
         this.activeAssemblyId = 'base';
@@ -229,6 +225,7 @@ export class ConfigStore {
   }
 
   showMeasurements: boolean = true;
+  showGrainDirection: boolean = false;
 
   // UI State
   selectedNodeId: string | null = null;
@@ -361,6 +358,7 @@ export class ConfigStore {
   }
   setEditingTemplateId(id: string | null) { this.editingTemplateId = id; }
   setShowMeasurements(val: boolean) { this.showMeasurements = val; }
+  setShowGrainDirection(val: boolean) { this.showGrainDirection = val; }
   setSelectedDesignElementId(id: string | null) {
     this.selectedDesignElementId = id;
     if (id !== null) {
@@ -589,6 +587,20 @@ export class ConfigStore {
       console.error(err);
       alert(`Export Failed: ${err.message || err}`);
     }
+  }
+
+  exportHighResArtwork(canvas: HTMLCanvasElement) {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `box-artwork-4k-${this.activeBoxTemplateId}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 'image/png');
   }
 
   export3DSnapshot() {
