@@ -48,40 +48,58 @@ export const FloatingActions: React.FC = observer(() => {
       <button
         onClick={() => fileInputRef.current?.click()}
         style={{
-          background: 'rgba(10, 12, 28, 0.75)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255,255,255,0.09)',
-          color: 'white',
-          padding: '8px 16px',
-          borderRadius: '8px',
+          background: 'rgba(14, 11, 22, 0.78)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(212, 175, 55, 0.28)',
+          color: '#f5efe6',
+          padding: '9px 18px',
+          borderRadius: '10px',
           cursor: 'pointer',
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
           fontWeight: 600,
-          fontSize: '0.85rem',
-          transition: 'all 0.2s',
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)'
+          fontSize: '0.78rem',
+          letterSpacing: '0.8px',
+          textTransform: 'uppercase',
+          transition: 'all 0.25s ease',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)'
         }}
-        onMouseOver={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
-        onMouseOut={e => e.currentTarget.style.background = 'rgba(10, 12, 28, 0.75)'}
+        onMouseOver={e => {
+          e.currentTarget.style.background = 'rgba(212, 175, 55, 0.14)';
+          e.currentTarget.style.borderColor = 'rgba(243, 229, 171, 0.55)';
+        }}
+        onMouseOut={e => {
+          e.currentTarget.style.background = 'rgba(14, 11, 22, 0.78)';
+          e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.28)';
+        }}
       >
         Import GLB
       </button>
       <button
         onClick={handleExport}
         style={{
-          background: 'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)',
-          border: 'none',
-          color: '#0f172a',
-          padding: '8px 16px',
-          borderRadius: '8px',
+          background: 'linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #b8860b 100%)',
+          border: '1px solid rgba(255, 244, 204, 0.45)',
+          color: '#140f1d',
+          padding: '9px 20px',
+          borderRadius: '10px',
           cursor: 'pointer',
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
           fontWeight: 700,
-          fontSize: '0.85rem',
-          transition: 'all 0.2s',
-          boxShadow: '0 4px 12px rgba(0, 242, 254, 0.3)'
+          fontSize: '0.78rem',
+          letterSpacing: '0.8px',
+          textTransform: 'uppercase',
+          transition: 'all 0.25s ease',
+          boxShadow: '0 8px 24px rgba(212, 175, 55, 0.28)'
         }}
-        onMouseOver={e => e.currentTarget.style.opacity = '0.9'}
-        onMouseOut={e => e.currentTarget.style.opacity = '1'}
+        onMouseOver={e => {
+          e.currentTarget.style.filter = 'brightness(1.08)';
+          e.currentTarget.style.transform = 'translateY(-1px)';
+        }}
+        onMouseOut={e => {
+          e.currentTarget.style.filter = 'brightness(1)';
+          e.currentTarget.style.transform = 'translateY(0)';
+        }}
       >
         Export
       </button>

@@ -8,13 +8,107 @@ import { useViewerPlugins } from '../hooks/useViewerPlugins';
 const AVAILABLE_RINGS = [
   { name: 'Classic Solitaire', url: `${import.meta.env.BASE_URL}models/ring.glb`, thumb: `${import.meta.env.BASE_URL}thumbs/ring1.png` },
   { name: 'Halo Setting', url: `${import.meta.env.BASE_URL}models/ring2.glb`, thumb: `${import.meta.env.BASE_URL}thumbs/ring2.png` },
+];
 
+interface MetalPreset {
+  name: string;
+  color: string;
+  image: string;
+  metalness: number;
+  roughness: number;
+}
+
+interface GemPreset {
+  name: string;
+  color: string;
+  image: string;
+}
+
+function isMetalPreset(preset: MetalPreset | GemPreset): preset is MetalPreset {
+  return 'metalness' in preset && typeof preset.metalness === 'number';
+}
+
+const METAL_PRESETS: MetalPreset[] = [
+  {
+    name: '18K Yellow Gold',
+    color: '#d4a238',
+    image: `${import.meta.env.BASE_URL}swatches/yellow-gold.png`,
+    metalness: 1.0,
+    roughness: 0.05,
+  },
+  {
+    name: '18K Rose Gold',
+    color: '#c97864',
+    image: `${import.meta.env.BASE_URL}swatches/rose-gold.png`,
+    metalness: 1.0,
+    roughness: 0.05,
+  },
+  {
+    name: 'Platinum',
+    color: '#b8bec8',
+    image: `${import.meta.env.BASE_URL}swatches/platinum.png`,
+    metalness: 1.0,
+    roughness: 0.04,
+  },
+  {
+    name: 'Satin Gold',
+    color: '#b88a28',
+    image: `${import.meta.env.BASE_URL}swatches/satin-gold.png`,
+    metalness: 1.0,
+    roughness: 0.22,
+  },
+  {
+    name: 'Black Rhodium',
+    color: '#16181d',
+    image: `${import.meta.env.BASE_URL}swatches/black-rhodium.png`,
+    metalness: 0.96,
+    roughness: 0.12,
+  },
+];
+
+const GEM_PRESETS: GemPreset[] = [
+  {
+    name: 'D-Color White',
+    color: '#ffffff',
+    image: `${import.meta.env.BASE_URL}swatches/diamond-white.png`,
+  },
+  {
+    name: 'Champagne',
+    color: '#f3dfc1',
+    image: `${import.meta.env.BASE_URL}swatches/diamond-champagne.png`,
+  },
+  {
+    name: 'Canary Yellow',
+    color: '#fde047',
+    image: `${import.meta.env.BASE_URL}swatches/diamond-canary.png`,
+  },
+  {
+    name: 'Rose Pink',
+    color: '#f9a8d4',
+    image: `${import.meta.env.BASE_URL}swatches/diamond-pink.png`,
+  },
+  {
+    name: 'Sapphire Blue',
+    color: '#93c5fd',
+    image: `${import.meta.env.BASE_URL}swatches/gem-sapphire.png`,
+  },
+  {
+    name: 'Emerald',
+    color: '#34d399',
+    image: `${import.meta.env.BASE_URL}swatches/gem-emerald.png`,
+  },
+  {
+    name: 'Ruby',
+    color: '#fb7185',
+    image: `${import.meta.env.BASE_URL}swatches/gem-ruby.png`,
+  },
 ];
 
 interface MaterialEntry {
   id: string;
   name: string;
   color: string;
+  presetName?: string;
   mats: THREE.Material[];
   meshes: THREE.Mesh[];
   isDiamond: boolean;
@@ -37,14 +131,12 @@ export const MaterialControls: React.FC = observer(() => {
   const { viewer, gltfPlugin, orbitControlsPlugin, diamondPlugin } = useViewerPlugins();
   const isModelBusy = Boolean(gltfPlugin?.isLoading || diamondPlugin?.isProcessing);
   const loadedModel = gltfPlugin?.loadedModel ?? null;
+
   const [materials, setMaterials] = useState<MaterialEntry[]>([]);
   const [diamondThumbs, setDiamondThumbs] = useState<Record<string, string>>({});
   const [diamondGeometries, setDiamondGeometries] = useState<Record<string, THREE.BufferGeometry>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeShapes, setActiveShapes] = useState<Record<string, string>>({});
-  const [zRotations, setZRotations] = useState<Record<string, number>>({});
-  const [scales, setScales] = useState<Record<string, number>>({});
-  const [yOffsets, setYOffsets] = useState<Record<string, number>>({});
   const [activeRingIndex, setActiveRingIndex] = useState(0);
 
   const handleRingChange = async (index: number) => {
@@ -54,9 +146,6 @@ export const MaterialControls: React.FC = observer(() => {
     setActiveRingIndex(index);
     setExpandedId(null);
     setActiveShapes({});
-    setZRotations({});
-    setScales({});
-    setYOffsets({});
 
     try {
       const ring = AVAILABLE_RINGS[index];
@@ -67,12 +156,12 @@ export const MaterialControls: React.FC = observer(() => {
     }
   };
 
-  // Fetch thumbnails
+  // Fetch diamond cut thumbnails
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}json/diamond_map.json`)
       .then(res => res.json())
       .then(data => setDiamondThumbs(data))
-      .catch(err => console.error("Failed to load diamond map", err));
+      .catch(err => console.error('Failed to load diamond map', err));
   }, []);
 
   // Load diamond geometries in background
@@ -85,19 +174,18 @@ export const MaterialControls: React.FC = observer(() => {
     loader.load(`${import.meta.env.BASE_URL}models/diamonds.glb`, (gltf) => {
       const geos: Record<string, THREE.BufferGeometry> = {};
       gltf.scene.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          geos[mesh.name] = mesh.geometry;
+        if (child instanceof THREE.Mesh) {
+          geos[child.name] = child.geometry;
         }
       });
       setDiamondGeometries(geos);
       dracoLoader.dispose();
     }, undefined, (err) => {
-      console.error("Failed to load diamond geometries", err);
+      console.error('Failed to load diamond geometries', err);
     });
   }, []);
 
-  // Re-scan for materials whenever the active model changes or DiamondPlugin finishes processing
+  // Re-scan for material groups whenever the active model changes or DiamondPlugin finishes processing
   useEffect(() => {
     if (isModelBusy || !viewer || !loadedModel) return;
 
@@ -118,10 +206,6 @@ export const MaterialControls: React.FC = observer(() => {
               child.geometry.boundingBox.getSize(size);
               child.userData.originalSize = size;
             }
-          }
-
-          if (!child.userData.originalGeometry && child.geometry) {
-            child.userData.originalGeometry = child.geometry.clone();
           }
 
           mats.forEach((mat: THREE.Material) => {
@@ -154,7 +238,7 @@ export const MaterialControls: React.FC = observer(() => {
                 color: hexColor,
                 mats: [mat],
                 meshes: [child],
-                isDiamond
+                isDiamond,
               });
             } else {
               if (!existing.mats.includes(mat)) {
@@ -169,111 +253,70 @@ export const MaterialControls: React.FC = observer(() => {
       });
 
       setMaterials(Array.from(uniqueMats.values()));
-    }, 500);
+    }, 350);
 
     return () => clearTimeout(timeoutId);
   }, [viewer, loadedModel, isModelBusy]);
 
-  const handleColorChange = (index: number, newColorStr: string) => {
-    const newMats = [...materials];
-    newMats[index].color = newColorStr;
-    setMaterials(newMats);
+  const applyColorToGroup = (entryId: string, newColorStr: string, presetName?: string, metalness?: number, roughness?: number) => {
+    setMaterials(prev => prev.map(entry => {
+      if (entry.id !== entryId) return entry;
 
-    for (const mat of newMats[index].mats) {
-      if (mat && hasColorProp(mat)) {
-        if (isUniformColor(mat.color)) {
-          mat.color.value.set(newColorStr);
-        } else if (mat.color instanceof THREE.Color) {
-          mat.color.set(newColorStr);
+      for (const mat of entry.mats) {
+        if (mat && hasColorProp(mat)) {
+          if (isUniformColor(mat.color)) {
+            mat.color.value.set(newColorStr);
+          } else if (mat.color instanceof THREE.Color) {
+            mat.color.set(newColorStr);
+          }
+          if (
+            metalness !== undefined &&
+            roughness !== undefined &&
+            (mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshStandardNodeMaterial)
+          ) {
+            mat.metalness = metalness;
+            mat.roughness = roughness;
+            mat.envMapIntensity = 1.5;
+          }
+          mat.needsUpdate = true;
         }
-        mat.needsUpdate = true;
       }
-    }
+
+      return { ...entry, color: newColorStr, presetName };
+    }));
   };
 
-  const applyGeometryTransform = async (_matId: string, meshes: THREE.Mesh[], shapeName: string | undefined, rotationZ: number, scaleOffset: number, yOffset: number, isFinal: boolean) => {
-    for (const mesh of meshes) {
-      let cloned: THREE.BufferGeometry;
+  const handleShapeChange = async (matId: string, meshes: THREE.Mesh[], shapeName: string) => {
+    const baseGeom = diamondGeometries[shapeName];
+    if (!baseGeom) return;
 
-      if (shapeName && diamondGeometries[shapeName]) {
-        const baseGeom = diamondGeometries[shapeName];
-        cloned = baseGeom.clone();
-
-        cloned.rotateY(rotationZ * (Math.PI / 180));
-
-        // Fix scale: Scale the new geometry to match the size of the original mesh.
-        if (mesh.userData.originalSize instanceof THREE.Vector3) {
-          cloned.computeBoundingBox();
-          const currentSize = new THREE.Vector3();
-          if (cloned.boundingBox) {
-            cloned.boundingBox.getSize(currentSize);
-            const targetSize = mesh.userData.originalSize;
-
-            const targetFootprint = Math.max(targetSize.x, targetSize.z);
-            const currentFootprint = Math.max(currentSize.x, currentSize.z);
-
-            if (currentFootprint > 0) {
-              const scale = (targetFootprint / currentFootprint) * (scaleOffset / 100);
-              cloned.scale(scale, scale, scale);
-            }
-          }
-        }
-      } else {
-        if (!(mesh.userData.originalGeometry instanceof THREE.BufferGeometry)) continue;
-        cloned = mesh.userData.originalGeometry.clone();
-        cloned.rotateY(rotationZ * (Math.PI / 180));
-        const s = scaleOffset / 100;
-        cloned.scale(s, s, s);
-      }
-
-      if (yOffset !== 0) {
-        cloned.translate(0, yOffset / 100, 0);
-      }
-
-      if (viewer) {
-        if (isFinal) {
-          if (diamondPlugin && diamondPlugin.updateDiamondGeometry) {
-            await diamondPlugin.updateDiamondGeometry(mesh as THREE.InstancedMesh, cloned);
-          } else {
-            mesh.geometry = cloned;
-          }
-        } else {
-          mesh.geometry = cloned;
-        }
-      }
-    }
-  };
-
-  const handleShapeChange = (matId: string, meshes: THREE.Mesh[], shapeName: string) => {
     setActiveShapes(prev => ({ ...prev, [matId]: shapeName }));
-    const currentRot = zRotations[matId] || 0;
-    const currentScale = scales[matId] !== undefined ? scales[matId] : 100;
-    const currentY = yOffsets[matId] || 0;
-    applyGeometryTransform(matId, meshes, shapeName, currentRot, currentScale, currentY, true);
-  };
 
-  const handleRotationChange = (matId: string, meshes: THREE.Mesh[], rotation: number, isFinal: boolean) => {
-    setZRotations(prev => ({ ...prev, [matId]: rotation }));
-    const currentShape = activeShapes[matId];
-    const currentScale = scales[matId] !== undefined ? scales[matId] : 100;
-    const currentY = yOffsets[matId] || 0;
-    applyGeometryTransform(matId, meshes, currentShape, rotation, currentScale, currentY, isFinal);
-  };
+    for (const mesh of meshes) {
+      const cloned = baseGeom.clone();
 
-  const handleScaleChange = (matId: string, meshes: THREE.Mesh[], scale: number, isFinal: boolean) => {
-    setScales(prev => ({ ...prev, [matId]: scale }));
-    const currentShape = activeShapes[matId];
-    const currentRot = zRotations[matId] || 0;
-    const currentY = yOffsets[matId] || 0;
-    applyGeometryTransform(matId, meshes, currentShape, currentRot, scale, currentY, isFinal);
-  };
+      if (mesh.userData.originalSize instanceof THREE.Vector3) {
+        cloned.computeBoundingBox();
+        const currentSize = new THREE.Vector3();
+        if (cloned.boundingBox) {
+          cloned.boundingBox.getSize(currentSize);
+          const targetSize = mesh.userData.originalSize;
+          const targetFootprint = Math.max(targetSize.x, targetSize.z);
+          const currentFootprint = Math.max(currentSize.x, currentSize.z);
 
-  const handleYOffsetChange = (matId: string, meshes: THREE.Mesh[], offset: number, isFinal: boolean) => {
-    setYOffsets(prev => ({ ...prev, [matId]: offset }));
-    const currentShape = activeShapes[matId];
-    const currentRot = zRotations[matId] || 0;
-    const currentScale = scales[matId] !== undefined ? scales[matId] : 100;
-    applyGeometryTransform(matId, meshes, currentShape, currentRot, currentScale, offset, isFinal);
+          if (currentFootprint > 0) {
+            const scale = targetFootprint / currentFootprint;
+            cloned.scale(scale, scale, scale);
+          }
+        }
+      }
+
+      if (viewer && diamondPlugin && diamondPlugin.updateDiamondGeometry) {
+        await diamondPlugin.updateDiamondGeometry(mesh as THREE.InstancedMesh, cloned);
+      } else {
+        mesh.geometry = cloned;
+      }
+    }
   };
 
   // Auto-select first material if none expanded
@@ -290,210 +333,295 @@ export const MaterialControls: React.FC = observer(() => {
   return (
     <>
       <style>{`
-        .mc-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
-        .mc-scroll::-webkit-scrollbar-track { background: transparent; }
-        .mc-scroll::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.3); border-radius: 10px; }
-        .mc-scroll::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.6); }
-        .mc-range {
-          -webkit-appearance: none;
-          width: 100%;
-          height: 3px;
-          background: rgba(255, 255, 255, 0.1);
-          border-radius: 2px;
-          outline: none;
-        }
-        .mc-range::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 14px;
-          height: 14px;
-          border-radius: 50%;
-          background: #00f2fe;
-          cursor: pointer;
-          box-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
-        }
+        .royal-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
+        .royal-scroll::-webkit-scrollbar-track { background: transparent; }
+        .royal-scroll::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.32); border-radius: 10px; }
+        .royal-scroll::-webkit-scrollbar-thumb:hover { background: rgba(243, 229, 171, 0.65); }
       `}</style>
 
-      {/* Left Panel: Materials & Colors */}
+      {/* Left Panel: Royal Atelier Material & Preset Selector */}
       <div style={{
         position: 'absolute',
         top: '20px',
         left: '20px',
         width: 'calc(100% - 40px)',
-        maxWidth: '220px',
+        maxWidth: '276px',
         maxHeight: 'calc(100dvh - 40px)',
         overflowY: 'auto',
-        background: 'rgba(10, 12, 28, 0.70)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '16px',
-        padding: '16px',
+        background: 'linear-gradient(165deg, rgba(16, 12, 26, 0.84) 0%, rgba(10, 8, 18, 0.78) 100%)',
+        backdropFilter: 'blur(28px)',
+        WebkitBackdropFilter: 'blur(28px)',
+        border: '1px solid rgba(212, 175, 55, 0.24)',
+        borderRadius: '18px',
+        padding: '18px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
+        gap: '14px',
         zIndex: 10,
-        boxShadow: '0 24px 50px rgba(0, 0, 0, 0.4), 0 0 60px rgba(0, 242, 254, 0.05)',
-        color: '#f8fafc'
+        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(243, 229, 171, 0.12)',
+        color: '#f7f3eb',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-          <img src={`${import.meta.env.BASE_URL}logos/jewel.png`} alt="Logo" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+        {/* Brand Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{
+            width: '36px',
+            height: '36px',
+            borderRadius: '10px',
+            background: 'radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.05))',
+            border: '1px solid rgba(212, 175, 55, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}>
+            <img src={`${import.meta.env.BASE_URL}logos/jewel.png`} alt="Logo" style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, background: 'linear-gradient(135deg, #ffffff 40%, #00f2fe 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              Trikomi Jewelry
+            <h2 style={{
+              margin: 0,
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: '1.35rem',
+              fontWeight: 700,
+              letterSpacing: '0.6px',
+              lineHeight: 1.1,
+              background: 'linear-gradient(135deg, #fff9e6 10%, #f3e5ab 50%, #d4af37 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}>
+              Trikomi Atelier
             </h2>
-            <span style={{ fontSize: '0.65rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>
-              Configurator
+            <span style={{
+              fontSize: '0.62rem',
+              color: '#b8a98a',
+              textTransform: 'uppercase',
+              letterSpacing: '2.2px',
+              fontWeight: 600,
+              marginTop: '2px',
+            }}>
+              Haute Joaillerie
             </span>
           </div>
         </div>
 
-        <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.08)' }} />
+        <div style={{ height: '1px', background: 'linear-gradient(90deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.05))' }} />
 
-        <div className="mc-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto', paddingRight: '4px' }}>
-          {materials.map((m, i) => {
-            const isActive = expandedId === m.id;
-            return (
-              <div
-                key={m.id}
-                onClick={() => setExpandedId(m.id)}
-                style={{
+        {/* Component / Group Tabs */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <span style={{
+            fontSize: '0.65rem',
+            color: '#b8a98a',
+            textTransform: 'uppercase',
+            letterSpacing: '1.6px',
+            fontWeight: 600,
+          }}>
+            Components
+          </span>
 
-                  background: isActive ? 'rgba(0, 242, 254, 0.1)' : 'rgba(255, 255, 255, 0.02)',
-                  border: isActive ? '1px solid rgba(0, 242, 254, 0.4)' : '1px solid rgba(255, 255, 255, 0.05)',
-                  borderRadius: '12px',
-                  padding: '8px 12px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                }}
-              >
-                <span style={{ fontSize: '0.85rem', maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 600, color: isActive ? '#fff' : '#cbd5e1', textTransform: 'capitalize' }}>
-                  {m.name.replace(/_/g, ' ')}
-                </span>
-
-                {/* Embedded Color Picker */}
+          <div className="royal-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '170px', overflowY: 'auto', paddingRight: '2px' }}>
+            {materials.map((m) => {
+              const isActive = activeMat.id === m.id;
+              return (
                 <div
-                  onClick={(e) => e.stopPropagation()}
+                  key={m.id}
+                  onClick={() => setExpandedId(m.id)}
                   style={{
-                    width: '24px', height: '24px',
-                    flexShrink: 0,
-                    borderRadius: '50%',
-
-                    background: m.color,
-                    boxShadow: 'inset 0 0 4px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.2)',
-                    position: 'relative',
-                    overflow: 'hidden'
+                    background: isActive
+                      ? 'linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.05) 100%)'
+                      : 'rgba(255, 255, 255, 0.025)',
+                    border: isActive
+                      ? '1px solid rgba(212, 175, 55, 0.55)'
+                      : '1px solid rgba(255, 255, 255, 0.06)',
+                    borderRadius: '11px',
+                    padding: '9px 12px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    transition: 'all 0.22s ease',
                   }}
                 >
-                  <input
-                    type="color"
-                    value={m.color}
-                    onChange={(e) => handleColorChange(i, e.target.value)}
+                  <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                    <span style={{
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                      color: isActive ? '#fdf8ec' : '#cbd5e1',
+                      textTransform: 'capitalize',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}>
+                      {m.name.replace(/_/g, ' ')}
+                    </span>
+                    <span style={{
+                      fontSize: '0.64rem',
+                      color: isActive ? '#d4af37' : '#8b8378',
+                      marginTop: '1px',
+                    }}>
+                      {m.presetName || (m.isDiamond ? 'Diamond / Gem' : 'Precious Metal')}
+                    </span>
+                  </div>
+
+                  <span style={{
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    background: m.color,
+                    border: '1px solid rgba(243, 229, 171, 0.5)',
+                    boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.45)',
+                  }} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div style={{ height: '1px', background: 'linear-gradient(90deg, rgba(212, 175, 55, 0.3), rgba(212, 175, 55, 0.04))' }} />
+
+        {/* Curated Presets for Active Group */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <span style={{
+              fontSize: '0.65rem',
+              color: '#b8a98a',
+              textTransform: 'uppercase',
+              letterSpacing: '1.6px',
+              fontWeight: 600,
+            }}>
+              {activeMat.isDiamond ? 'Gemstone & Diamond' : 'Metal Finish'}
+            </span>
+            {activeMat.presetName && (
+              <span style={{ fontSize: '0.68rem', color: '#f3e5ab', fontWeight: 500 }}>
+                {activeMat.presetName}
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '9px', alignItems: 'center' }}>
+            {(activeMat.isDiamond ? GEM_PRESETS : METAL_PRESETS).map((preset) => {
+              const isSelected = activeMat.color.toLowerCase() === preset.color.toLowerCase();
+              const metalPreset = isMetalPreset(preset) ? preset : null;
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  title={preset.name}
+                  onClick={() =>
+                    applyColorToGroup(
+                      activeMat.id,
+                      preset.color,
+                      preset.name,
+                      metalPreset?.metalness,
+                      metalPreset?.roughness
+                    )
+                  }
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    padding: 0,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    background: '#0a0812',
+                    border: isSelected
+                      ? '2px solid #f3e5ab'
+                      : '1px solid rgba(255, 255, 255, 0.2)',
+                    boxShadow: isSelected
+                      ? '0 0 0 3px rgba(212, 175, 55, 0.28), 0 4px 12px rgba(0, 0, 0, 0.5)'
+                      : '0 3px 8px rgba(0,0,0,0.45)',
+                    transform: isSelected ? 'scale(1.08)' : 'scale(1)',
+                    transition: 'all 0.2s ease',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <img
+                    src={preset.image}
+                    alt={preset.name}
                     style={{
-                      position: 'absolute', top: -5, left: -5, width: '34px', height: '34px',
-                      opacity: 0, cursor: 'pointer'
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transform: metalPreset ? 'scale(1.05)' : 'scale(1.18)',
+                      pointerEvents: 'none',
                     }}
                   />
-                </div>
-              </div>
-            );
-          })}
+                </button>
+              );
+            })}
 
-          {/* Relocated Scale and Rotation Sliders */}
-          {activeMat && activeMat.isDiamond && (
-            <>
-              <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.08)', margin: '8px 0' }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '8px 4px' }}>
-                {/* Z Rotation Slider */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Angle Offset</span>
-                    <span style={{ fontSize: '0.7rem', color: '#cbd5e1', fontFamily: 'monospace' }}>
-                      {zRotations[activeMat.id] || 0}°
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    className="mc-range"
-                    min="0" max="360" step="1"
-                    value={zRotations[activeMat.id] || 0}
-                    onChange={(e) => handleRotationChange(activeMat.id, activeMat.meshes, parseInt(e.target.value), false)}
-                    onMouseUp={(e) => handleRotationChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                    onTouchEnd={(e) => handleRotationChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                  />
-                </div>
-
-                {/* Scale Slider */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Scale Offset</span>
-                    <span style={{ fontSize: '0.7rem', color: '#cbd5e1', fontFamily: 'monospace' }}>
-                      {scales[activeMat.id] !== undefined ? scales[activeMat.id] : 100}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    className="mc-range"
-                    min="50" max="200" step="1"
-                    value={scales[activeMat.id] !== undefined ? scales[activeMat.id] : 100}
-                    onChange={(e) => handleScaleChange(activeMat.id, activeMat.meshes, parseInt(e.target.value), false)}
-                    onMouseUp={(e) => handleScaleChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                    onTouchEnd={(e) => handleScaleChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                  />
-                </div>
-
-                {/* Y Offset Slider */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Height Offset</span>
-                    <span style={{ fontSize: '0.7rem', color: '#cbd5e1', fontFamily: 'monospace' }}>
-                      {yOffsets[activeMat.id] || 0}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    className="mc-range"
-                    min="-50" max="50" step="1"
-                    value={yOffsets[activeMat.id] || 0}
-                    onChange={(e) => handleYOffsetChange(activeMat.id, activeMat.meshes, parseInt(e.target.value), false)}
-                    onMouseUp={(e) => handleYOffsetChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                    onTouchEnd={(e) => handleYOffsetChange(activeMat.id, activeMat.meshes, parseInt((e.target as HTMLInputElement).value), true)}
-                  />
-                </div>
-              </div>
-            </>
-          )}
+            {/* Optional Custom Bespoke Tint */}
+            <label
+              title="Custom Shade"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                cursor: 'pointer',
+                position: 'relative',
+                overflow: 'hidden',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px dashed rgba(212, 175, 55, 0.5)',
+                color: '#d4af37',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <input
+                type="color"
+                value={activeMat.color}
+                onChange={(e) => applyColorToGroup(activeMat.id, e.target.value, 'Custom')}
+                style={{
+                  position: 'absolute',
+                  inset: -4,
+                  opacity: 0,
+                  cursor: 'pointer',
+                }}
+              />
+            </label>
+          </div>
         </div>
       </div>
 
-      {/* Right Panel: Diamond Shapes */}
-      {activeMat && activeMat.isDiamond && Object.keys(diamondThumbs).length > 0 && (
+      {/* Right Panel: Diamond Stone Cuts */}
+      {activeMat.isDiamond && Object.keys(diamondThumbs).length > 0 && (
         <div style={{
           position: 'absolute',
-          top: '80px',
+          top: '76px',
           right: '20px',
-          width: '80px',
-          maxHeight: 'calc(100dvh - 120px)',
-          background: 'rgba(10, 12, 28, 0.70)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '16px',
-          padding: '12px',
+          width: '84px',
+          maxHeight: 'calc(100dvh - 180px)',
+          background: 'linear-gradient(165deg, rgba(16, 12, 26, 0.84) 0%, rgba(10, 8, 18, 0.78) 100%)',
+          backdropFilter: 'blur(28px)',
+          WebkitBackdropFilter: 'blur(28px)',
+          border: '1px solid rgba(212, 175, 55, 0.24)',
+          borderRadius: '18px',
+          padding: '14px 10px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: '12px',
           zIndex: 10,
-          boxShadow: '0 24px 50px rgba(0, 0, 0, 0.4)'
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 229, 171, 0.12)',
         }}>
-          <span style={{ fontSize: '0.65rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600, textAlign: 'center' }}>
-            Shapes
+          <span style={{
+            fontSize: '0.62rem',
+            color: '#d4af37',
+            textTransform: 'uppercase',
+            letterSpacing: '1.6px',
+            fontWeight: 600,
+            textAlign: 'center',
+          }}>
+            Cuts
           </span>
-          <div className="mc-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', width: '100%', alignItems: 'center', paddingRight: '2px' }}>
+          <div className="royal-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', width: '100%', alignItems: 'center', paddingRight: '2px' }}>
             {Object.entries(diamondThumbs).map(([shapeName, path]) => {
               const isActive = activeShapes[activeMat.id] === shapeName;
               return (
@@ -503,17 +631,22 @@ export const MaterialControls: React.FC = observer(() => {
                   title={shapeName}
                   style={{
                     flex: '0 0 auto',
-                    width: '48px', height: '48px',
-                    background: isActive ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                    border: isActive ? '1px solid #00f2fe' : '1px solid rgba(255, 255, 255, 0.05)',
-                    borderRadius: '8px',
+                    width: '50px',
+                    height: '50px',
+                    background: isActive ? 'rgba(212, 175, 55, 0.18)' : 'rgba(255, 255, 255, 0.03)',
+                    border: isActive ? '1px solid #d4af37' : '1px solid rgba(255, 255, 255, 0.06)',
+                    borderRadius: '11px',
                     cursor: 'pointer',
-                    padding: '6px',
-                    transition: 'all 0.2s',
-                    boxShadow: isActive ? '0 0 10px rgba(0, 242, 254, 0.2)' : 'none'
+                    padding: '7px',
+                    transition: 'all 0.2s ease',
+                    boxShadow: isActive ? '0 0 14px rgba(212, 175, 55, 0.25)' : 'none',
                   }}
                 >
-                  <img src={`${import.meta.env.BASE_URL}${(path as string).startsWith('/') ? (path as string).slice(1) : path}`} alt={shapeName} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}${path.startsWith('/') ? path.slice(1) : path}`}
+                    alt={shapeName}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                  />
                 </div>
               );
             })}
@@ -521,78 +654,95 @@ export const MaterialControls: React.FC = observer(() => {
         </div>
       )}
 
-      {/* Bottom Center Panel: Ring Carousel */}
-      <div style={{
-        position: 'absolute',
-        bottom: '30px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: 'auto',
-        maxWidth: '90vw',
-        background: 'rgba(10, 12, 28, 0.70)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '16px',
-        padding: '12px 20px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        zIndex: 10,
-        boxShadow: '0 24px 50px rgba(0, 0, 0, 0.5), 0 0 60px rgba(0, 242, 254, 0.05)',
-        overflowX: 'auto',
-        whiteSpace: 'nowrap'
-      }} className="mc-scroll">
-
+      {/* Bottom Center Panel: Royal Collection Carousel */}
+      <div
+        className="royal-scroll"
+        style={{
+          position: 'absolute',
+          bottom: '26px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'auto',
+          maxWidth: '90vw',
+          background: 'linear-gradient(165deg, rgba(16, 12, 26, 0.86) 0%, rgba(10, 8, 18, 0.80) 100%)',
+          backdropFilter: 'blur(28px)',
+          WebkitBackdropFilter: 'blur(28px)',
+          border: '1px solid rgba(212, 175, 55, 0.26)',
+          borderRadius: '18px',
+          padding: '10px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '14px',
+          zIndex: 10,
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(243, 229, 171, 0.12)',
+          overflowX: 'auto',
+          whiteSpace: 'nowrap',
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        }}
+      >
         <button
-          style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+          type="button"
+          style={{ background: 'transparent', border: 'none', color: '#d4af37', cursor: 'pointer', padding: '4px', display: 'flex' }}
           onClick={() => {
             const len = AVAILABLE_RINGS.length;
             handleRingChange((activeRingIndex - 1 + len) % len);
           }}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
 
-        <div style={{ display: 'flex', gap: '16px', overflow: 'hidden', padding: '4px 0' }}>
-          {AVAILABLE_RINGS.map((ring, idx) => (
-            <div
-              key={ring.name + idx}
-              onClick={() => handleRingChange(idx)}
-              style={{
-                width: '64px', height: '64px',
-                borderRadius: '12px',
-                background: activeRingIndex === idx ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                border: activeRingIndex === idx ? '2px solid #00f2fe' : '1px solid rgba(255, 255, 255, 0.05)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                transition: 'all 0.2s',
-                boxShadow: activeRingIndex === idx ? '0 0 12px rgba(0, 242, 254, 0.3)' : 'none',
-                opacity: isModelBusy && activeRingIndex !== idx ? 0.5 : 1
-              }}
-              title={ring.name}
-            >
-              <img src={ring.thumb} alt={ring.name} style={{ width: '32px', height: '32px', objectFit: 'contain', opacity: 0.8 }} />
-              <span style={{ fontSize: '0.5rem', color: '#e2e8f0', marginTop: '4px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', width: '100%', textAlign: 'center', padding: '0 4px' }}>
-                {ring.name.split(' ')[0]}
-              </span>
-            </div>
-          ))}
+        <div style={{ display: 'flex', gap: '14px', overflow: 'hidden', padding: '2px 0' }}>
+          {AVAILABLE_RINGS.map((ring, idx) => {
+            const isSelected = activeRingIndex === idx;
+            return (
+              <div
+                key={ring.name + idx}
+                onClick={() => handleRingChange(idx)}
+                style={{
+                  minWidth: '72px',
+                  height: '64px',
+                  padding: '6px 10px',
+                  borderRadius: '12px',
+                  background: isSelected
+                    ? 'linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.06) 100%)'
+                    : 'rgba(255, 255, 255, 0.03)',
+                  border: isSelected ? '1.5px solid #d4af37' : '1px solid rgba(255, 255, 255, 0.07)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexDirection: 'column',
+                  transition: 'all 0.22s ease',
+                  boxShadow: isSelected ? '0 0 16px rgba(212, 175, 55, 0.25)' : 'none',
+                  opacity: isModelBusy && !isSelected ? 0.5 : 1,
+                }}
+                title={ring.name}
+              >
+                <img src={ring.thumb} alt={ring.name} style={{ width: '30px', height: '30px', objectFit: 'contain', opacity: 0.9 }} />
+                <span style={{
+                  fontSize: '0.58rem',
+                  color: isSelected ? '#f3e5ab' : '#cbd5e1',
+                  marginTop: '4px',
+                  fontWeight: isSelected ? 600 : 500,
+                  letterSpacing: '0.4px',
+                }}>
+                  {ring.name.split(' ')[0]}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
         <button
-          style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+          type="button"
+          style={{ background: 'transparent', border: 'none', color: '#d4af37', cursor: 'pointer', padding: '4px', display: 'flex' }}
           onClick={() => {
             const len = AVAILABLE_RINGS.length;
             handleRingChange((activeRingIndex + 1) % len);
           }}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
         </button>
-
       </div>
     </>
   );
