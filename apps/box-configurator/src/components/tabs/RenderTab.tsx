@@ -1,9 +1,23 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { viewerStore, OrbitControlsPlugin } from '@trikomi/core';
-import { configStore } from '../../store/ConfigStore';
+import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const StudioEnvironmentCard = observer(() => {
+  const { viewer, envPlugin, cameraPlugin, orbitControlsPlugin, gridHelperPlugin } = useViewerPlugins();
+  const [lightIntensity, setLightIntensity] = React.useState(viewer?.lightIntensity ?? 1.0);
+
+  React.useEffect(() => {
+    if (viewer) {
+      setLightIntensity(viewer.lightIntensity);
+    }
+  }, [viewer]);
+
+  const envIntensity = envPlugin?.intensity ?? 1.0;
+  const envRotationDeg = Math.round(((envPlugin?.rotation ?? 0) * 180) / Math.PI);
+  const cameraFov = cameraPlugin?.fov ?? 45;
+  const autoRotate = orbitControlsPlugin?.autoRotate ?? false;
+  const showGrid = gridHelperPlugin?.enabled ?? false;
+
   return (
     <div className="control-card">
       <div className="control-card-title">
@@ -28,8 +42,14 @@ const StudioEnvironmentCard = observer(() => {
           min="0.5"
           max="4.0"
           step="0.1"
-          value={viewerStore.lightIntensity}
-          onChange={e => viewerStore.setLightIntensity(parseFloat(e.target.value))}
+          value={lightIntensity}
+          onChange={e => {
+            const val = parseFloat(e.target.value);
+            setLightIntensity(val);
+            if (viewer) {
+              viewer.lightIntensity = val;
+            }
+          }}
         />
       </div>
 
@@ -40,8 +60,12 @@ const StudioEnvironmentCard = observer(() => {
           min="0.0"
           max="3.0"
           step="0.1"
-          value={viewerStore.envIntensity}
-          onChange={e => viewerStore.setEnvIntensity(parseFloat(e.target.value))}
+          value={envIntensity}
+          onChange={e => {
+            if (envPlugin) {
+              envPlugin.intensity = parseFloat(e.target.value);
+            }
+          }}
         />
       </div>
 
@@ -52,8 +76,12 @@ const StudioEnvironmentCard = observer(() => {
           min="0"
           max="360"
           step="5"
-          value={Math.round((viewerStore.envRotation * 180) / Math.PI)}
-          onChange={e => viewerStore.setEnvRotation((parseFloat(e.target.value) * Math.PI) / 180)}
+          value={envRotationDeg}
+          onChange={e => {
+            if (envPlugin) {
+              envPlugin.rotation = (parseFloat(e.target.value) * Math.PI) / 180;
+            }
+          }}
         />
       </div>
 
@@ -64,13 +92,10 @@ const StudioEnvironmentCard = observer(() => {
           min="20"
           max="90"
           step="1"
-          value={viewerStore.cameraFov}
+          value={cameraFov}
           onChange={e => {
-            viewerStore.setCameraFov(parseInt(e.target.value));
-            const viewer = configStore.viewerInstance;
-            if (viewer && viewer.camera) {
-              viewer.camera.fov = parseInt(e.target.value);
-              viewer.camera.updateProjectionMatrix();
+            if (cameraPlugin) {
+              cameraPlugin.fov = parseInt(e.target.value, 10);
             }
           }}
         />
@@ -81,8 +106,12 @@ const StudioEnvironmentCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={viewerStore.autoRotate}
-            onChange={e => viewerStore.setAutoRotate(e.target.checked)}
+            checked={autoRotate}
+            onChange={e => {
+              if (orbitControlsPlugin) {
+                orbitControlsPlugin.autoRotate = e.target.checked;
+              }
+            }}
           />
           <span className="toggle-slider"></span>
         </label>
@@ -93,8 +122,12 @@ const StudioEnvironmentCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={viewerStore.showGrid}
-            onChange={e => viewerStore.setShowGrid(e.target.checked)}
+            checked={showGrid}
+            onChange={e => {
+              if (gridHelperPlugin) {
+                gridHelperPlugin.enabled = e.target.checked;
+              }
+            }}
           />
           <span className="toggle-slider"></span>
         </label>
@@ -104,6 +137,10 @@ const StudioEnvironmentCard = observer(() => {
 });
 
 const MaterialFinishCard = observer(() => {
+  const { boxPlugin } = useViewerPlugins();
+  const roughness = boxPlugin?.roughness ?? 0.5;
+  const metalness = boxPlugin?.metalness ?? 0.1;
+
   return (
     <div className="control-card">
       <div className="control-card-title">
@@ -119,40 +156,48 @@ const MaterialFinishCard = observer(() => {
         <button
           className="camera-btn"
           onClick={() => {
-            viewerStore.setSelectedMaterialRoughness(1.0);
-            viewerStore.setSelectedMaterialMetalness(0.0);
+            if (boxPlugin) {
+              boxPlugin.roughness = 1.0;
+              boxPlugin.metalness = 0.0;
+            }
           }}
-          style={{ fontSize: '11px', padding: '6px', background: (viewerStore.selectedMaterialRoughness === 1 && viewerStore.selectedMaterialMetalness === 0) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (viewerStore.selectedMaterialRoughness === 1 && viewerStore.selectedMaterialMetalness === 0) ? '#818cf8' : '' }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 1 && metalness === 0) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 1 && metalness === 0) ? '#818cf8' : '' }}
         >
           Matte Cardboard
         </button>
         <button
           className="camera-btn"
           onClick={() => {
-            viewerStore.setSelectedMaterialRoughness(0.2);
-            viewerStore.setSelectedMaterialMetalness(0.05);
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.2;
+              boxPlugin.metalness = 0.05;
+            }
           }}
-          style={{ fontSize: '11px', padding: '6px', background: (viewerStore.selectedMaterialRoughness === 0.2 && viewerStore.selectedMaterialMetalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (viewerStore.selectedMaterialRoughness === 0.2 && viewerStore.selectedMaterialMetalness === 0.05) ? '#818cf8' : '' }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.2 && metalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.2 && metalness === 0.05) ? '#818cf8' : '' }}
         >
           Glossy Coated
         </button>
         <button
           className="camera-btn"
           onClick={() => {
-            viewerStore.setSelectedMaterialRoughness(0.55);
-            viewerStore.setSelectedMaterialMetalness(0.05);
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.55;
+              boxPlugin.metalness = 0.05;
+            }
           }}
-          style={{ fontSize: '11px', padding: '6px', background: (viewerStore.selectedMaterialRoughness === 0.55 && viewerStore.selectedMaterialMetalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (viewerStore.selectedMaterialRoughness === 0.55 && viewerStore.selectedMaterialMetalness === 0.05) ? '#818cf8' : '' }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.55 && metalness === 0.05) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.55 && metalness === 0.05) ? '#818cf8' : '' }}
         >
           Satin Finish
         </button>
         <button
           className="camera-btn"
           onClick={() => {
-            viewerStore.setSelectedMaterialRoughness(0.25);
-            viewerStore.setSelectedMaterialMetalness(0.85);
+            if (boxPlugin) {
+              boxPlugin.roughness = 0.25;
+              boxPlugin.metalness = 0.85;
+            }
           }}
-          style={{ fontSize: '11px', padding: '6px', background: (viewerStore.selectedMaterialRoughness === 0.25 && viewerStore.selectedMaterialMetalness === 0.85) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (viewerStore.selectedMaterialRoughness === 0.25 && viewerStore.selectedMaterialMetalness === 0.85) ? '#818cf8' : '' }}
+          style={{ fontSize: '11px', padding: '6px', background: (roughness === 0.25 && metalness === 0.85) ? 'rgba(129, 140, 248, 0.15)' : '', borderColor: (roughness === 0.25 && metalness === 0.85) ? '#818cf8' : '' }}
         >
           Metallic Foil
         </button>
@@ -165,8 +210,12 @@ const MaterialFinishCard = observer(() => {
           min="0.0"
           max="1.0"
           step="0.05"
-          value={viewerStore.selectedMaterialRoughness}
-          onChange={e => viewerStore.setSelectedMaterialRoughness(parseFloat(e.target.value))}
+          value={roughness}
+          onChange={e => {
+            if (boxPlugin) {
+              boxPlugin.roughness = parseFloat(e.target.value);
+            }
+          }}
         />
       </div>
 
@@ -177,8 +226,12 @@ const MaterialFinishCard = observer(() => {
           min="0.0"
           max="1.0"
           step="0.05"
-          value={viewerStore.selectedMaterialMetalness}
-          onChange={e => viewerStore.setSelectedMaterialMetalness(parseFloat(e.target.value))}
+          value={metalness}
+          onChange={e => {
+            if (boxPlugin) {
+              boxPlugin.metalness = parseFloat(e.target.value);
+            }
+          }}
         />
       </div>
     </div>
@@ -186,6 +239,8 @@ const MaterialFinishCard = observer(() => {
 });
 
 const AdvancedShadersCard = observer(() => {
+  const { progressiveShadowPlugin, ssrPlugin, ssgiPlugin } = useViewerPlugins();
+
   return (
     <div className="control-card">
       <div className="control-card-title">
@@ -200,20 +255,28 @@ const AdvancedShadersCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={viewerStore.progressiveShadowEnabled}
-            onChange={e => viewerStore.setProgressiveShadowEnabled(e.target.checked)}
+            checked={progressiveShadowPlugin?.enabled ?? true}
+            onChange={e => {
+              if (progressiveShadowPlugin) {
+                progressiveShadowPlugin.enabled = e.target.checked;
+              }
+            }}
           />
           <span className="toggle-slider"></span>
         </label>
       </div>
-      
+
       <div className="toggle-switch-container">
         <span className="toggle-switch-label">Screen Space Reflections (SSR)</span>
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={viewerStore.ssrEnabled}
-            onChange={e => viewerStore.setSSREnabled(e.target.checked)}
+            checked={ssrPlugin?.enabled ?? false}
+            onChange={e => {
+              if (ssrPlugin) {
+                ssrPlugin.enabled = e.target.checked;
+              }
+            }}
           />
           <span className="toggle-slider"></span>
         </label>
@@ -224,8 +287,12 @@ const AdvancedShadersCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={viewerStore.ssgiEnabled}
-            onChange={e => viewerStore.setSsgiEnabled(e.target.checked)}
+            checked={ssgiPlugin?.enabled ?? false}
+            onChange={e => {
+              if (ssgiPlugin) {
+                ssgiPlugin.enabled = e.target.checked;
+              }
+            }}
           />
           <span className="toggle-slider"></span>
         </label>
@@ -235,6 +302,9 @@ const AdvancedShadersCard = observer(() => {
 });
 
 const ViewportBackgroundsCard = observer(() => {
+  const { envPlugin } = useViewerPlugins();
+  const backgroundColor = envPlugin?.backgroundColor ?? '#ffffff';
+
   const backdrops = [
     { name: 'Dark Space', color: '#0a0b0d' },
     { name: 'Slate Gray', color: '#1f2937' },
@@ -255,9 +325,14 @@ const ViewportBackgroundsCard = observer(() => {
         {backdrops.map(bd => (
           <div
             key={bd.name}
-            className={`color-swatch-item ${viewerStore.backgroundColor === bd.color ? 'active' : ''}`}
+            className={`color-swatch-item ${backgroundColor === bd.color ? 'active' : ''}`}
             style={{ backgroundColor: bd.color === 'transparent' ? '#2d3748' : bd.color }}
-            onClick={() => viewerStore.setBackgroundColor(bd.color)}
+            onClick={() => {
+              if (envPlugin) {
+                envPlugin.useEnvAsBackground = false;
+                envPlugin.backgroundColor = bd.color;
+              }
+            }}
             title={bd.name}
           >
             {bd.color === 'transparent' && (
@@ -271,16 +346,14 @@ const ViewportBackgroundsCard = observer(() => {
 });
 
 const CameraViewportsCard = observer(() => {
+  const { orbitControlsPlugin } = useViewerPlugins();
+
   const snapCamera = (view: 'reset' | 'X' | '-X' | 'Y' | '-Y' | 'Z' | '-Z') => {
-    const viewer = configStore.viewerInstance;
-    if (!viewer) return;
-    const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
-    if (controlsPlugin) {
-      if (view === 'reset') {
-        controlsPlugin.resetView();
-      } else {
-        controlsPlugin.setView(view);
-      }
+    if (!orbitControlsPlugin) return;
+    if (view === 'reset') {
+      orbitControlsPlugin.resetView();
+    } else {
+      orbitControlsPlugin.setView(view);
     }
   };
 

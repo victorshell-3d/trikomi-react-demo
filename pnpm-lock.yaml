@@ -177,8 +177,8 @@ importers:
   apps/box-configurator:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz(react@19.2.7)
       konva:
         specifier: ^10.3.0
         version: 10.3.0
@@ -1249,6 +1249,12 @@ packages:
   '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz':
     resolution: {integrity: sha512-tHBnnvQSUvHLxb272n9akBdCLUs0sGixb/nvVuvnbnOjy0Uxlb1cPI8LFYOvSI4YkN6cSmhOwe+f9bcAyUMY4g==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz}
     version: 1.0.6-dev.1794463203744
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+
+  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz':
+    resolution: {integrity: sha512-YvbrBspo8w/fKb/xYvH6fRDplNb7DXAJOracGnTzhrfr9RiiDSZtnhG9/8wFykOxGwkdab/e/XJIcQ/+ckGlJA==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz}
+    version: 1.0.6-dev.1797166532620
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -3798,6 +3804,16 @@ snapshots:
       react: 19.2.7
 
   '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)':
+    dependencies:
+      '@jitl/quickjs-wasmfile-release-sync': 0.30.0
+      '@mediapipe/tasks-vision': 0.10.35
+      mobx: 6.16.1
+      pca-js: 2.0.6
+      quickjs-emscripten: 0.30.0
+      react: 19.2.7
+      three: 0.184.0
+
+  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz(react@19.2.7)':
     dependencies:
       '@jitl/quickjs-wasmfile-release-sync': 0.30.0
       '@mediapipe/tasks-vision': 0.10.35

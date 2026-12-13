@@ -15,10 +15,12 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
-    "baseUrl": ".",
     "paths": {
       "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
-      "@trikomi/core/*": ["../../../trikomi/packages/core/src/*"]
+      "@trikomi/core/box": ["../../../trikomi/packages/box/src/index.ts"],
+      "@trikomi/core/*": ["../../../trikomi/packages/core/src/*"],
+      "@runtime-sdk/core": ["../../../trikomi-runtime/packages/core/src/index.ts"],
+      "three": ["../../node_modules/@types/three"]
     }
   },
   "include": ["src"]

@@ -1,12 +1,29 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import * as THREE from 'three/webgpu';
-import { ThreeViewer, OrbitControlsPlugin, EnvironmentPlugin, ExportPlugin, SSRPlugin, SSGIPlugin, ProgressiveShadowPlugin, viewerStore, GridHelperPlugin, FloorPlugin, CenterModelPlugin } from '@trikomi/core';
+import {
+  ThreeViewer,
+  OrbitControlsPlugin,
+  CameraPlugin,
+  EnvironmentPlugin,
+  ExportPlugin,
+  SSRPlugin,
+  SSGIPlugin,
+  ProgressiveShadowPlugin,
+  GridHelperPlugin,
+  FloorPlugin,
+  CenterModelPlugin,
+  useViewerStore,
+} from '@trikomi/core';
+import { BoxPlugin } from '@trikomi/core/box';
 import { configStore } from '../store/ConfigStore';
-import { BoxBuilder } from '@trikomi/core/box';
-import { reaction } from 'mobx';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
+  const { gridHelperPlugin, envPlugin, exportPlugin } = useViewerPlugins();
+  const showGrid = gridHelperPlugin?.enabled ?? false;
+  const useEnvAsBackground = envPlugin?.useEnvAsBackground ?? false;
+
   return (
     <div
       style={{
@@ -108,12 +125,16 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 
       {/* Toggle Grid Button */}
       <button
-        onClick={() => viewerStore.setShowGrid(!viewerStore.showGrid)}
+        onClick={() => {
+          if (gridHelperPlugin) {
+            gridHelperPlugin.enabled = !gridHelperPlugin.enabled;
+          }
+        }}
         title="Toggle Grid"
         style={{
-          background: viewerStore.showGrid ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (viewerStore.showGrid ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: viewerStore.showGrid ? '#a5b4fc' : 'var(--color-text-muted)',
+          background: showGrid ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (showGrid ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: showGrid ? '#a5b4fc' : 'var(--color-text-muted)',
           padding: '6px',
           borderRadius: '50%',
           cursor: 'pointer',
@@ -133,17 +154,18 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
       {/* Toggle Environment / Transparent Background Button */}
       <button
         onClick={() => {
-          const nextUseEnvBg = !viewerStore.useEnvAsBackground;
-          viewerStore.setUseEnvAsBackground(nextUseEnvBg);
+          if (!envPlugin) return;
+          const nextUseEnvBg = !envPlugin.useEnvAsBackground;
+          envPlugin.useEnvAsBackground = nextUseEnvBg;
           if (!nextUseEnvBg) {
-            viewerStore.setBackgroundColor('transparent');
+            envPlugin.backgroundColor = 'transparent';
           }
         }}
         title="Toggle Environment Background"
         style={{
-          background: viewerStore.useEnvAsBackground ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (viewerStore.useEnvAsBackground ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: viewerStore.useEnvAsBackground ? '#a5b4fc' : 'var(--color-text-muted)',
+          background: useEnvAsBackground ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (useEnvAsBackground ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: useEnvAsBackground ? '#a5b4fc' : 'var(--color-text-muted)',
           padding: '6px',
           borderRadius: '50%',
           cursor: 'pointer',
@@ -164,7 +186,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 
       {/* Take Screenshot (PNG) */}
       <button
-        onClick={() => configStore.export3DSnapshot()}
+        onClick={() => exportPlugin?.takeScreenshot()}
         title="Take PNG Screenshot"
         style={{
           background: 'rgba(34, 197, 94, 0.15)',
@@ -190,7 +212,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 
       {/* Export GLB */}
       <button
-        onClick={() => configStore.export3DGLTF()}
+        onClick={() => exportPlugin?.exportGLTF()}
         title="Export GLB Model"
         style={{
           background: 'rgba(255, 255, 255, 0.05)',
@@ -217,34 +239,34 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
   );
 });
 
-export const ThreeCanvas = observer(({ }: {}) => {
+export const ThreeCanvas = observer(() => {
+  const viewerStore = useViewerStore();
   const containerRef = useRef<HTMLDivElement>(null);
-  const viewerRef = useRef<ThreeViewer | null>(null);
-  const builderRef = useRef<BoxBuilder | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
+    let disposed = false;
+    const loadedTextures: THREE.Texture[] = [];
 
-    // 1. Use the shared global Viewer Store
-    const engineStore = viewerStore;
-    // engineStore.backgroundColor = '#ffffff'; // Default to white
-    engineStore.floorTransparent = true;     // Transparent shadow-receiving floor by default
-    engineStore.showEnvironment = true;
-
-    // 2. Initialize Viewer
+    // 1. Initialize Viewer
     const assetBaseUrl = import.meta.env.PROD ? '../assets/' : '/packages/core/dist/assets/';
-    const viewer = new ThreeViewer(containerRef.current, engineStore, { 
+    const viewer = new ThreeViewer(containerRef.current, viewerStore, {
       assetBaseUrl,
       onAuthorized: () => {
         const envPlugin = new EnvironmentPlugin(false);
+        envPlugin.useEnvAsBackground = true;
         viewer.addPlugin(envPlugin);
         const envLoader = new THREE.TextureLoader();
         envLoader.load(`${import.meta.env.BASE_URL}environments/studio-env.jpg`, (texture) => {
+          if (disposed) {
+            texture.dispose();
+            return;
+          }
           texture.mapping = THREE.EquirectangularReflectionMapping;
           texture.colorSpace = THREE.SRGBColorSpace;
+          loadedTextures.push(texture);
           envPlugin.changeMap(texture, true, false);
         });
-        engineStore.useEnvAsBackground=true;
         viewer.addPlugin(new ExportPlugin());
         viewer.addPlugin(new SSRPlugin());
         viewer.addPlugin(new SSGIPlugin());
@@ -260,48 +282,14 @@ export const ThreeCanvas = observer(({ }: {}) => {
     if (orbitPlugin.controls) {
       orbitPlugin.controls.maxDistance = 80;
     }
+    viewer.addPlugin(new CameraPlugin());
     viewer.addPlugin(new GridHelperPlugin());
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
+    viewer.addPlugin(new BoxPlugin(configStore));
 
-    // 3. Initialize Box Builder
-    const builder = new BoxBuilder(configStore);
-    builder.update(); // Initial build
-    viewer.scene.add(builder.root);
-
-    viewerRef.current = viewer;
-    builderRef.current = builder;
-
+    // Assign viewerStore.viewer after all addPlugin() calls complete
+    viewerStore.viewer = viewer;
     configStore.setViewerInstance(viewer);
-
-    // React to store changes to update box geometry and folding
-    const disposeStoreReaction = reaction(
-      () => ({
-        unfoldProgress: configStore.unfoldProgress,
-        textureCanvas: configStore.textureCanvas,
-        tree: JSON.stringify(configStore.rootNode),
-        layout: JSON.stringify(configStore.flattenedLayout),
-        templates: JSON.stringify(configStore.templates),
-        roughness: viewerStore.selectedMaterialRoughness,
-        metalness: viewerStore.selectedMaterialMetalness
-      }),
-      () => {
-        builder.update();
-        const centerPlugin = viewer.getPlugin(CenterModelPlugin);
-        if (centerPlugin) {
-          centerPlugin.center(builder.root);
-        }
-      },
-      { fireImmediately: true }
-    );
-
-    // Box Configurator specific: adjust shadow contrast based on floor transparency
-    const disposeShadowReaction = reaction(
-      () => viewerStore.floorTransparent,
-      (isTransparent) => {
-        viewerStore.setProgressiveShadowContrast(isTransparent ? 3.5 : 1.6);
-      },
-      { fireImmediately: true }
-    );
 
     // Initial camera position
     viewer.camera.position.set(3, 3, 5);
@@ -312,25 +300,23 @@ export const ThreeCanvas = observer(({ }: {}) => {
         viewer.handleResize();
       }
     });
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
-    }
+    resizeObserver.observe(containerRef.current);
 
     return () => {
+      disposed = true;
       resizeObserver.disconnect();
+      loadedTextures.forEach((t) => t.dispose());
       if (window.__THREE_VIEWER_INSTANCE__ === viewer) {
         window.__THREE_VIEWER_INSTANCE__ = undefined;
       }
       configStore.setViewerInstance(null);
-      disposeStoreReaction();
-      disposeShadowReaction();
-      viewer.scene.remove(builder.root);
+      viewerStore.viewer = null;
       viewer.dispose();
     };
-  }, []);
+  }, [viewerStore]);
 
   const handleZoom = (factor: number) => {
-    const viewer = viewerRef.current;
+    const viewer = viewerStore.viewer;
     if (!viewer) return;
     const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
     const controls = orbitPlugin?.controls;
@@ -344,22 +330,20 @@ export const ThreeCanvas = observer(({ }: {}) => {
   };
 
   const handleRecenterCamera = () => {
-    const viewer = viewerRef.current;
-    const builder = builderRef.current;
-    if (!viewer || !builder) return;
+    const viewer = viewerStore.viewer;
+    const boxPlugin = viewer?.getPlugin(BoxPlugin);
+    if (!viewer || !boxPlugin) return;
 
     const centerPlugin = viewer.getPlugin(CenterModelPlugin);
     if (centerPlugin) {
-      // Re-trigger centering to ensure everything is aligned
-      centerPlugin.center(builder.root);
+      centerPlugin.center(boxPlugin.builder.root);
     }
 
-    const postBox = new THREE.Box3().setFromObject(builder.root);
+    const postBox = new THREE.Box3().setFromObject(boxPlugin.builder.root);
     if (!postBox.isEmpty()) {
       const postCenter = new THREE.Vector3();
       postBox.getCenter(postCenter);
 
-      // Position camera at an offset from the center of the box
       viewer.camera.position.copy(postCenter).add(new THREE.Vector3(3, 3, 5));
 
       const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
@@ -371,7 +355,6 @@ export const ThreeCanvas = observer(({ }: {}) => {
         viewer.camera.lookAt(postCenter);
       }
     } else {
-      // Fallback if bounding box is not computed
       viewer.camera.position.set(3, 3, 5);
       viewer.camera.lookAt(0, 0, 0);
     }
