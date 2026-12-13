@@ -421,7 +421,7 @@ const MaterialFinishCard = observer(() => {
           type="range"
           min="0.0"
           max="1.0"
-          step="0.05"
+          step="any"
           value={roughness}
           onChange={e => {
             if (boxPlugin) {
@@ -437,7 +437,7 @@ const MaterialFinishCard = observer(() => {
           type="range"
           min="0.0"
           max="1.0"
-          step="0.05"
+          step="any"
           value={metalness}
           onChange={e => {
             if (boxPlugin) {

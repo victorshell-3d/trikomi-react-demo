@@ -336,7 +336,7 @@ export const ThreeCanvas = observer(() => {
           texture.mapping = THREE.EquirectangularReflectionMapping;
           texture.colorSpace = THREE.SRGBColorSpace;
           loadedTextures.push(texture);
-          envPlugin.changeMap(texture, true, false);
+          envPlugin.changeMap(texture, true, true);
         });
         viewer.addPlugin(new ExportPlugin());
         viewer.addPlugin(new SSRPlugin());

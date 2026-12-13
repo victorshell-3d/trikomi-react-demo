@@ -314,24 +314,20 @@ export const Editor2D = observer(() => {
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const disposer = reaction(
-      () => {
-        const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
-        return [
-          configStore.designElements.map((el) => ({ ...el })),
-          JSON.stringify(configStore.rootNode),
-          JSON.stringify(configStore.flattenedLayout),
-          JSON.stringify(configStore.templates),
-          JSON.stringify(configStore.layoutBounds),
-          configStore.activePattern,
-          boxPlugin?.roughness ?? 0.5,
-          boxPlugin?.metalness ?? 0.1,
-        ];
-      },
+      () => [
+        configStore.designElements.map((el) => ({ ...el })),
+        JSON.stringify(configStore.rootNode),
+        JSON.stringify(configStore.flattenedLayout),
+        JSON.stringify(configStore.templates),
+        JSON.stringify(configStore.layoutBounds),
+        configStore.activePattern,
+      ],
       () => {
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
           const b = configStore.layoutBounds;
           if (b.width > 0 && b.height > 0) {
+            const t0 = performance.now();
             const ovs = buildOverlays(null, false);
             const atlas = renderTextureAtlas({
               width: b.width,
@@ -340,22 +336,55 @@ export const Editor2D = observer(() => {
               overlays: ovs,
               backgroundColor: '#1a1d24',
             });
+            console.log(`[Perf] Editor2D.renderTextureAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
             configStore.setTextureCanvas(atlas);
+          }
+        }, 120);
+      },
+      { fireImmediately: true }
+    );
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      disposer();
+    };
+  }, []);
 
-            const hasSpecialFinish = ovs.some((o) => o.finish && o.finish !== 'standard');
-            if (hasSpecialFinish) {
-              const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
-              const { roughnessCanvas, metalnessCanvas, normalCanvas } = renderFinishAtlas({
-                width: b.width,
-                height: b.height,
-                overlays: ovs,
-                baseRoughness: boxPlugin?.roughness ?? 0.5,
-                baseMetalness: boxPlugin?.metalness ?? 0.1,
-              });
-              configStore.setFinishCanvases(roughnessCanvas, metalnessCanvas, normalCanvas);
-            } else {
-              configStore.setFinishCanvases(null, null, null);
-            }
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const disposer = reaction(
+      () => {
+        const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
+        const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
+        return [
+          hasSpecial,
+          hasSpecial ? configStore.designElements.map((el) => `${el.id}:${el.finish}:${el.x}:${el.y}:${el.width}:${el.height}:${el.rotation}`).join('|') : '',
+          JSON.stringify(configStore.layoutBounds),
+          hasSpecial ? (boxPlugin?.roughness ?? 0.5) : 0,
+          hasSpecial ? (boxPlugin?.metalness ?? 0.1) : 0,
+        ];
+      },
+      () => {
+        const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
+        if (!hasSpecial) {
+          configStore.setFinishCanvases(null, null, null);
+          return;
+        }
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          const b = configStore.layoutBounds;
+          if (b.width > 0 && b.height > 0) {
+            const t0 = performance.now();
+            const ovs = buildOverlays(null, false);
+            const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
+            const { roughnessCanvas, metalnessCanvas, normalCanvas } = renderFinishAtlas({
+              width: b.width,
+              height: b.height,
+              overlays: ovs,
+              baseRoughness: boxPlugin?.roughness ?? 0.5,
+              baseMetalness: boxPlugin?.metalness ?? 0.1,
+            });
+            console.log(`[Perf] Editor2D.renderFinishAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
+            configStore.setFinishCanvases(roughnessCanvas, metalnessCanvas, normalCanvas);
           }
         }, 120);
       },
