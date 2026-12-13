@@ -1,8 +1,11 @@
 import { observer } from "mobx-react-lite";
 import store, { keyFrames } from "./Store";
 import { recordBlendshapesToCSV } from "./Recorder";
+import { useViewerPlugins } from "./hooks/useViewerPlugins";
 
 const Controls = observer(() => {
+    const { faceMocapPlugin } = useViewerPlugins();
+
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', alignItems: 'flex-start' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.9rem' }}>
@@ -27,8 +30,12 @@ const Controls = observer(() => {
                 <input 
                     type="checkbox" 
                     className="premium-checkbox"
-                    checked={store.grid} 
-                    onChange={e => store.grid = e.target.checked} 
+                    checked={faceMocapPlugin?.debugGrid ?? false} 
+                    onChange={e => {
+                        if (faceMocapPlugin) {
+                            faceMocapPlugin.debugGrid = e.target.checked;
+                        }
+                    }} 
                 />
                 Show Grid
             </label>
@@ -36,7 +43,7 @@ const Controls = observer(() => {
                 className={`premium-btn ${store.recording ? 'danger' : 'accent'}`}
                 style={{ width: '100%' }}
                 onClick={recordBlendshapesToCSV} 
-                disabled={!store.tracking}
+                disabled={!faceMocapPlugin?.isTracking}
             >
                 {store.recording ? 'Stop Recording' : 'Record'}
             </button>

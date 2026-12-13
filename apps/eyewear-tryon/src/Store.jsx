@@ -5,26 +5,12 @@ import { observable } from "mobx";
 const store = observable({
     camera: undefined,
     cameras: [],
-    runningMode: 'VIDEO',
     canvasElement: undefined,
-    grid: false,
-    tracking: false,
     mirror: true,
-    loaded: false,
-    naturalLighting: true,
     modelIndex: 0,
-    // Dynamic Configurator State
-    glassConfigs: {
-        meshes: [],
-        materials: []
-    },
-    meshVisibility: {},
-    materialProps: {},
-    lipstick: false,
-    lipstickColor: '#ff0055',
-    lipstickOpacity: 0.6,
     showOccluderWireframe: false,
     showDummyGlasses: false,
+    recording: undefined,
 
     fetchCameras() {
         if (navigator.mediaDevices) {

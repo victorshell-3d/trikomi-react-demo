@@ -2,10 +2,8 @@
 import _React, { useEffect, useRef } from 'react';
 import { autorun } from 'mobx';
 import * as THREE from 'three/webgpu';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import store from "./Store";
-import { ThreeViewer, viewerStore, GLTFPlugin, StatsPlugin } from '@trikomi/core';
+import { ThreeViewer, useViewerStore, GLTFPlugin, StatsPlugin } from '@trikomi/core';
 import { EyewearPlugin } from '@trikomi/core/eyewear';
 import { FaceMocapPlugin } from '@trikomi/core/face-mocap';
 const glassesUrl = `${import.meta.env.BASE_URL}models/glasses1.glb`;
@@ -26,73 +24,26 @@ export const AVAILABLE_MODELS = [
     { name: 'Hexagonal', url: glasses6Url, thumb: `${import.meta.env.BASE_URL}thumbs/glasses6.png`, scale: 0.3 }
 ];
 
-import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
-
 const wasmBase = `${import.meta.env.BASE_URL}assets/wasm`.replace(/\/+/g, '/').replace(':/', '://');
 const modelTaskPath = `${import.meta.env.BASE_URL}ml/face_landmarker.task`.replace(/\/+/g, '/').replace(':/', '://');
 
-export const mocapPlugin = new FaceMocapPlugin(wasmBase);
-mocapPlugin.smoothStep = 0.5; // Ensure smoothStep is defined for lerping
-
-// Override initFaceLandmarker to dynamically support base URL pathing and GPU-to-CPU fallback
-mocapPlugin.initFaceLandmarker = async function () {
-    try {
-        const filesetResolver = await FilesetResolver.forVisionTasks(wasmBase);
-        let landmarker;
-        try {
-            landmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-                baseOptions: {
-                    modelAssetPath: modelTaskPath,
-                    delegate: 'GPU'
-                },
-                outputFacialTransformationMatrixes: true,
-                outputFaceBlendshapes: true,
-                runningMode: 'VIDEO',
-                numFaces: 1
-            });
-        } catch (gpuErr) {
-            console.warn('[FaceMocapPlugin] GPU delegate failed, falling back to CPU:', gpuErr);
-            landmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-                baseOptions: {
-                    modelAssetPath: modelTaskPath,
-                    delegate: 'CPU'
-                },
-                outputFacialTransformationMatrixes: true,
-                outputFaceBlendshapes: true,
-                runningMode: 'VIDEO',
-                numFaces: 1
-            });
-        }
-        this.faceLandmarker = landmarker;
-        this.isLoaded = true;
-    } catch (err) {
-        console.error('[FaceMocapPlugin] Failed to initialize FaceLandmarker:', err);
-    }
-};
-
 const ThreeD = () => {
+    const viewerStore = useViewerStore();
     const mountRef = useRef(null);
     const viewerRef = useRef(null);
 
     useEffect(() => {
-        let syncInterval;
         let videoAutorun;
         let modelIndexAutorun;
-        let configAutorun;
 
         try {
             if (!mountRef.current) return;
 
             // 1. Initialize ThreeViewer from @trikomi/core
-            const viewer = new ThreeViewer(mountRef.current, viewerStore, {
-                onAuthorized: () => {
-                    // 3. Setup Core FaceMocapPlugin
-                    viewer.addPlugin(mocapPlugin);
-                }
-            });
+            const viewer = new ThreeViewer(mountRef.current, viewerStore);
             viewerRef.current = viewer;
 
-            // 2. Ensure GLTFPlugin and EyewearPlugin are attached
+            // 2. Attach core & domain plugins
             if (!viewer.getPlugin(GLTFPlugin)) {
                 viewer.addPlugin(new GLTFPlugin());
             }
@@ -101,10 +52,21 @@ const ThreeD = () => {
                 eyewearPlugin = new EyewearPlugin();
                 viewer.addPlugin(eyewearPlugin);
             }
-            if (!viewer.getPlugin(StatsPlugin)) {
-                viewer.addPlugin(new StatsPlugin());
-                viewerStore.setShowStats(true);
+            let statsPlugin = viewer.getPlugin(StatsPlugin);
+            if (!statsPlugin) {
+                statsPlugin = new StatsPlugin();
+                viewer.addPlugin(statsPlugin);
             }
+            statsPlugin.showStats = true;
+
+            const mocapPlugin = new FaceMocapPlugin(wasmBase, modelTaskPath);
+            mocapPlugin.smoothStep = 0.5;
+            mocapPlugin.enableNaturalLighting = true;
+            mocapPlugin.activeModelId = 'glasses';
+            viewer.addPlugin(mocapPlugin);
+
+            // Expose viewer to MobX store only after all plugins are attached
+            viewerStore.viewer = viewer;
 
             // Preload Synthetic Map for the core plugin to use
             const texLoader = new THREE.TextureLoader();
@@ -265,12 +227,6 @@ const ThreeD = () => {
                 if (store.canvasElement && store.canvasElement !== mocapPlugin.debugCanvas) {
                     mocapPlugin.setDebugCanvas(store.canvasElement);
                 }
-                mocapPlugin.debugGrid = store.grid;
-                mocapPlugin.enableNaturalLighting = store.naturalLighting;
-                mocapPlugin.lipstickVisible = store.lipstick;
-                if (store.lipstickColor) mocapPlugin.lipstickColor = store.lipstickColor;
-                if (store.lipstickOpacity !== undefined) mocapPlugin.lipstickOpacity = store.lipstickOpacity;
-                mocapPlugin.activeModelId = 'glasses';
 
                 // Occlusion: cranialOccluderMesh is the SOLE active occluder
                 // faceOccluderMesh is reference only (visible strictly when showOccluderWireframe is on)
@@ -290,10 +246,8 @@ const ThreeD = () => {
                 dummyGlasses.visible = !!store.showDummyGlasses;
 
                 // Fix mirrored stats
-                const statsPlugin = viewer.getPlugin(StatsPlugin);
                 if (statsPlugin && statsPlugin.stats && statsPlugin.stats.dom) {
                     statsPlugin.stats.dom.style.transform = store.mirror ? 'scaleX(-1)' : 'none';
-                    // Need to reset left/right since the container itself is flipped visually
                     if (store.mirror) {
                         statsPlugin.stats.dom.style.left = 'auto';
                         statsPlugin.stats.dom.style.right = '24px';
@@ -303,13 +257,6 @@ const ThreeD = () => {
                     }
                 }
             });
-
-            // Sync loaded state back to UI store
-            syncInterval = setInterval(() => {
-                if (store.loaded !== mocapPlugin.isLoaded) {
-                    store.loaded = mocapPlugin.isLoaded;
-                }
-            }, 100);
 
             // 5. Load Real Eyewear Models aligned with locked front-face bounding box
             let activeLoadId = 0;
@@ -321,84 +268,6 @@ const ThreeD = () => {
                     const glassesNode = await eyewearPlugin.loadModel(modelDef.url);
                     if (loadId !== activeLoadId) return;
 
-                    if (configAutorun) {
-                        configAutorun();
-                        configAutorun = null;
-                    }
-
-                    // Extract parts from the plugin's strongly typed EyewearMeshNodes
-                    const meshNodes = eyewearPlugin.meshNodes;
-                    const frameNodes = eyewearPlugin.frameNodes;
-                    const lensNodes = eyewearPlugin.lensNodes;
-
-                    const extractedMatNames = [];
-                    if (frameNodes.length > 0) extractedMatNames.push('Frame');
-                    if (lensNodes.length > 0) extractedMatNames.push('Lens');
-
-                    store.glassConfigs = {
-                        meshes: meshNodes.map(m => m.name),
-                        materials: extractedMatNames
-                    };
-
-                    const newVisibility = {};
-                    meshNodes.forEach(m => {
-                        newVisibility[m.name] = m.visible;
-                    });
-                    store.meshVisibility = newVisibility;
-
-                    const newProps = {};
-                    if (frameNodes.length > 0) {
-                        const firstFrameMat = frameNodes[0].eyewearMaterial;
-                        newProps['Frame'] = {
-                            color: firstFrameMat.color,
-                            opacity: firstFrameMat.opacity,
-                            metalness: firstFrameMat.metalness,
-                            roughness: firstFrameMat.roughness,
-                            transparent: firstFrameMat.transparent,
-                        };
-                    }
-                    if (lensNodes.length > 0) {
-                        const firstLensMat = lensNodes[0].eyewearMaterial;
-                        newProps['Lens'] = {
-                            color: firstLensMat.color,
-                            opacity: firstLensMat.opacity,
-                            metalness: firstLensMat.metalness,
-                            roughness: firstLensMat.roughness,
-                            transparent: firstLensMat.transparent,
-                        };
-                    }
-                    store.materialProps = newProps;
-
-                    // Bind reactive updates via EyewearPlugin APIs
-                    configAutorun = autorun(() => {
-                        // Visibility sync
-                        meshNodes.forEach(meshNode => {
-                            if (store.meshVisibility[meshNode.name] !== undefined) {
-                                meshNode.visible = store.meshVisibility[meshNode.name];
-                            }
-                        });
-
-                        // Frame material sync
-                        if (store.materialProps['Frame']) {
-                            const fp = store.materialProps['Frame'];
-                            eyewearPlugin.setFrameColor(fp.color, {
-                                roughness: fp.roughness,
-                                metalness: fp.metalness,
-                                opacity: fp.opacity
-                            });
-                        }
-
-                        // Lens material sync
-                        if (store.materialProps['Lens']) {
-                            const lp = store.materialProps['Lens'];
-                            eyewearPlugin.setLensColor(lp.color, {
-                                opacity: lp.opacity,
-                                roughness: lp.roughness,
-                                metalness: lp.metalness
-                            });
-                        }
-                    });
-
                     // Register with mocap plugin using native Object3D root
                     glassesNode.nativeObject.add(dummyGlasses);
                     glassesNode.nativeObject.add(cranialOccluderMesh);
@@ -409,8 +278,6 @@ const ThreeD = () => {
                         scale: 1,
                         hasMorphTargets: false
                     });
-
-                    store.avatar = 'glasses';
                 } catch (e) {
                     console.error("Failed to load glasses model:", e);
                 }
@@ -428,11 +295,10 @@ const ThreeD = () => {
             resizeObserver.observe(mountRef.current);
 
             return () => {
-                if (syncInterval) clearInterval(syncInterval);
                 if (videoAutorun) videoAutorun();
                 if (modelIndexAutorun) modelIndexAutorun();
-                if (configAutorun) configAutorun();
                 resizeObserver.disconnect();
+                viewerStore.viewer = null;
                 if (viewerRef.current) {
                     viewerRef.current.dispose();
                 }
