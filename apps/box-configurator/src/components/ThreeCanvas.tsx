@@ -19,6 +19,13 @@ import { BoxPlugin } from '@trikomi/core/box';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
+declare global {
+  interface Window {
+    __BOX_CONFIG_STORE__?: typeof configStore;
+    __THREE__?: typeof THREE;
+  }
+}
+
 const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
   const { viewer, gridHelperPlugin, envPlugin, exportPlugin, boxPlugin } = useViewerPlugins();
   const activeEnvPlugin = envPlugin ?? viewer?.getPlugin(EnvironmentPlugin) ?? null;
@@ -346,6 +353,8 @@ export const ThreeCanvas = observer(() => {
       }
     });
     window.__THREE_VIEWER_INSTANCE__ = viewer;
+    window.__BOX_CONFIG_STORE__ = configStore;
+    window.__THREE__ = THREE;
 
     // 2. Add Free Plugins
     const orbitPlugin = new OrbitControlsPlugin();
@@ -362,8 +371,8 @@ export const ThreeCanvas = observer(() => {
     viewerStore.viewer = viewer;
     configStore.setViewerInstance(viewer);
 
-    // Initial camera position
-    viewer.camera.position.set(3, 3, 5);
+    // Initial camera position (facing -Z front & -X side)
+    viewer.camera.position.set(-3, 3, -5);
     viewer.camera.lookAt(0, 0, 0);
 
     const resizeObserver = new ResizeObserver(() => {
@@ -415,7 +424,7 @@ export const ThreeCanvas = observer(() => {
       const postCenter = new THREE.Vector3();
       postBox.getCenter(postCenter);
 
-      viewer.camera.position.copy(postCenter).add(new THREE.Vector3(3, 3, 5));
+      viewer.camera.position.copy(postCenter).add(new THREE.Vector3(-3, 3, -5));
 
       const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
       const controls = orbitPlugin?.controls;
@@ -426,7 +435,7 @@ export const ThreeCanvas = observer(() => {
         viewer.camera.lookAt(postCenter);
       }
     } else {
-      viewer.camera.position.set(3, 3, 5);
+      viewer.camera.position.set(-3, 3, -5);
       viewer.camera.lookAt(0, 0, 0);
     }
   };

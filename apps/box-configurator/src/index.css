@@ -770,7 +770,8 @@ button.primary-btn:hover {
 .landing-card-preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 6px;
   transition: transform 0.3s ease;
 }
 
