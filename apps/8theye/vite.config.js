@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import fs from 'fs'
 import path from 'path'
 
 // https://vite.dev/config/
@@ -36,7 +37,7 @@ export default defineConfig(({ command }) => {
     '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
     '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
     '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
-    '@runtime-sdk/core': path.resolve(__dirname, '../../../../trikomi-runtime/packages/core/src/index.ts'),
+    '@runtime-sdk/core': path.resolve(__dirname, '../../../trikomi-runtime/packages/core/src/index.ts'),
     '@trikomi/8theye': path.resolve(__dirname, '../../../trikomi/packages/8theye/src/index.ts')
   } : {};
 
@@ -49,7 +50,11 @@ export default defineConfig(({ command }) => {
     },
     
     resolve: {
-      alias: dynamicAlias
+      alias: dynamicAlias,
+      dedupe: ['three', 'mobx']
+    },
+    optimizeDeps: {
+      exclude: ['@trikomi/core', '@trikomi/core/8thwall', '@trikomi/core/eyewear']
     },
     plugins: [react(), basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],

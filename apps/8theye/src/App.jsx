@@ -2,56 +2,76 @@ import React, { useEffect, useRef } from 'react';
 import { autorun } from 'mobx';
 import store from './Store';
 import MediaSelector, { AVAILABLE_MODELS } from './MediaSelector';
+import { EyewearPlugin } from '@trikomi/core/eyewear';
 import { EighthWallSDK } from '@trikomi/core/8thwall';
-import { ThreeViewer, viewerStore } from '@trikomi/core';
+import { ThreeViewer, GLTFPlugin, useViewerStore } from '@trikomi/core';
 import './index.css';
 
 const App = () => {
+    const viewerStore = useViewerStore();
     const viewerMountRef = useRef(null);
 
     useEffect(() => {
-        store.isArActive = true;
-        let viewer;
-        if (viewerMountRef.current) {
-            viewer = new ThreeViewer(viewerMountRef.current, viewerStore);
-            viewerStore.setBackgroundColor('transparent');
-            if (typeof viewer.pause === 'function') {
-                viewer.pause();
-            }
+        if (!viewerMountRef.current) return;
+
+        viewerStore.setIsArActive(true);
+        viewerStore.setBackgroundColor('transparent');
+
+        const viewer = new ThreeViewer(viewerMountRef.current, viewerStore);
+        if (typeof viewer.pause === 'function') {
+            viewer.pause();
         }
 
+        if (!viewer.getPlugin(GLTFPlugin)) {
+            viewer.addPlugin(new GLTFPlugin());
+        }
+        const eyewearPlugin = new EyewearPlugin();
+        viewer.addPlugin(eyewearPlugin);
+
         const occluderUrl = (import.meta.env.BASE_URL + 'models/head-occluder.glb').replace('//', '/');
-        const sdk = new EighthWallSDK(store, AVAILABLE_MODELS, viewer, occluderUrl);
+        const eighthWallSdk = new EighthWallSDK(occluderUrl);
+        viewer.addPlugin(eighthWallSdk);
+
+        viewerStore.viewer = viewer;
+
+        let activeLoadId = 0;
+        const loadEyewear = async (index) => {
+            const loadId = ++activeLoadId;
+            const modelDef = AVAILABLE_MODELS[index];
+            if (!modelDef) return;
+            try {
+                const glassesNode = await eyewearPlugin.loadModel(modelDef.url, { alignToFace: false });
+                if (loadId !== activeLoadId) return;
+                eighthWallSdk.registerModel(glassesNode.nativeObject);
+            } catch (err) {
+                console.error('Failed to load eyewear model:', err);
+            }
+        };
 
         const waitForXR8 = setInterval(() => {
             if (window.XR8) {
                 clearInterval(waitForXR8);
-                sdk.initialize().then(() => {
-                    sdk.changeModel(store.modelIndex);
+                eighthWallSdk.initialize().then(() => {
+                    loadEyewear(store.modelIndex);
                 });
             }
         }, 200);
 
-        let prevModelIndex = store.modelIndex;
-        const mainDisposer = autorun(() => {
+        let isFirstRun = true;
+        const modelAutorun = autorun(() => {
             const index = store.modelIndex;
-            if (index !== prevModelIndex) {
-                prevModelIndex = index;
-                sdk.changeModel(index);
+            if (isFirstRun) {
+                isFirstRun = false;
+                return;
             }
+            loadEyewear(index);
         });
-
-        window.applyMaterialColor = (matName, colorHex) => {
-            sdk.changeColor(matName, colorHex);
-        };
 
         return () => {
             clearInterval(waitForXR8);
-            mainDisposer();
-            sdk.stop();
-            if (viewer) {
-                viewer.dispose();
-            }
+            modelAutorun();
+            viewerStore.viewer = null;
+            viewer.dispose();
         };
     }, []);
 

@@ -2,6 +2,7 @@
 import store from "./Store";
 import { observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
+import { useViewerPlugins } from "./hooks/useViewerPlugins";
 import '../../eyewear-tryon/src/App.css';
 
 const spinnerSvg = `${import.meta.env.BASE_URL}svgs/spinner.svg`;
@@ -23,6 +24,7 @@ export const AVAILABLE_MODELS = [
 ];
 
 const MediaSelector = observer(() => {
+    const { eyewearPlugin, eighthWallSdk } = useViewerPlugins();
     const carouselRef = useRef(null);
 
     useEffect(() => {
@@ -34,7 +36,7 @@ const MediaSelector = observer(() => {
     return (
         <div className="viewer-wrapper" style={{ background: 'transparent', pointerEvents: 'none', zIndex: 10 }}>
             {/* Loading Overlay */}
-            {!store.loaded && (
+            {!eighthWallSdk?.isLoaded && (
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -64,57 +66,53 @@ const MediaSelector = observer(() => {
             </div>
 
             {/* Vertical Material Color Panels */}
-            {store.glassConfigs.materials.map(matName => {
-                const props = store.materialProps[matName];
-                if (!props) return null;
-
-                const isFrame = matName.toLowerCase().includes('frame');
-                const isLens = matName.toLowerCase().includes('lens');
-
-                if (!isFrame && !isLens) return null;
-
-                const frameColors = [
-                    { name: 'Black', hex: '#222222' },
-                    { name: 'Tortoise', hex: '#8b4513' },
-                    { name: 'Silver', hex: '#e0e0e0' },
-                    { name: 'Gold', hex: '#d4af37' },
-                    { name: 'Clear', hex: '#ffffff' },
-                ];
-
-                const lensColors = [
-                    { name: 'Dark', hex: '#111111' },
-                    { name: 'Green', hex: '#1d3e2b' },
-                    { name: 'Brown', hex: '#4a2f1d' },
-                    { name: 'Blue', hex: '#1c2d54' },
-                    { name: 'Purple', hex: '#3b1c54' },
-                ];
-
-                const presetColors = isFrame ? frameColors : lensColors;
+            {[
+                {
+                    key: 'Frame',
+                    isFrame: true,
+                    nodes: eyewearPlugin?.frameNodes ?? [],
+                    presetColors: [
+                        { name: 'Black', hex: '#222222' },
+                        { name: 'Tortoise', hex: '#8b4513' },
+                        { name: 'Silver', hex: '#e0e0e0' },
+                        { name: 'Gold', hex: '#d4af37' },
+                        { name: 'Clear', hex: '#ffffff' },
+                    ],
+                },
+                {
+                    key: 'Lens',
+                    isFrame: false,
+                    nodes: eyewearPlugin?.lensNodes ?? [],
+                    presetColors: [
+                        { name: 'Dark', hex: '#111111' },
+                        { name: 'Green', hex: '#1d3e2b' },
+                        { name: 'Brown', hex: '#4a2f1d' },
+                        { name: 'Blue', hex: '#1c2d54' },
+                        { name: 'Purple', hex: '#3b1c54' },
+                    ],
+                },
+            ].map(({ key, isFrame, nodes, presetColors }) => {
+                if (nodes.length === 0) return null;
+                const activeColor = nodes[0].eyewearMaterial.color;
 
                 return (
-                    <div key={matName} className={`vertical-panel ${isFrame ? 'left' : 'right'}`} style={{ pointerEvents: 'auto' }}>
+                    <div key={key} className={`vertical-panel ${isFrame ? 'left' : 'right'}`} style={{ pointerEvents: 'auto' }}>
                         {presetColors.map(c => (
                             <button
                                 key={c.name}
-                                className={`swatch-btn ${props.color === c.hex ? 'active' : ''}`}
+                                className={`swatch-btn ${activeColor === c.hex ? 'active' : ''}`}
                                 style={{ background: c.hex }}
                                 title={c.name}
                                 onClick={() => {
-                                    const p = { ...store.materialProps[matName] };
-                                    p.color = c.hex;
-                                    if (c.name === 'Clear') {
-                                        p.opacity = 0.5;
-                                        p.transparent = true;
+                                    if (!eyewearPlugin) return;
+                                    if (isFrame) {
+                                        eyewearPlugin.setFrameColor(c.hex, {
+                                            opacity: c.name === 'Clear' ? 0.5 : 1.0,
+                                        });
                                     } else {
-                                        p.opacity = 1.0;
-                                    }
-                                    if (isLens) {
-                                        p.opacity = 0.75;
-                                    }
-                                    store.materialProps[matName] = p;
-
-                                    if (window.applyMaterialColor) {
-                                        window.applyMaterialColor(matName, c.hex);
+                                        eyewearPlugin.setLensColor(c.hex, {
+                                            opacity: 0.75,
+                                        });
                                     }
                                 }}
                             />
@@ -128,8 +126,7 @@ const MediaSelector = observer(() => {
                 <button
                     className="carousel-arrow"
                     onClick={() => {
-                        const newIdx = (store.modelIndex - 1 + AVAILABLE_MODELS.length) % AVAILABLE_MODELS.length;
-                        store.modelIndex = newIdx;
+                        store.modelIndex = (store.modelIndex - 1 + AVAILABLE_MODELS.length) % AVAILABLE_MODELS.length;
                     }}
                 >
                     ❮
@@ -139,7 +136,7 @@ const MediaSelector = observer(() => {
                         <div
                             key={model.name}
                             className={`model-card ${store.modelIndex === idx ? 'active' : ''}`}
-                            onClick={() => store.modelIndex = idx}
+                            onClick={() => { store.modelIndex = idx; }}
                             title={model.name}
                         >
                             {model.thumb ? (
@@ -153,8 +150,7 @@ const MediaSelector = observer(() => {
                 <button
                     className="carousel-arrow"
                     onClick={() => {
-                        const newIdx = (store.modelIndex + 1) % AVAILABLE_MODELS.length;
-                        store.modelIndex = newIdx;
+                        store.modelIndex = (store.modelIndex + 1) % AVAILABLE_MODELS.length;
                     }}
                 >
                     ❯
