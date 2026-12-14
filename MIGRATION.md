@@ -1,6 +1,6 @@
-# Plugin-First Migration Guide (`trikomi-demo` & `trikomi`)
+# Plugin-First Migration Guide (`trikomi-demo`, `trikomi`, & `trikomi-runtime`)
 
-Use this guide when migrating each app (`apps/box-configurator`, `apps/jewelry-configurator`, `apps/sportswear-configurator`, etc.) in a fresh conversation.
+Use this guide when migrating each app (`apps/box-configurator`, `apps/jewelry-configurator`, `apps/sportswear-configurator`, `../trikomi-runtime/apps/showcase`, `../trikomi-runtime/apps/benchmarks`, etc.) in a fresh conversation.
 
 ---
 
@@ -21,7 +21,7 @@ Use this guide when migrating each app (`apps/box-configurator`, `apps/jewelry-c
    - Move domain state (`parts`, `fabricType`, `logos`/`overlays`, `selectedLogoId`, `centerUV`, etc.) onto the plugin as MobX observables, and bind UI controls directly (`plugin.fabricType = 'mesh'`, `plugin.setPartColor(...)`). Use imperative methods only for one-off actions (`loadModel()`, `setView()`, `generateScreenshots()`).
    - Register pointer listeners, animation loops, and cleanup inside `onAttach()` / `onDetach()` + `this.addDisposer(...)` instead of manual React `useEffect` callback bridges.
    - Keep app-local stores (`ConfiguratorStore.ts`) strictly for pure UI/modal state (e.g. `showOrderForm`, `orderScreenshots`).
-4. **App UI (`apps/<app-name>/src/`)**:
+4. **App UI (`apps/<app-name>/src/` & `../trikomi-runtime/apps/<app-name>/src/`)**:
    - Bind UI controls directly to `viewerStore.viewer?.getPlugin(PluginClass)` via a local `useViewerPlugins()` hook (`apps/<app-name>/src/hooks/useViewerPlugins.ts`).
    - Assign `viewerStore.viewer = viewer` **after** all `viewer.addPlugin(...)` calls complete so `observer` components see all plugins on mount, and reset `viewerStore.viewer = null` on unmount.
    - Use `viewer.runtimeRoot` (`ViewerSceneRoot`) for scene hierarchy/selection rather than duplicating model trees in `ViewerStore`.
@@ -47,8 +47,8 @@ Use this guide when migrating each app (`apps/box-configurator`, `apps/jewelry-c
 
 ## 3. Step-by-Step App Migration Checklist
 1. **Audit `ViewerStore` and domain configurator usage in the app**:
-   - Search `apps/<app-name>/src/` for `viewerStore.`, `engineStore.`, and any standalone configurator/store bridges.
-2. **Verify/Update target plugins in `../trikomi/packages/`**:
+   - Search `apps/<app-name>/src/` (or `../trikomi-runtime/apps/<app-name>/src/`) for `viewerStore.`, `engineStore.`, and any standalone configurator/store bridges.
+2. **Verify/Update target plugins in `../trikomi/packages/` (and `../trikomi-runtime/packages/` if applicable)**:
    - Ensure every property used by the app UI is an `observable` on the plugin (including `enabled: observable`).
    - Ensure `onAttach` syncs observables to Three.js objects/uniforms via `this.addDisposer(reaction(...))` (`<= 3` grouped reactions).
    - If the app uses a standalone configurator class, refactor it into a `ViewerPlugin` subclass.

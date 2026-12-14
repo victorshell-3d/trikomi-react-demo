@@ -109,8 +109,8 @@ importers:
   apps/360tour:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797221815584.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1797221815584.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       idb-keyval:
         specifier: ^6.2.5
         version: 6.3.0
@@ -146,8 +146,8 @@ importers:
   apps/8theye:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       mobx:
         specifier: ^6.16.1
         version: 6.16.1
@@ -177,8 +177,8 @@ importers:
   apps/box-configurator:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       konva:
         specifier: ^10.3.0
         version: 10.3.0
@@ -244,8 +244,8 @@ importers:
         specifier: ^0.10.35
         version: 0.10.35
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
     devDependencies:
       '@vitejs/plugin-basic-ssl':
         specifier: ^2.3.0
@@ -263,8 +263,8 @@ importers:
         specifier: ^0.10.35
         version: 0.10.35
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
     devDependencies:
       '@vitejs/plugin-basic-ssl':
         specifier: ^2.3.0
@@ -279,8 +279,8 @@ importers:
   apps/jewelry-configurator:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       react-router-dom:
         specifier: ^7.1.0
         version: 7.18.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -319,48 +319,11 @@ importers:
         specifier: ^8.0.12
         version: 8.1.4(@types/node@24.13.3)(esbuild@0.25.12)
 
-  apps/material-library:
-    dependencies:
-      '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
-      mobx:
-        specifier: ^6.15.3
-        version: 6.16.1
-      mobx-react-lite:
-        specifier: ^4.1.1
-        version: 4.1.1(mobx@6.16.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      react:
-        specifier: ^19.2.6
-        version: 19.2.7
-      react-dom:
-        specifier: ^19.2.6
-        version: 19.2.7(react@19.2.7)
-      three:
-        specifier: ^0.184.0
-        version: 0.184.0
-    devDependencies:
-      '@types/react':
-        specifier: ^19.2.14
-        version: 19.2.17
-      '@types/react-dom':
-        specifier: ^19.2.3
-        version: 19.2.3(@types/react@19.2.17)
-      '@vitejs/plugin-react':
-        specifier: ^6.0.1
-        version: 6.0.3(vite@8.1.4(@types/node@24.13.3)(esbuild@0.25.12))
-      typescript:
-        specifier: ~6.0.2
-        version: 6.0.3
-      vite:
-        specifier: ^8.0.16
-        version: 8.1.4(@types/node@24.13.3)(esbuild@0.25.12)
-
   apps/sportswear-configurator:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       mobx:
         specifier: ^6.15.3
         version: 6.16.1
@@ -414,8 +377,8 @@ importers:
   apps/viewer:
     dependencies:
       '@trikomi/core':
-        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz
-        version: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)
+        specifier: file:../../npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz
+        version: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)
       jszip:
         specifier: ^3.10.1
         version: 3.10.1
@@ -1246,21 +1209,9 @@ packages:
     peerDependencies:
       react: '>= 16.3.0'
 
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz':
-    resolution: {integrity: sha512-tHBnnvQSUvHLxb272n9akBdCLUs0sGixb/nvVuvnbnOjy0Uxlb1cPI8LFYOvSI4YkN6cSmhOwe+f9bcAyUMY4g==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz}
-    version: 1.0.6-dev.1794463203744
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz':
-    resolution: {integrity: sha512-YvbrBspo8w/fKb/xYvH6fRDplNb7DXAJOracGnTzhrfr9RiiDSZtnhG9/8wFykOxGwkdab/e/XJIcQ/+ckGlJA==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz}
-    version: 1.0.6-dev.1797166532620
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797221815584.tgz':
-    resolution: {integrity: sha512-2KguNA4+fClyEI6ACDob5ZVgxQH6bBi/rIJvughi13i032Vdss2Dc7cAJLnAWI4+ATIefTuLa6KZ8i+2FihOYQ==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1797221815584.tgz}
-    version: 1.0.6-dev.1797221815584
+  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz':
+    resolution: {integrity: sha512-hFDrO+kkcQHWnsZrwDM0dxxFEG5hSjUHJfE9XViUOUXDLw05IPGP0nwWbHZlFo52iMWWU4mWn04kCEIuY7SmSw==, tarball: file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz}
+    version: 1.0.6-dev.1797258785919
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -3809,27 +3760,7 @@ snapshots:
     dependencies:
       react: 19.2.7
 
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1794463203744.tgz(react@19.2.7)':
-    dependencies:
-      '@jitl/quickjs-wasmfile-release-sync': 0.30.0
-      '@mediapipe/tasks-vision': 0.10.35
-      mobx: 6.16.1
-      pca-js: 2.0.6
-      quickjs-emscripten: 0.30.0
-      react: 19.2.7
-      three: 0.184.0
-
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797166532620.tgz(react@19.2.7)':
-    dependencies:
-      '@jitl/quickjs-wasmfile-release-sync': 0.30.0
-      '@mediapipe/tasks-vision': 0.10.35
-      mobx: 6.16.1
-      pca-js: 2.0.6
-      quickjs-emscripten: 0.30.0
-      react: 19.2.7
-      three: 0.184.0
-
-  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797221815584.tgz(react@19.2.7)':
+  '@trikomi/core@file:npm-staging/trikomi-core-1.0.6-dev.1797258785919.tgz(react@19.2.7)':
     dependencies:
       '@jitl/quickjs-wasmfile-release-sync': 0.30.0
       '@mediapipe/tasks-vision': 0.10.35

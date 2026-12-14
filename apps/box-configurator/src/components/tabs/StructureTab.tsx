@@ -398,9 +398,18 @@ const BoxDimensionsAndSlidersCard = observer(() => {
   const [angleMode, setAngleMode] = useState<'closed' | 'open'>('closed');
   const activeLayout = configStore.selectedNodeId ? configStore.flattenedLayout[configStore.selectedNodeId] : null;
   const activeNode = activeLayout?.node ?? null;
+  const getOpenAngleAtHalf = (node: typeof activeNode): number => {
+    if (!node) return 0;
+    const start = Math.max(0, Math.min(0.95, node.animStart ?? 0));
+    const end = Math.max(start + 0.05, Math.min(1, node.animEnd ?? 1));
+    const t = 0.5 <= start ? 0 : 0.5 >= end ? 1 : (0.5 - start) / (end - start);
+    return node.foldedAngle + (node.unfoldedAngle - node.foldedAngle) * t;
+  };
   const activeAngle = activeNode
-    ? (angleMode === 'closed' ? activeNode.foldedAngle : activeNode.unfoldedAngle)
+    ? (angleMode === 'closed' ? activeNode.foldedAngle : getOpenAngleAtHalf(activeNode))
     : 0;
+  const angleMin = angleMode === 'open' && activeNode ? Math.min(activeNode.foldedAngle, activeNode.unfoldedAngle) : -180;
+  const angleMax = angleMode === 'open' && activeNode ? Math.max(activeNode.foldedAngle, activeNode.unfoldedAngle) : 180;
   const activePanelName = activeNode?.name ?? 'None';
 
   return (
@@ -474,7 +483,33 @@ const BoxDimensionsAndSlidersCard = observer(() => {
         <div className="control-group" style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
             <label style={{ margin: 0 }}>Panel Rotation ({activeNode.name})</label>
-            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{Math.round(activeAngle)}°</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <input
+                type="number"
+                min={angleMin}
+                max={angleMax}
+                step="1"
+                value={Math.round(activeAngle * 10) / 10}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  if (Number.isFinite(val)) {
+                    const clamped = Math.max(angleMin, Math.min(angleMax, val));
+                    configStore.setNodeAngle(activeNode.id, angleMode, clamped);
+                  }
+                }}
+                style={{
+                  width: '58px',
+                  padding: '2px 6px',
+                  fontSize: '11px',
+                  color: '#e2e8f0',
+                  background: 'rgba(15, 23, 42, 0.7)',
+                  border: '1px solid rgba(148, 163, 184, 0.25)',
+                  borderRadius: '4px',
+                  textAlign: 'right',
+                }}
+              />
+              <span style={{ fontSize: '11px', color: '#94a3b8' }}>°</span>
+            </div>
           </div>
           <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '11px', color: '#cbd5e1' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', margin: 0 }}>
@@ -496,7 +531,7 @@ const BoxDimensionsAndSlidersCard = observer(() => {
                 checked={angleMode === 'open'}
                 onChange={() => {
                   setAngleMode('open');
-                  configStore.setUnfoldProgress(1);
+                  configStore.setUnfoldProgress(0.5);
                 }}
               />
               Open
@@ -504,8 +539,8 @@ const BoxDimensionsAndSlidersCard = observer(() => {
           </div>
           <input
             type="range"
-            min="-180"
-            max="180"
+            min={angleMin}
+            max={angleMax}
             step="1"
             value={activeAngle}
             onChange={(e) => configStore.setNodeAngle(activeNode.id, angleMode, parseFloat(e.target.value))}
