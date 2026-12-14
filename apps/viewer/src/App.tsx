@@ -8,6 +8,7 @@ import { MaterialEditor } from './components/MaterialEditor';
 import { AnimationTimeline } from './components/AnimationTimeline';
 import { CameraViews } from './components/CameraViews';
 import { MeasurementOverlay } from './components/MeasurementOverlay';
+import { SSRPlayground } from './components/SSRPlayground';
 
 const App = observer(() => {
   const viewerStore = useViewerStore();
@@ -25,6 +26,10 @@ const App = observer(() => {
     }
     viewerStore.setIsArActive(false);
   };
+
+  if (route === '#/playground') {
+    return <SSRPlayground />;
+  }
 
   return (
     <>

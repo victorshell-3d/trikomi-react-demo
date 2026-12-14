@@ -387,6 +387,7 @@ export const ThreeCanvas = observer(() => {
         viewer.addPlugin(new SSGIPlugin());
         viewer.addPlugin(new ProgressiveShadowPlugin());
         viewer.addPlugin(new FloorPlugin());
+        viewerStore.viewer = viewer;
       }
     });
     window.__THREE_VIEWER_INSTANCE__ = viewer;
@@ -404,8 +405,6 @@ export const ThreeCanvas = observer(() => {
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
     viewer.addPlugin(new BoxPlugin(configStore));
 
-    // Assign viewerStore.viewer after all addPlugin() calls complete
-    viewerStore.viewer = viewer;
     configStore.setViewerInstance(viewer);
 
     // Initial camera position (facing -Z front & -X side)
