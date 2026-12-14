@@ -75,6 +75,7 @@ export default defineConfig(({ command }) => {
     '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
     '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
     '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
+    '@runtime-sdk/core': path.resolve(__dirname, '../../../trikomi-runtime/packages/core/src/index.ts'),
     '@trikomi/tour': path.resolve(__dirname, '../../../trikomi/packages/tour/src/index.ts')
   } : {};
 
@@ -92,7 +93,8 @@ export default defineConfig(({ command }) => {
     },
     
     resolve: {
-      alias: dynamicAlias
+      alias: dynamicAlias,
+      dedupe: ['three', 'mobx']
     },
     plugins: [
       react(),

@@ -5,18 +5,22 @@ import { HashRouter, Routes, Route } from 'react-router-dom';
 import VirtualTour from '../components/VirtualTour';
 import '../index.css';
 
-import { ThreeViewer, ViewerStore } from '@trikomi/core';
+import { ViewerStore, ViewerStoreContext } from '@trikomi/core';
 
 // Signal to VirtualTour.jsx and its dependencies that we are running in standalone mode
 window.__STANDALONE__ = true;
 
+const viewerStore = new ViewerStore();
+
 const App = () => {
   return (
-    <HashRouter>
-      <Routes>
-        <Route path="*" element={<VirtualTour />} />
-      </Routes>
-    </HashRouter>
+    <ViewerStoreContext.Provider value={viewerStore}>
+      <HashRouter>
+        <Routes>
+          <Route path="*" element={<VirtualTour />} />
+        </Routes>
+      </HashRouter>
+    </ViewerStoreContext.Provider>
   );
 };
 

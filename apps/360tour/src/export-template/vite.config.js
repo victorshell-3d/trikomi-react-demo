@@ -7,6 +7,9 @@ export default defineConfig({
   base: '/',
   root: resolve(__dirname),
   plugins: [react()],
+  resolve: {
+    dedupe: ['three', 'mobx'],
+  },
   build: {
     outDir: resolve(__dirname, '../../../../public/export-dist'),
     emptyOutDir: true,

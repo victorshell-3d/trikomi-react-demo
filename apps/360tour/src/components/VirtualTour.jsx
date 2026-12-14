@@ -4,23 +4,21 @@ import { observer } from 'mobx-react-lite';
 import * as THREE from 'three';
 import virtualTourStore from '../store/VirtualTourStore';
 import { loadEquirectangularPanorama, createHotspotsFromJSON, createShapesFromJSON, createAudioPointsFromJSON, switchScene } from '@trikomi/core/tour';
+import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import MediaModal from './MediaModal';
 import FloorPlanMap from './FloorPlanMap';
 import { useLocalImage } from '../hooks/useLocalImage';
 import DOMPurify from 'dompurify';
 
 const VirtualTour = observer(({ customConfigMode }) => {
+  const { viewerStore, viewer, virtualTourPlugin, motionBlurPlugin } = useViewerPlugins();
   const containerRef = useRef(null);
-  const viewerRef = useRef(null);
-  const vtPluginRef = useRef(null);
   const currentSceneIdRef = useRef(null); // tracks current scene ID for teleport logic
-  const motionBlurPluginRef = useRef(null);
   const currentGroupRef = useRef(null);
   const nextGroupRef = useRef(null);
   const isTransitioningRef = useRef(false);
-  const isMutedRef = useRef(true);
 
-  const [isMuted, setIsMuted] = useState(true);
+  const isMuted = virtualTourPlugin?.isMuted ?? true;
   const [tooltip, setTooltip] = useState({ show: false, x: 0, y: 0, text: '' });
   const [mediaModal, setMediaModal] = useState({ show: false, content: null });
   const [engineReady, setEngineReady] = useState(false);
@@ -42,101 +40,109 @@ const VirtualTour = observer(({ customConfigMode }) => {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    let viewer;
-    import('@trikomi/core').then(({ ThreeViewer, ViewerStore, VirtualTourPlugin, MotionBlurPlugin }) => {
-      const store = new ViewerStore();
-      viewer = new ThreeViewer(containerRef.current, store, {
-        assetBaseUrl: window.__STANDALONE__ ? './images/' : '/packages/core/dist/assets/'
-      });
+    let disposed = false;
+    let activeViewer = null;
+    Promise.all([import('@trikomi/core'), import('@trikomi/core/tour')]).then(
+      ([{ ThreeViewer, MotionBlurPlugin }, { VirtualTourPlugin }]) => {
+        if (disposed || !containerRef.current) return;
 
-      const vtPlugin = new VirtualTourPlugin();
-      const mbPlugin = new MotionBlurPlugin();
-      
-      viewer.addPlugin(vtPlugin);
-      viewer.addPlugin(mbPlugin);
-
-      vtPlugin.onHotspotClick = (targetSceneId, direction, targetYaw) => {
-        if (isTransitioningRef.current || !virtualTourStore.tourData) return;
-        setTooltip(prev => ({ ...prev, show: false }));
-        
-        switchScene(targetSceneId, direction, targetYaw, {
-          sceneRef: { current: viewer.scene },
-          currentGroupRef,
-          nextGroupRef,
-          isTransitioningRef,
-          motionBlurPluginRef: { current: mbPlugin },
-          vtPluginRef: { current: vtPlugin },
-          audioListenerRef: { current: vtPlugin.getAudioListener() },
-          currentSceneIdRef
-        }, virtualTourStore.tourData, (sceneId) => {
-          virtualTourStore.setCurrentScene(sceneId);
-          currentSceneIdRef.current = sceneId; // keep ref in sync
-        }, async (tourId, relativePath) => {
-          const { getImageObjectURL } = await import('@trikomi/core/tour');
-          return getImageObjectURL(tourId, relativePath);
+        const instance = new ThreeViewer(containerRef.current, viewerStore, {
+          assetBaseUrl: window.__STANDALONE__ ? './images/' : '/packages/core/dist/assets/'
         });
-      };
+        activeViewer = instance;
 
-      vtPlugin.onHotspotHover = (hotspotData, screenPos) => {
-        if (hotspotData && screenPos) {
-          setTooltip({
-            show: true,
-            x: screenPos.x,
-            y: screenPos.y - 50,
-            text: hotspotData.label || 'Go to scene'
-          });
-        } else {
+        const vtPlugin = new VirtualTourPlugin();
+        const mbPlugin = new MotionBlurPlugin();
+
+        instance.addPlugin(vtPlugin);
+        instance.addPlugin(mbPlugin);
+
+        vtPlugin.onHotspotClick = (targetSceneId, direction, targetYaw) => {
+          if (isTransitioningRef.current || !virtualTourStore.tourData) return;
           setTooltip(prev => ({ ...prev, show: false }));
-        }
-      };
 
-      vtPlugin.onShapeClick = (shapeData, sourceBounds) => {
-        if (shapeData.actionType === 'show_image' && shapeData.media) {
-          setMediaModal({
-            show: true,
-            content: { type: 'image', url: shapeData.media.url, title: shapeData.media.title || shapeData.name, description: shapeData.media.description },
-            sourceBounds
+          switchScene(targetSceneId, direction, targetYaw, {
+            sceneRef: { current: instance.scene },
+            currentGroupRef,
+            nextGroupRef,
+            isTransitioningRef,
+            motionBlurPluginRef: { current: mbPlugin },
+            vtPluginRef: { current: vtPlugin },
+            audioListenerRef: { current: vtPlugin.getAudioListener() },
+            currentSceneIdRef
+          }, virtualTourStore.tourData, (sceneId) => {
+            virtualTourStore.setCurrentScene(sceneId);
+            currentSceneIdRef.current = sceneId; // keep ref in sync
+          }, async (tourId, relativePath) => {
+            const { getImageObjectURL } = await import('@trikomi/core/tour');
+            return getImageObjectURL(tourId, relativePath);
           });
-        } else if (shapeData.actionType === 'open_url' && shapeData.url) {
-          setMediaModal({
-            show: true,
-            content: { type: 'url', url: shapeData.url, title: shapeData.name, description: shapeData.description },
-            sourceBounds
-          });
-        } else if (shapeData.actionType === 'show_info' && shapeData.infoContent) {
-          setMediaModal({
-            show: true,
-            content: { type: 'info', content: shapeData.infoContent, title: shapeData.name },
-            sourceBounds
-          });
-        } else if (shapeData.media) {
-          setMediaModal({
-            show: true,
-            content: { type: 'image', url: shapeData.media.url, title: shapeData.media.title || shapeData.name, description: shapeData.media.description },
-            sourceBounds
-          });
-        }
-      };
+        };
 
-      viewerRef.current = viewer;
-      vtPluginRef.current = vtPlugin;
-      motionBlurPluginRef.current = mbPlugin;
+        vtPlugin.onHotspotHover = (hotspotData, screenPos) => {
+          if (hotspotData && screenPos) {
+            setTooltip({
+              show: true,
+              x: screenPos.x,
+              y: screenPos.y - 50,
+              text: hotspotData.label || 'Go to scene'
+            });
+          } else {
+            setTooltip(prev => ({ ...prev, show: false }));
+          }
+        };
 
-      // Update post processing to inject motion blur node and WASM security nodes
-      viewer.updatePostProcessing();
-      setEngineReady(true);
-    });
+        vtPlugin.onShapeClick = (shapeData, sourceBounds) => {
+          if (shapeData.actionType === 'show_image' && shapeData.media) {
+            setMediaModal({
+              show: true,
+              content: { type: 'image', url: shapeData.media.url, title: shapeData.media.title || shapeData.name, description: shapeData.media.description },
+              sourceBounds
+            });
+          } else if (shapeData.actionType === 'open_url' && shapeData.url) {
+            setMediaModal({
+              show: true,
+              content: { type: 'url', url: shapeData.url, title: shapeData.name, description: shapeData.description },
+              sourceBounds
+            });
+          } else if (shapeData.actionType === 'show_info' && shapeData.infoContent) {
+            setMediaModal({
+              show: true,
+              content: { type: 'info', content: shapeData.infoContent, title: shapeData.name },
+              sourceBounds
+            });
+          } else if (shapeData.media) {
+            setMediaModal({
+              show: true,
+              content: { type: 'image', url: shapeData.media.url, title: shapeData.media.title || shapeData.name, description: shapeData.media.description },
+              sourceBounds
+            });
+          }
+        };
+
+        viewerStore.viewer = instance;
+
+        // Update post processing to inject motion blur node and WASM security nodes
+        instance.updatePostProcessing();
+        setEngineReady(true);
+      }
+    );
 
     return () => {
-      if (viewerRef.current) {
-        viewerRef.current.dispose();
+      disposed = true;
+      if (activeViewer) {
+        activeViewer.dispose();
+        activeViewer = null;
+      }
+      if (viewerStore.viewer) {
+        viewerStore.viewer = null;
       }
     };
-  }, []);
+  }, [viewerStore]);
 
   // Load initial scene when data & engine are ready
   useEffect(() => {
-    if (!engineReady || !virtualTourStore.tourData || !virtualTourStore.currentSceneId || !viewerRef.current) return;
+    if (!engineReady || !virtualTourStore.tourData || !virtualTourStore.currentSceneId || !viewer || !virtualTourPlugin) return;
     
     const currentScene = virtualTourStore.currentScene;
     if (!currentScene) return;
@@ -144,8 +150,7 @@ const VirtualTour = observer(({ customConfigMode }) => {
     // sync ref with current scene id
     currentSceneIdRef.current = virtualTourStore.currentSceneId;
     
-    const viewer = viewerRef.current;
-    const vtPlugin = vtPluginRef.current;
+    const vtPlugin = virtualTourPlugin;
 
     import('@trikomi/core/tour').then(m => m.getImageObjectURL(virtualTourStore.tourData.id, currentScene.panorama)).then(resolvedUrl => {
       loadEquirectangularPanorama(resolvedUrl || currentScene.panorama).then(async (sphere) => {
@@ -223,13 +228,13 @@ const VirtualTour = observer(({ customConfigMode }) => {
         await createAudioPointsFromJSON(sceneGroup, vtPlugin.getAudioListener(), audioPoints, currentScene.audio_points || [], virtualTourStore.tourData.id, initialYawOffset, resolveAssetUrl);
         vtPlugin.setAudioPoints(audioPoints);
 
-        if (isMutedRef.current) {
+        if (vtPlugin.isMuted) {
           vtPlugin.setMute(true);
         }
       });
     });
 
-  }, [engineReady, virtualTourStore.tourData]);
+  }, [engineReady, viewer, virtualTourPlugin, virtualTourStore.tourData]);
 
   useEffect(() => {
     if (engineReady && virtualTourStore.tourData?.settings) {
@@ -240,17 +245,14 @@ const VirtualTour = observer(({ customConfigMode }) => {
   }, [engineReady, virtualTourStore.tourData]);
 
   const toggleMute = () => {
-    const vtPlugin = vtPluginRef.current;
-    if (!vtPlugin) return;
+    if (!virtualTourPlugin) return;
 
-    if (!isMutedRef.current && vtPlugin.getAudioListener() && vtPlugin.getAudioListener().context.state === 'suspended') {
-      vtPlugin.getAudioListener().context.resume();
+    const newMuted = !virtualTourPlugin.isMuted;
+    if (!newMuted && virtualTourPlugin.getAudioListener()?.context.state === 'suspended') {
+      virtualTourPlugin.getAudioListener().context.resume();
     }
 
-    const newMuted = !isMuted;
-    setIsMuted(newMuted);
-    isMutedRef.current = newMuted;
-    vtPlugin.setMute(newMuted);
+    virtualTourPlugin.isMuted = newMuted;
     
     if (globalAudioRef.current) {
       globalAudioRef.current.muted = newMuted;
@@ -264,9 +266,8 @@ const VirtualTour = observer(({ customConfigMode }) => {
     setTourStarted(true);
     if (!isMuted) {
       // Audio context might need to resume on user interaction
-      const vtPlugin = vtPluginRef.current;
-      if (vtPlugin?.getAudioListener()?.context.state === 'suspended') {
-        vtPlugin.getAudioListener().context.resume();
+      if (virtualTourPlugin?.getAudioListener()?.context.state === 'suspended') {
+        virtualTourPlugin.getAudioListener().context.resume();
       }
       if (globalAudioRef.current) {
         globalAudioRef.current.play().catch(() => {});
@@ -350,16 +351,16 @@ const VirtualTour = observer(({ customConfigMode }) => {
             scenes={virtualTourStore.tourData.scenes || []}
             currentSceneId={virtualTourStore.currentSceneId}
             onSceneSelect={(targetScene) => {
-              if (isTransitioningRef.current || !virtualTourStore.tourData) return;
+              if (isTransitioningRef.current || !virtualTourStore.tourData || !viewer || !virtualTourPlugin) return;
               
               switchScene(targetScene.id, null, undefined, {
-                sceneRef: { current: viewerRef.current.scene },
+                sceneRef: { current: viewer.scene },
                 currentGroupRef,
                 nextGroupRef,
                 isTransitioningRef,
-                motionBlurPluginRef,
-                vtPluginRef,
-                audioListenerRef: { current: vtPluginRef.current.getAudioListener() },
+                motionBlurPluginRef: { current: motionBlurPlugin },
+                vtPluginRef: { current: virtualTourPlugin },
+                audioListenerRef: { current: virtualTourPlugin.getAudioListener() },
                 currentSceneIdRef
               }, virtualTourStore.tourData, (sceneId) => {
                 virtualTourStore.setCurrentScene(sceneId);
