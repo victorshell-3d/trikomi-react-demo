@@ -351,14 +351,13 @@ export const Editor2D = observer(() => {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const disposer = reaction(
       () => {
-        const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
         const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
         if (!hasSpecial) return 'none';
         const els = configStore.designElements
           .map((el) => `${el.id}:${el.finish}:${el.x}:${el.y}:${el.width}:${el.height}:${el.rotation}`)
           .join('|');
         const b = configStore.layoutBounds;
-        return `${els}|${b.minX},${b.minY},${b.width},${b.height}|${boxPlugin?.roughness ?? 0.5}|${boxPlugin?.metalness ?? 0.1}`;
+        return `${els}|${b.minX},${b.minY},${b.width},${b.height}`;
       },
       () => {
         const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
@@ -372,13 +371,10 @@ export const Editor2D = observer(() => {
           if (b.width > 0 && b.height > 0) {
             const t0 = performance.now();
             const ovs = buildOverlays(null, false);
-            const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
             const { roughnessCanvas, metalnessCanvas, normalCanvas } = renderFinishAtlas({
               width: b.width,
               height: b.height,
               overlays: ovs,
-              baseRoughness: boxPlugin?.roughness ?? 0.5,
-              baseMetalness: boxPlugin?.metalness ?? 0.1,
             });
             console.log(`[Perf] Editor2D.renderFinishAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
             configStore.setFinishCanvases(roughnessCanvas, metalnessCanvas, normalCanvas);
