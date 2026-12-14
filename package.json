@@ -26,8 +26,6 @@
     "preview:360tour": "pnpm --filter @trikomi/360tour preview",
     "build:8theye": "pnpm --filter @trikomi/8theye build",
     "preview:8theye": "pnpm --filter @trikomi/8theye preview",
-    "build:materials": "pnpm --filter @trikomi/app-material-library build",
-    "preview:materials": "pnpm --filter @trikomi/app-material-library preview",
     "lint": "eslint .",
     "preview": "vite preview"
   },
