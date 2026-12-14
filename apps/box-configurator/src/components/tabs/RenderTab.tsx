@@ -137,7 +137,7 @@ const StudioEnvironmentCard = observer(() => {
 });
 
 const AdvancedShadersCard = observer(() => {
-  const { progressiveShadowPlugin, ssrPlugin, ssgiPlugin } = useViewerPlugins();
+  const { progressiveShadowPlugin, floorPlugin, ssgiPlugin } = useViewerPlugins();
 
   return (
     <div className="control-card">
@@ -164,21 +164,53 @@ const AdvancedShadersCard = observer(() => {
         </label>
       </div>
 
+      {progressiveShadowPlugin?.enabled && (
+        <div className="control-group">
+          <label>Shadow Strength ({progressiveShadowPlugin.opacity.toFixed(2)})</label>
+          <input
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.05"
+            value={progressiveShadowPlugin.opacity}
+            onChange={e => {
+              progressiveShadowPlugin.opacity = parseFloat(e.target.value);
+            }}
+          />
+        </div>
+      )}
+
       <div className="toggle-switch-container">
-        <span className="toggle-switch-label">Screen Space Reflections (SSR)</span>
+        <span className="toggle-switch-label">Floor Reflection</span>
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={ssrPlugin?.enabled ?? false}
+            checked={floorPlugin?.enabled ?? true}
             onChange={e => {
-              if (ssrPlugin) {
-                ssrPlugin.enabled = e.target.checked;
+              if (floorPlugin) {
+                floorPlugin.enabled = e.target.checked;
               }
             }}
           />
           <span className="toggle-slider"></span>
         </label>
       </div>
+
+      {floorPlugin?.enabled && (
+        <div className="control-group">
+          <label>Reflection Strength ({floorPlugin.reflectionOpacity.toFixed(2)})</label>
+          <input
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.05"
+            value={floorPlugin.reflectionOpacity}
+            onChange={e => {
+              floorPlugin.reflectionOpacity = parseFloat(e.target.value);
+            }}
+          />
+        </div>
+      )}
 
       <div className="toggle-switch-container">
         <span className="toggle-switch-label">Global Illumination (SSGI)</span>

@@ -7,7 +7,6 @@ import {
   CameraPlugin,
   EnvironmentPlugin,
   ExportPlugin,
-  SSRPlugin,
   SSGIPlugin,
   ProgressiveShadowPlugin,
   GridHelperPlugin,
@@ -383,7 +382,6 @@ export const ThreeCanvas = observer(() => {
           envPlugin.changeMap(texture, true, true);
         });
         viewer.addPlugin(new ExportPlugin());
-        viewer.addPlugin(new SSRPlugin());
         viewer.addPlugin(new SSGIPlugin());
         viewer.addPlugin(new ProgressiveShadowPlugin());
         viewer.addPlugin(new FloorPlugin());
