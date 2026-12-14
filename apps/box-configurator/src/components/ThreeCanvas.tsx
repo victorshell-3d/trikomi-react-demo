@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import * as THREE from 'three/webgpu';
 import {
@@ -18,6 +18,7 @@ import {
 import { BoxPlugin } from '@trikomi/core/box';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { ManufacturingEstimatorOverlay } from './ManufacturingEstimatorOverlay';
 
 declare global {
   interface Window {
@@ -26,7 +27,17 @@ declare global {
   }
 }
 
-const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { handleZoom: (f: number) => void, handleRecenterCamera: () => void }) => {
+const ThreeCanvasToolbar = observer(({
+  handleZoom,
+  handleRecenterCamera,
+  showEstimator,
+  onToggleEstimator,
+}: {
+  handleZoom: (f: number) => void;
+  handleRecenterCamera: () => void;
+  showEstimator: boolean;
+  onToggleEstimator: () => void;
+}) => {
   const { viewer, gridHelperPlugin, envPlugin, exportPlugin, boxPlugin } = useViewerPlugins();
   const activeEnvPlugin = envPlugin ?? viewer?.getPlugin(EnvironmentPlugin) ?? null;
   const activeExportPlugin = exportPlugin ?? viewer?.getPlugin(ExportPlugin) ?? null;
@@ -259,6 +270,31 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
         </svg>
       </button>
 
+      {/* Toggle Manufacturing & Cost Estimator Overlay */}
+      <button
+        onClick={onToggleEstimator}
+        title="Toggle Manufacturing & Cost Estimator"
+        style={{
+          background: showEstimator ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (showEstimator ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: showEstimator ? '#a5b4fc' : 'var(--color-text-muted)',
+          padding: '6px',
+          borderRadius: '50%',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'all 0.2s ease',
+          outline: 'none'
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      </button>
+
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
@@ -320,6 +356,7 @@ const ThreeCanvasToolbar = observer(({ handleZoom, handleRecenterCamera }: { han
 export const ThreeCanvas = observer(() => {
   const viewerStore = useViewerStore();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showEstimator, setShowEstimator] = useState(true);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -444,7 +481,13 @@ export const ThreeCanvas = observer(() => {
     <div style={{ width: '100%', height: '100%', position: 'relative', background: 'radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%)' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
-      <ThreeCanvasToolbar handleZoom={handleZoom} handleRecenterCamera={handleRecenterCamera} />
+      <ThreeCanvasToolbar
+        handleZoom={handleZoom}
+        handleRecenterCamera={handleRecenterCamera}
+        showEstimator={showEstimator}
+        onToggleEstimator={() => setShowEstimator((v) => !v)}
+      />
+      {showEstimator && <ManufacturingEstimatorOverlay />}
     </div>
   );
 });

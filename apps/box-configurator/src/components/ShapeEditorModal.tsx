@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { PathCommand, convertLineToBezier } from '@trikomi/core/box';
+import { PathCommand, EdgeType, BoxNode, convertLineToBezier } from '@trikomi/core/box';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { GpuProfileCanvas } from './GpuProfileCanvas';
 
@@ -25,8 +25,31 @@ export const ShapeEditorModal = observer(() => {
   if (!template) return null;
 
   const isHole = template.id.startsWith('temp-hole-');
-  const isLockedAnchor = (index: number) =>
-    !isHole && (index === 0 || index === 1 || index === template.path.length - 1);
+  const attachedEdges = new Set<EdgeType>();
+  const collectAttachedEdges = (n: BoxNode) => {
+    if (n.shapeTemplateId === template.id) {
+      (['top', 'bottom', 'left', 'right'] as EdgeType[]).forEach((e) => {
+        if (n.attachments?.[e]) attachedEdges.add(e);
+      });
+    }
+    (['top', 'bottom', 'left', 'right'] as EdgeType[]).forEach((e) => {
+      if (n.attachments?.[e]) collectAttachedEdges(n.attachments[e]!);
+    });
+  };
+  collectAttachedEdges(configStore.rootNode);
+
+  const isLockedAnchor = (index: number) => {
+    if (isHole) return false;
+    if (index === 0 || index === 1 || index === template.path.length - 1) return true;
+    const cmd = template.path[index];
+    if (!cmd) return false;
+    const eps = 1e-3;
+    if (attachedEdges.has('top') && Math.abs(cmd.y - 1) < eps) return true;
+    if (attachedEdges.has('bottom') && Math.abs(cmd.y) < eps) return true;
+    if (attachedEdges.has('left') && Math.abs(cmd.x + 0.5) < eps) return true;
+    if (attachedEdges.has('right') && Math.abs(cmd.x - 0.5) < eps) return true;
+    return false;
+  };
 
   const clampRelX = (x: number) => Math.max(-1, Math.min(1, x));
   const clampRelY = (y: number) => Math.max(-1, Math.min(2, y));

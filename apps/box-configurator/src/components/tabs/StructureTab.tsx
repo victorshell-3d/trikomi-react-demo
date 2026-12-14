@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { convertToDisplay, convertToInternal, computeManufacturingEstimate } from '@trikomi/core/box';
+import { convertToDisplay, convertToInternal } from '@trikomi/core/box';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
@@ -485,85 +485,12 @@ const BoxDimensionsAndSlidersCard = observer(() => {
   );
 });
 
-const ManufacturingEstimatorCard = observer(() => {
-  const { boxPlugin } = useViewerPlugins();
-  const [quantity, setQuantity] = useState(500);
-
-  const hasSpecialFinish = configStore.designElements.some(
-    (el) => el.finish && el.finish !== 'standard'
-  );
-  const est = computeManufacturingEstimate({
-    flattenedLayout: configStore.flattenedLayout,
-    layoutBounds: configStore.layoutBounds,
-    assemblies: configStore.assemblies,
-    boardThickness: boxPlugin?.boardThickness ?? 0.015,
-    quantity,
-    hasSpecialFinish,
-  });
-
-  return (
-    <div className="control-card">
-      <div className="control-card-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-        Manufacturing & Cost Estimator
-      </div>
-
-      <div className="control-group">
-        <label>Run Quantity</label>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', marginTop: '4px' }}>
-          {[100, 500, 1000, 5000].map((q) => (
-            <button
-              key={q}
-              className="camera-btn"
-              onClick={() => setQuantity(q)}
-              style={{
-                fontSize: '11px',
-                padding: '4px',
-                background: quantity === q ? 'rgba(129, 140, 248, 0.15)' : '',
-                borderColor: quantity === q ? '#818cf8' : '',
-              }}
-            >
-              {q.toLocaleString()}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '10px', fontSize: '11px', color: '#cbd5e1' }}>
-        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Blank Size</div>
-          <div>{est.blankWidthCm.toFixed(1)} × {est.blankHeightCm.toFixed(1)} cm</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Net / Sheet Area</div>
-          <div>{est.netPanelAreaCm2.toFixed(0)} / {est.boundingAreaCm2.toFixed(0)} cm²</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>B1 Sheet Nesting</div>
-          <div>{est.unitsPerSheet} / sheet ({est.sheetUtilizationPct.toFixed(0)}%)</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.45)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>{est.stockLabel}</div>
-          <div style={{ color: '#34d399', fontWeight: 600 }}>
-            ${est.unitCostUsd.toFixed(2)}/ea · ${est.totalCostUsd.toFixed(0)}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-});
-
 export const StructureTab = observer(() => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   return (
     <>
       <BoxDimensionsAndSlidersCard />
-      <ManufacturingEstimatorCard />
 
       <button
         className="camera-btn"

@@ -670,9 +670,9 @@ button.primary-btn:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   overflow-y: auto;
-  padding: 40px 20px;
+  padding: 48px 20px 64px;
 }
 
 .landing-header {

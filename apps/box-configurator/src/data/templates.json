@@ -332,6 +332,290 @@
           "cp2y": 0.55
         }
       ]
+    },
+    {
+      "id": "temp-gable-gusset",
+      "name": "Gable Side Gusset",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.12,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.12,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-gable-bottom",
+      "name": "Gable Bottom Flap",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.42,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.15,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.1,
+          "y": 0.72
+        },
+        {
+          "type": "L",
+          "x": -0.1,
+          "y": 0.72
+        },
+        {
+          "type": "L",
+          "x": -0.15,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.42,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-gable-peak",
+      "name": "Triangular Gable Peak",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-bag-bottom",
+      "name": "Bag Bottom Tab",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.44,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.08,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.04,
+          "y": 0.82
+        },
+        {
+          "type": "L",
+          "x": -0.04,
+          "y": 0.82
+        },
+        {
+          "type": "L",
+          "x": -0.08,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.44,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-bag-bottom-gusset",
+      "name": "Bag Gusset Bottom Tab",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.38,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.38,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-bag-bottom-corner",
+      "name": "Bag Corner Cut Tab",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": 0.15,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.4,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-candy-tail",
+      "name": "Candy Bonbon Tail",
+      "path": [
+        {
+          "type": "M",
+          "x": -0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": -0.16,
+          "y": 0.35
+        },
+        {
+          "type": "L",
+          "x": -0.46,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.46,
+          "y": 1
+        },
+        {
+          "type": "L",
+          "x": 0.16,
+          "y": 0.35
+        },
+        {
+          "type": "L",
+          "x": 0.5,
+          "y": 0
+        },
+        {
+          "type": "L",
+          "x": -0.5,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "temp-candy-neck",
+      "name": "Candy Bonbon Neck",
+      "path": [
+        { "type": "M", "x": -0.5, "y": 0 },
+        { "type": "L", "x": -0.1, "y": 1 },
+        { "type": "L", "x": 0.1, "y": 1 },
+        { "type": "L", "x": 0.5, "y": 0 },
+        { "type": "L", "x": -0.5, "y": 0 }
+      ]
+    },
+    {
+      "id": "temp-candy-flare",
+      "name": "Candy Bonbon Flare",
+      "path": [
+        { "type": "M", "x": -0.1, "y": 0 },
+        { "type": "L", "x": -0.36, "y": 1 },
+        { "type": "L", "x": 0.36, "y": 1 },
+        { "type": "L", "x": 0.1, "y": 0 },
+        { "type": "L", "x": -0.1, "y": 0 }
+      ]
     }
   ],
   "boxTemplates": [
@@ -5176,6 +5460,2914 @@
       "innerColor": "#6d28d9",
       "roughness": 0.88,
       "metalness": 0.05
+    },
+    {
+      "id": "box-kraft-shipping",
+      "name": "Kraft Cardboard Shipping Box",
+      "description": "Rectangular corrugated kraft cardboard shipping box with a closed folding top lid, wide front-facing panel, and tuck-in dust flaps.",
+      "rootNode": {
+        "id": "kraft-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 2.2,
+        "crossExtent": 2.8,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "kraft-left-wall",
+            "name": "Left Wall",
+            "type": "panel",
+            "extent": 0.85,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.65,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "kraft-flap-lt",
+                "name": "Left Front Dust Flap",
+                "type": "flap",
+                "extent": 0.55,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.45,
+                "animEnd": 0.7,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "kraft-flap-lb",
+                "name": "Left Back Dust Flap",
+                "type": "flap",
+                "extent": 0.55,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.45,
+                "animEnd": 0.7,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "kraft-right-wall",
+            "name": "Right Wall",
+            "type": "panel",
+            "extent": 0.85,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.65,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "kraft-flap-rt",
+                "name": "Right Front Dust Flap",
+                "type": "flap",
+                "extent": 0.55,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.45,
+                "animEnd": 0.7,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "kraft-flap-rb",
+                "name": "Right Back Dust Flap",
+                "type": "flap",
+                "extent": 0.55,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.45,
+                "animEnd": 0.7,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "kraft-front-wall",
+            "name": "Front Panel",
+            "type": "panel",
+            "extent": 0.85,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.2,
+            "animEnd": 0.5,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "kraft-back-wall",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 0.85,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.65,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "kraft-top-lid",
+                "name": "Top Lid",
+                "type": "panel",
+                "extent": 2.2,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.2,
+                "animEnd": 0.5,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "kraft-lid-left-flap",
+                    "name": "Lid Left Edge Flap",
+                    "type": "flap",
+                    "extent": 0.8,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "kraft-lid-right-flap",
+                    "name": "Lid Right Edge Flap",
+                    "type": "flap",
+                    "extent": 0.8,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "kraft-lid-front-tuck",
+                    "name": "Front Tuck Flap",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-tuck",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "category": "CARTON",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-kraft-shipping-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "kraft-front-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 306,
+          "height": 129,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-kraft-shipping-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "kraft-left-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 255,
+          "height": 396,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-kraft-shipping-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "kraft-top-lid",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 437,
+          "height": 184,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-white-tall",
+      "name": "White Tall Cardboard Box",
+      "description": "Tall rectangular white cardboard two-piece box with a telescoping top lid and clean 5-panel cross unfolding dieline.",
+      "rootNode": {
+        "id": "white-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 1.8,
+        "crossExtent": 2,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "white-left-wall",
+            "name": "Left Side Panel",
+            "type": "panel",
+            "extent": 2.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "right": {
+            "id": "white-right-wall",
+            "name": "Right Side Panel",
+            "type": "panel",
+            "extent": 2.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "white-front-wall",
+            "name": "Front Panel",
+            "type": "panel",
+            "extent": 2.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "white-back-wall",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 2.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          }
+        }
+      },
+      "category": "TUCK END",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-white-tall-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "white-front-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 288,
+          "height": 121,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-white-tall-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "white-left-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 660,
+          "height": 324,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-tall-folding-carton",
+      "name": "Tall Rectangular Folding Carton",
+      "description": "Tall rectangular white cardboard single-piece folding carton with top and bottom tuck-end closures, side dust flaps, and a glue flap.",
+      "rootNode": {
+        "id": "carton-front",
+        "name": "Front Panel",
+        "type": "panel",
+        "extent": 2.6,
+        "crossExtent": 1.5,
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "carton-left",
+            "name": "Left Side Wall",
+            "type": "panel",
+            "extent": 1.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.6,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "right": {
+                "id": "carton-flap-tl",
+                "name": "Top Left Dust Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.4,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "left": {
+                "id": "carton-flap-bl",
+                "name": "Bottom Left Dust Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.4,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "carton-right",
+            "name": "Right Side Wall",
+            "type": "panel",
+            "extent": 1.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.6,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "carton-flap-tr",
+                "name": "Top Right Dust Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.4,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "carton-flap-br",
+                "name": "Bottom Right Dust Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.4,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "carton-back",
+                "name": "Back Panel",
+                "type": "panel",
+                "extent": 1.5,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.6,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "top": {
+                    "id": "carton-flap-gum",
+                    "name": "Glue Flap",
+                    "type": "flap",
+                    "extent": 0.35,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-gum",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          },
+          "top": {
+            "id": "carton-top",
+            "name": "Top Lid",
+            "type": "panel",
+            "extent": 1.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.2,
+            "animEnd": 0.45,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "carton-flap-toptuck",
+                "name": "Top Tuck Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.25,
+                "color": "#161925",
+                "shapeTemplateId": "temp-tuck",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "carton-bottom",
+            "name": "Bottom Lid",
+            "type": "panel",
+            "extent": 1.2,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.2,
+            "animEnd": 0.45,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "carton-flap-bottomtuck",
+                "name": "Bottom Tuck Flap",
+                "type": "flap",
+                "extent": 0.5,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.25,
+                "color": "#161925",
+                "shapeTemplateId": "temp-tuck",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          }
+        }
+      },
+      "category": "TUCK END",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-tall-folding-carton-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "carton-back",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 374,
+          "height": 157,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-tall-folding-carton-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "carton-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 468,
+          "height": 360,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-tall-folding-carton-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "carton-top",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 234,
+          "height": 98,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-telescoping-lift",
+      "name": "Telescoping Lift-Lid Box",
+      "description": "Two-piece rectangular white cardboard box with a stationary base and an overlapping upper telescoping lid that lifts vertically open.",
+      "rootNode": {
+        "id": "lift-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 1.8,
+        "crossExtent": 2.6,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "lift-left",
+            "name": "Left Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "right": {
+            "id": "lift-right",
+            "name": "Right Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "lift-front",
+            "name": "Front Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "lift-back",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          }
+        }
+      },
+      "category": "LUXURY RIGID",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-telescoping-lift-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "lift-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 324,
+          "height": 136,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-telescoping-lift-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "lift-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 270,
+          "height": 324,
+          "finish": "spot-uv"
+        }
+      ],
+      "assemblies": [
+        {
+          "id": "base",
+          "name": "Bottom Base",
+          "rootNode": {
+            "id": "lift-bottom",
+            "name": "Bottom Base",
+            "type": "panel",
+            "extent": 1.8,
+            "crossExtent": 2.6,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "foldedAngle": 0,
+            "unfoldedAngle": 0,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "lift-left",
+                "name": "Left Wall",
+                "type": "panel",
+                "extent": 0.9,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "right": {
+                "id": "lift-right",
+                "name": "Right Wall",
+                "type": "panel",
+                "extent": 0.9,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "bottom": {
+                "id": "lift-front",
+                "name": "Front Wall",
+                "type": "panel",
+                "extent": 0.9,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "top": {
+                "id": "lift-back",
+                "name": "Back Wall",
+                "type": "panel",
+                "extent": 0.9,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {}
+              }
+            }
+          },
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "lid",
+          "name": "Telescoping Lid",
+          "rootNode": {
+            "id": "tl-lid-root",
+            "name": "Telescoping Lid",
+            "type": "panel",
+            "extent": 1.88,
+            "crossExtent": 2.68,
+            "rotation": [
+              -90,
+              0,
+              0
+            ],
+            "foldedAngle": 0,
+            "unfoldedAngle": 0,
+            "color": "#4f46e5",
+            "attachments": {
+              "top": {
+                "id": "tl-lid-top",
+                "name": "Telescoping Lid Back",
+                "type": "panel",
+                "extent": 0.45,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#4f46e5",
+                "attachments": {}
+              },
+              "bottom": {
+                "id": "tl-lid-bot",
+                "name": "Telescoping Lid Front",
+                "type": "panel",
+                "extent": 0.45,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#4f46e5",
+                "attachments": {}
+              },
+              "left": {
+                "id": "tl-lid-left",
+                "name": "Telescoping Lid Left",
+                "type": "panel",
+                "extent": 0.45,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#4f46e5",
+                "attachments": {}
+              },
+              "right": {
+                "id": "tl-lid-right",
+                "name": "Telescoping Lid Right",
+                "type": "panel",
+                "extent": 0.45,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#4f46e5",
+                "attachments": {}
+              }
+            }
+          },
+          "offset": [
+            0,
+            0.91,
+            1.84
+          ],
+          "openLiftY": 0.85,
+          "openRotation": [
+            90,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "box-gable-carrier",
+      "name": "Gable-Top Carrier Box",
+      "description": "White cardboard gable-top carrier box with sloped shoulders, die-cut carry handle, folding side gussets, and interlocking bottom flaps.",
+      "rootNode": {
+        "id": "gable-front",
+        "name": "Front Panel",
+        "type": "panel",
+        "extent": 1.4,
+        "crossExtent": 1.8,
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "top": {
+            "id": "gable-front-shoulder",
+            "name": "Front Gable Shoulder",
+            "type": "panel",
+            "extent": 0.7,
+            "foldedAngle": -45,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 0.35,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "gable-front-handle",
+                "name": "Front Handle",
+                "type": "panel",
+                "extent": 0.5,
+                "foldedAngle": 45,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.35,
+                "color": "#161925",
+                "holes": [
+                  {
+                    "id": "gable-front-handle-hole",
+                    "type": "rectangle",
+                    "x": 0,
+                    "y": 0.04,
+                    "width": 0.75,
+                    "height": 0.2
+                  }
+                ],
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "gable-front-bottom",
+            "name": "Front Bottom Flap",
+            "type": "flap",
+            "extent": 0.65,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.25,
+            "animEnd": 0.55,
+            "color": "#161925",
+            "shapeTemplateId": "temp-gable-bottom",
+            "flipped": false,
+            "attachments": {}
+          },
+          "left": {
+            "id": "gable-left",
+            "name": "Left Side Wall",
+            "type": "panel",
+            "extent": 1.4,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "right": {
+                "id": "gable-left-gusset",
+                "name": "Left Gable Gusset",
+                "type": "flap",
+                "extent": 0.7,
+                "foldedAngle": -45,
+                "unfoldedAngle": 0,
+                "animStart": 0.15,
+                "animEnd": 0.45,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "left": {
+                "id": "gable-left-bottom",
+                "name": "Left Bottom Flap",
+                "type": "flap",
+                "extent": 0.65,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.55,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-bottom",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "gable-back",
+                "name": "Back Panel",
+                "type": "panel",
+                "extent": 1.8,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.5,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "right": {
+                    "id": "gable-back-shoulder",
+                    "name": "Back Gable Shoulder",
+                    "type": "panel",
+                    "extent": 0.7,
+                    "foldedAngle": -45,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.35,
+                    "color": "#161925",
+                    "attachments": {
+                      "top": {
+                        "id": "gable-back-handle",
+                        "name": "Back Handle",
+                        "type": "panel",
+                        "extent": 0.5,
+                        "foldedAngle": 45,
+                        "unfoldedAngle": 0,
+                        "animStart": 0,
+                        "animEnd": 0.35,
+                        "color": "#161925",
+                        "holes": [
+                          {
+                            "id": "gable-back-handle-hole",
+                            "type": "rectangle",
+                            "x": 0,
+                            "y": 0.04,
+                            "width": 0.75,
+                            "height": 0.2
+                          }
+                        ],
+                        "attachments": {}
+                      }
+                    }
+                  },
+                  "left": {
+                    "id": "gable-back-bottom",
+                    "name": "Back Bottom Flap",
+                    "type": "flap",
+                    "extent": 0.65,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.55,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-gable-bottom",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "id": "gable-right",
+            "name": "Right Side Wall",
+            "type": "panel",
+            "extent": 1.4,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "gable-right-gusset",
+                "name": "Right Gable Gusset",
+                "type": "flap",
+                "extent": 0.7,
+                "foldedAngle": -45,
+                "unfoldedAngle": 0,
+                "animStart": 0.15,
+                "animEnd": 0.45,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "gable-right-bottom",
+                "name": "Right Bottom Flap",
+                "type": "flap",
+                "extent": 0.65,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.55,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-bottom",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "gable-flap-gum",
+                "name": "Glue Flap",
+                "type": "flap",
+                "extent": 0.3,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.25,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gum",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          }
+        }
+      },
+      "category": "SPECIALTY",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-gable-carrier-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "gable-back",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 202,
+          "height": 85,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-gable-carrier-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "gable-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 252,
+          "height": 420,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-gable-carrier-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "gable-front-shoulder",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 252,
+          "height": 106,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-drawer-sleeve",
+      "name": "Drawer Sliding Sleeve Box",
+      "description": "Two-part white cardboard drawer box with a stationary outer sleeve and an inner tray that slides horizontally open and closed.",
+      "rootNode": {
+        "id": "ds-tray-root",
+        "name": "Inner Drawer Tray",
+        "type": "panel",
+        "extent": 1.72,
+        "crossExtent": 2.32,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#1e293b",
+        "attachments": {
+          "top": {
+            "id": "ds-tray-top",
+            "name": "Inner Drawer Tray Back",
+            "type": "panel",
+            "extent": 0.78,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "color": "#1e293b",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "ds-tray-bot",
+            "name": "Inner Drawer Tray Front",
+            "type": "panel",
+            "extent": 0.78,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "color": "#1e293b",
+            "attachments": {}
+          },
+          "left": {
+            "id": "ds-tray-left",
+            "name": "Inner Drawer Tray Left",
+            "type": "panel",
+            "extent": 0.78,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "color": "#1e293b",
+            "attachments": {}
+          },
+          "right": {
+            "id": "ds-tray-right",
+            "name": "Inner Drawer Tray Right",
+            "type": "panel",
+            "extent": 0.78,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "color": "#1e293b",
+            "attachments": {}
+          }
+        }
+      },
+      "category": "MULTI-PIECE",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-drawer-sleeve-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "sleeve-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 306,
+          "height": 129,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-drawer-sleeve-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "sleeve-top",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 374,
+          "height": 157,
+          "finish": "spot-uv"
+        }
+      ],
+      "assemblies": [
+        {
+          "id": "tray",
+          "name": "Inner Drawer Tray",
+          "rootNode": {
+            "id": "ds-tray-root",
+            "name": "Inner Drawer Tray",
+            "type": "panel",
+            "extent": 1.72,
+            "crossExtent": 2.32,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "foldedAngle": 0,
+            "unfoldedAngle": 0,
+            "color": "#1e293b",
+            "attachments": {
+              "top": {
+                "id": "ds-tray-top",
+                "name": "Inner Drawer Tray Back",
+                "type": "panel",
+                "extent": 0.78,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#1e293b",
+                "attachments": {}
+              },
+              "bottom": {
+                "id": "ds-tray-bot",
+                "name": "Inner Drawer Tray Front",
+                "type": "panel",
+                "extent": 0.78,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#1e293b",
+                "attachments": {}
+              },
+              "left": {
+                "id": "ds-tray-left",
+                "name": "Inner Drawer Tray Left",
+                "type": "panel",
+                "extent": 0.78,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#1e293b",
+                "attachments": {}
+              },
+              "right": {
+                "id": "ds-tray-right",
+                "name": "Inner Drawer Tray Right",
+                "type": "panel",
+                "extent": 0.78,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "color": "#1e293b",
+                "attachments": {}
+              }
+            }
+          },
+          "offset": [
+            0,
+            0.02,
+            0.04
+          ],
+          "openMidOffset": [
+            0,
+            0.02,
+            1.95
+          ]
+        },
+        {
+          "id": "sleeve",
+          "name": "Outer Sleeve",
+          "rootNode": {
+            "id": "sleeve-bottom",
+            "name": "Outer Sleeve Bottom",
+            "type": "panel",
+            "extent": 1.8,
+            "crossExtent": 2.4,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "foldedAngle": 0,
+            "unfoldedAngle": 0,
+            "color": "#161925",
+            "attachments": {
+              "bottom": {
+                "id": "sleeve-front",
+                "name": "Outer Sleeve Front",
+                "type": "panel",
+                "extent": 0.85,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "top": {
+                "id": "sleeve-back",
+                "name": "Outer Sleeve Back",
+                "type": "panel",
+                "extent": 0.85,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "top": {
+                    "id": "sleeve-top",
+                    "name": "Outer Sleeve Top",
+                    "type": "panel",
+                    "extent": 1.8,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          },
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "box-two-piece-unfold",
+      "name": "Two-Piece Unfolding Box",
+      "description": "Low-profile rectangular kraft cardboard two-piece box where both the telescoping lid and base unfold into flat cross-shaped dielines.",
+      "rootNode": {
+        "id": "unfold-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 1.6,
+        "crossExtent": 2.2,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "unfold-left-wall",
+            "name": "Left Wall",
+            "type": "panel",
+            "extent": 0.75,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.85,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "unfold-flap-lt",
+                "name": "Left Front Dust Flap",
+                "type": "flap",
+                "extent": 0.4,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.75,
+                "animEnd": 1,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "unfold-flap-lb",
+                "name": "Left Back Dust Flap",
+                "type": "flap",
+                "extent": 0.4,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.75,
+                "animEnd": 1,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "unfold-right-wall",
+            "name": "Right Wall",
+            "type": "panel",
+            "extent": 0.75,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.85,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "unfold-flap-rt",
+                "name": "Right Front Dust Flap",
+                "type": "flap",
+                "extent": 0.4,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.75,
+                "animEnd": 1,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "unfold-flap-rb",
+                "name": "Right Back Dust Flap",
+                "type": "flap",
+                "extent": 0.4,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.75,
+                "animEnd": 1,
+                "color": "#161925",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "unfold-front-wall",
+            "name": "Front Wall",
+            "type": "panel",
+            "extent": 0.75,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.85,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "unfold-back-wall",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 0.75,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.85,
+            "color": "#161925",
+            "attachments": {}
+          }
+        }
+      },
+      "category": "LUXURY RIGID",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-two-piece-unfold-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "unfold-front-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 270,
+          "height": 113,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-two-piece-unfold-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "unfold-left-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 225,
+          "height": 288,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-rsc-shipping",
+      "name": "RSC Corrugated Shipping Box",
+      "description": "Classic 4-flap Regular Slotted Container (RSC) brown kraft corrugated shipping box with full flap-then-wall unfolding.",
+      "rootNode": {
+        "id": "rsc-front",
+        "name": "Front Panel",
+        "type": "panel",
+        "extent": 1.15,
+        "crossExtent": 2.4,
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "rsc-glue",
+            "name": "Glue Flap",
+            "type": "flap",
+            "extent": 0.28,
+            "foldedAngle": -93,
+            "unfoldedAngle": 0,
+            "animStart": 0.45,
+            "animEnd": 0.85,
+            "color": "#161925",
+            "shapeTemplateId": "temp-gum",
+            "flipped": false,
+            "attachments": {}
+          },
+          "top": {
+            "id": "rsc-front-top-flap",
+            "name": "Front Top Flap",
+            "type": "panel",
+            "extent": 0.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 0.3,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "rsc-front-bottom-flap",
+            "name": "Front Bottom Flap",
+            "type": "panel",
+            "extent": 0.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 0.3,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "right": {
+            "id": "rsc-right",
+            "name": "Right Side Wall",
+            "type": "panel",
+            "extent": 1.6,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.45,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "rsc-right-top-flap",
+                "name": "Right Top Flap",
+                "type": "panel",
+                "extent": 0.8,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.2,
+                "animEnd": 0.48,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "right": {
+                "id": "rsc-right-bottom-flap",
+                "name": "Right Bottom Flap",
+                "type": "panel",
+                "extent": 0.8,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.2,
+                "animEnd": 0.48,
+                "color": "#161925",
+                "attachments": {}
+              },
+              "top": {
+                "id": "rsc-back",
+                "name": "Back Panel",
+                "type": "panel",
+                "extent": 2.4,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.45,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "rsc-back-top-flap",
+                    "name": "Back Top Flap",
+                    "type": "panel",
+                    "extent": 0.8,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "rsc-back-bottom-flap",
+                    "name": "Back Bottom Flap",
+                    "type": "panel",
+                    "extent": 0.8,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "rsc-left",
+                    "name": "Left Side Wall",
+                    "type": "panel",
+                    "extent": 1.6,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.45,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "attachments": {
+                      "left": {
+                        "id": "rsc-left-top-flap",
+                        "name": "Left Top Flap",
+                        "type": "panel",
+                        "extent": 0.8,
+                        "foldedAngle": -93,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.2,
+                        "animEnd": 0.48,
+                        "color": "#161925",
+                        "attachments": {}
+                      },
+                      "right": {
+                        "id": "rsc-left-bottom-flap",
+                        "name": "Left Bottom Flap",
+                        "type": "panel",
+                        "extent": 0.8,
+                        "foldedAngle": -93,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.2,
+                        "animEnd": 0.48,
+                        "color": "#161925",
+                        "attachments": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "category": "CARTON",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-rsc-shipping-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "rsc-back",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 166,
+          "height": 70,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-rsc-shipping-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "rsc-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 207,
+          "height": 480,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-rsc-shipping-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "rsc-front-top-flap",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 288,
+          "height": 121,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-hinged-mailer-lid",
+      "name": "Hinged-Lid Mailer Box",
+      "description": "Brown kraft cardboard mailer box with a stationary inner tray and an attached top lid that pivots smoothly on its rear hinge.",
+      "rootNode": {
+        "id": "hm-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 1.8,
+        "crossExtent": 2.4,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "hm-left-wall",
+            "name": "Left Wall",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": -90,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "right": {
+            "id": "hm-right-wall",
+            "name": "Right Wall",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": -90,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "hm-front-wall",
+            "name": "Front Wall",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": -90,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "hm-back-wall",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": -90,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "hm-top-lid",
+                "name": "Hinged Top Lid",
+                "type": "panel",
+                "extent": 1.8,
+                "foldedAngle": -90,
+                "unfoldedAngle": 12,
+                "animStart": 0,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "hm-lid-left-lip",
+                    "name": "Lid Left Lip",
+                    "type": "flap",
+                    "extent": 0.25,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": -90,
+                    "animStart": 0,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "hm-lid-right-lip",
+                    "name": "Lid Right Lip",
+                    "type": "flap",
+                    "extent": 0.25,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": -90,
+                    "animStart": 0,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "hm-lid-front-lip",
+                    "name": "Lid Front Lip",
+                    "type": "flap",
+                    "extent": 0.25,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": -90,
+                    "animStart": 0,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-tuck",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "category": "MAILER BOX",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-hinged-mailer-lid-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "hm-front-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 259,
+          "height": 109,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-hinged-mailer-lid-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "hm-left-wall",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 216,
+          "height": 324,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-hinged-mailer-lid-lid-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "hm-top-lid",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 180,
+          "width": 374,
+          "height": 157,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-peaked-gable",
+      "name": "Peaked Gable Tuck Box",
+      "description": "Tall brown kraft cardboard peaked-gable carton with triangular side folds, rounded top tuck closure, and circular window cutout.",
+      "rootNode": {
+        "id": "pk-front",
+        "name": "Front Panel",
+        "type": "panel",
+        "extent": 1.4,
+        "crossExtent": 1.4,
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "top": {
+            "id": "pk-front-gable",
+            "name": "Front Gable Slope",
+            "type": "panel",
+            "extent": 0.85,
+            "foldedAngle": -32,
+            "unfoldedAngle": 0,
+            "animStart": 0.25,
+            "animEnd": 0.55,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "pk-front-bottom",
+            "name": "Front Bottom Flap",
+            "type": "flap",
+            "extent": 0.45,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.35,
+            "animEnd": 0.65,
+            "color": "#161925",
+            "shapeTemplateId": "temp-bag-bottom",
+            "flipped": false,
+            "attachments": {}
+          },
+          "left": {
+            "id": "pk-left",
+            "name": "Left Side Panel",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.55,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "right": {
+                "id": "pk-left-peak",
+                "name": "Left Triangular Peak",
+                "type": "flap",
+                "extent": 0.85,
+                "foldedAngle": -32,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.55,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-peak",
+                "flipped": false,
+                "attachments": {}
+              },
+              "left": {
+                "id": "pk-left-bottom",
+                "name": "Left Bottom Flap",
+                "type": "flap",
+                "extent": 0.45,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.35,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-bag-bottom-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "pk-glue",
+                "name": "Side Glue Flap",
+                "type": "flap",
+                "extent": 0.28,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.25,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gum",
+                "flipped": false,
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "pk-right",
+            "name": "Right Side Panel",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.55,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "pk-right-peak",
+                "name": "Right Triangular Peak",
+                "type": "flap",
+                "extent": 0.85,
+                "foldedAngle": -32,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.55,
+                "color": "#161925",
+                "shapeTemplateId": "temp-gable-peak",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "pk-right-bottom",
+                "name": "Right Bottom Flap",
+                "type": "flap",
+                "extent": 0.45,
+                "foldedAngle": -93,
+                "unfoldedAngle": 0,
+                "animStart": 0.35,
+                "animEnd": 0.65,
+                "color": "#161925",
+                "shapeTemplateId": "temp-bag-bottom-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "pk-back",
+                "name": "Back Panel",
+                "type": "panel",
+                "extent": 1.4,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.55,
+                "animEnd": 1,
+                "color": "#161925",
+                "holes": [
+                  {
+                    "id": "pk-back-window",
+                    "type": "circle",
+                    "x": 0,
+                    "y": 0,
+                    "radius": 0.3
+                  }
+                ],
+                "attachments": {
+                  "left": {
+                    "id": "pk-back-gable",
+                    "name": "Back Gable Slope",
+                    "type": "panel",
+                    "extent": 0.85,
+                    "foldedAngle": -32,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.55,
+                    "color": "#161925",
+                    "attachments": {
+                      "top": {
+                        "id": "pk-top-closure",
+                        "name": "Rounded Top Closure",
+                        "type": "flap",
+                        "extent": 0.75,
+                        "foldedAngle": -86,
+                        "unfoldedAngle": 0,
+                        "animStart": 0,
+                        "animEnd": 0.3,
+                        "color": "#161925",
+                        "shapeTemplateId": "temp-rounded",
+                        "flipped": false,
+                        "attachments": {}
+                      }
+                    }
+                  },
+                  "right": {
+                    "id": "pk-back-bottom",
+                    "name": "Back Bottom Flap",
+                    "type": "flap",
+                    "extent": 0.45,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.35,
+                    "animEnd": 0.65,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-bag-bottom",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "category": "SPECIALTY",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-peaked-gable-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "pk-back",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 202,
+          "height": 85,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "box-peaked-gable-side-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "pk-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 252,
+          "height": 270,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-split-wing",
+      "name": "Center-Split Wing Box",
+      "description": "Rectangular white cardboard display box with a stationary inner tray and split left/right lid-and-wall wings that pivot outward.",
+      "rootNode": {
+        "id": "split-bottom",
+        "name": "Inner Base",
+        "type": "panel",
+        "extent": 1.8,
+        "crossExtent": 2.6,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "split-left",
+            "name": "Inner Left Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "split-wing-l",
+                "name": "Left Wing Lid",
+                "type": "panel",
+                "extent": 1.26,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.45,
+                "color": "#161925",
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "split-right",
+            "name": "Inner Right Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "split-wing-r",
+                "name": "Right Wing Lid",
+                "type": "panel",
+                "extent": 1.26,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.45,
+                "color": "#161925",
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "split-front",
+            "name": "Inner Front Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "split-back",
+            "name": "Inner Back Wall",
+            "type": "panel",
+            "extent": 0.9,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {}
+          }
+        }
+      },
+      "category": "SPECIALTY",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-split-wing-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "split-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 200,
+          "height": 85,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-cube-handle",
+      "name": "Cube Carry-Handle Box",
+      "description": "Cube-shaped brown kraft cardboard carry box with dual integrated top loop handles and a front tab-lock closure.",
+      "rootNode": {
+        "id": "cube-bottom",
+        "name": "Bottom Base",
+        "type": "panel",
+        "extent": 1.8,
+        "crossExtent": 1.8,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "cube-left",
+            "name": "Left Wall",
+            "type": "panel",
+            "extent": 1.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.15,
+            "animEnd": 0.55,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "right": {
+            "id": "cube-right",
+            "name": "Right Wall",
+            "type": "panel",
+            "extent": 1.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.15,
+            "animEnd": 0.55,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "cube-front",
+            "name": "Front Wall",
+            "type": "panel",
+            "extent": 1.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.15,
+            "animEnd": 0.55,
+            "color": "#161925",
+            "attachments": {}
+          },
+          "top": {
+            "id": "cube-back",
+            "name": "Back Wall",
+            "type": "panel",
+            "extent": 1.8,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.45,
+            "animEnd": 0.9,
+            "color": "#161925",
+            "attachments": {
+              "top": {
+                "id": "cube-top-lid",
+                "name": "Top Lid",
+                "type": "panel",
+                "extent": 1.8,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.55,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "cube-lid-left",
+                    "name": "Lid Left Flap",
+                    "type": "flap",
+                    "extent": 0.45,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "cube-lid-right",
+                    "name": "Lid Right Flap",
+                    "type": "flap",
+                    "extent": 0.45,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "cube-lid-front-tab",
+                    "name": "Front Tab Lock",
+                    "type": "flap",
+                    "extent": 0.55,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-tablock",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "category": "SPECIALTY",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-cube-handle-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "cube-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 200,
+          "height": 85,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-paper-bag",
+      "name": "Kraft Paper Shopping Bag",
+      "description": "Natural kraft paper shopping bag with creased side gussets, notched bottom folding tabs, and dual attached rope handles.",
+      "rootNode": {
+        "id": "bag-front",
+        "name": "Front Panel",
+        "type": "panel",
+        "extent": 2.35,
+        "crossExtent": 1.65,
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "bottom": {
+            "id": "bag-front-bottom",
+            "name": "Front Bottom Tab",
+            "type": "flap",
+            "extent": 0.45,
+            "foldedAngle": -91,
+            "unfoldedAngle": 0,
+            "animStart": 0.25,
+            "animEnd": 0.9,
+            "color": "#161925",
+            "shapeTemplateId": "temp-bag-bottom",
+            "flipped": false,
+            "attachments": {}
+          },
+          "left": {
+            "id": "bag-left-gusset-1",
+            "name": "Left Gusset Front Half",
+            "type": "panel",
+            "extent": 0.36,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 0.75,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "bag-left-bottom-1",
+                "name": "Left Gusset Tab 1",
+                "type": "flap",
+                "extent": 0.45,
+                "foldedAngle": -93.4,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.9,
+                "color": "#161925",
+                "shapeTemplateId": "temp-bag-bottom-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "bag-left-gusset-2",
+                "name": "Left Gusset Back Half",
+                "type": "panel",
+                "extent": 0.36,
+                "foldedAngle": 0,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.75,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "bag-left-bottom-2",
+                    "name": "Left Gusset Tab 2",
+                    "type": "flap",
+                    "extent": 0.45,
+                    "foldedAngle": -94.6,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.9,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-bag-bottom-gusset",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "bag-back",
+                    "name": "Back Panel",
+                    "type": "panel",
+                    "extent": 1.65,
+                    "foldedAngle": -90,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.75,
+                    "color": "#161925",
+                    "attachments": {
+                      "left": {
+                        "id": "bag-back-bottom",
+                        "name": "Back Bottom Tab",
+                        "type": "flap",
+                        "extent": 0.45,
+                        "foldedAngle": -92.2,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.25,
+                        "animEnd": 0.9,
+                        "color": "#161925",
+                        "shapeTemplateId": "temp-bag-bottom",
+                        "flipped": false,
+                        "attachments": {}
+                      }
+                    },
+                    "holes": [
+                      {
+                        "id": "bag-handle-b",
+                        "type": "rectangle",
+                        "x": 0,
+                        "y": 0.85,
+                        "width": 0.62,
+                        "height": 0.16
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "id": "bag-right-gusset-1",
+            "name": "Right Gusset Front Half",
+            "type": "panel",
+            "extent": 0.36,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0,
+            "animEnd": 0.75,
+            "color": "#161925",
+            "attachments": {
+              "right": {
+                "id": "bag-right-bottom-1",
+                "name": "Right Gusset Tab 1",
+                "type": "flap",
+                "extent": 0.45,
+                "foldedAngle": -95.8,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.9,
+                "color": "#161925",
+                "shapeTemplateId": "temp-bag-bottom-gusset",
+                "flipped": false,
+                "attachments": {}
+              },
+              "top": {
+                "id": "bag-right-gusset-2",
+                "name": "Right Gusset Back Half",
+                "type": "panel",
+                "extent": 0.36,
+                "foldedAngle": 0,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.75,
+                "color": "#161925",
+                "attachments": {
+                  "right": {
+                    "id": "bag-right-bottom-2",
+                    "name": "Right Gusset Tab 2",
+                    "type": "flap",
+                    "extent": 0.45,
+                    "foldedAngle": -97,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.9,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-bag-bottom-corner",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "top": {
+                    "id": "bag-glue-flap",
+                    "name": "Side Glue Flap",
+                    "type": "flap",
+                    "extent": 0.25,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.5,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-gum",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "holes": [
+          {
+            "id": "bag-handle-f",
+            "type": "rectangle",
+            "x": 0,
+            "y": 0.85,
+            "width": 0.62,
+            "height": 0.16
+          }
+        ]
+      },
+      "category": "RETAIL BAG",
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-paper-bag-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "bag-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 200,
+          "height": 85,
+          "finish": "spot-uv"
+        }
+      ]
+    },
+    {
+      "id": "box-candy-bonbon",
+      "name": "Candy Bonbon Box",
+      "category": "CONFECTIONERY",
+      "description": "Four-sided bonbon gift box with flared end tails that unfolds into a flat dieline.",
+      "rootNode": {
+        "id": "candy-bottom",
+        "name": "Bottom Panel",
+        "type": "panel",
+        "extent": 0.72,
+        "crossExtent": 1.6,
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "foldedAngle": 0,
+        "unfoldedAngle": 0,
+        "color": "#161925",
+        "attachments": {
+          "left": {
+            "id": "candy-neck-bl",
+            "name": "Bottom Left Neck",
+            "type": "panel",
+            "extent": 0.34,
+            "foldedAngle": -52,
+            "unfoldedAngle": 0,
+            "animStart": 0.25,
+            "animEnd": 0.5,
+            "color": "#161925",
+            "shapeTemplateId": "temp-candy-neck",
+            "attachments": {
+              "top": {
+                "id": "candy-end-bl",
+                "name": "Bottom Left Tail",
+                "type": "flap",
+                "extent": 0.32,
+                "foldedAngle": 92,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.3,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-flare",
+                "attachments": {}
+              }
+            }
+          },
+          "right": {
+            "id": "candy-neck-br",
+            "name": "Bottom Right Neck",
+            "type": "panel",
+            "extent": 0.34,
+            "foldedAngle": -52,
+            "unfoldedAngle": 0,
+            "animStart": 0.25,
+            "animEnd": 0.5,
+            "color": "#161925",
+            "shapeTemplateId": "temp-candy-neck",
+            "attachments": {
+              "top": {
+                "id": "candy-end-br",
+                "name": "Bottom Right Tail",
+                "type": "flap",
+                "extent": 0.32,
+                "foldedAngle": 92,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.3,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-flare",
+                "attachments": {}
+              }
+            }
+          },
+          "bottom": {
+            "id": "candy-front",
+            "name": "Front Panel",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "candy-neck-fl",
+                "name": "Front Left Neck",
+                "type": "panel",
+                "extent": 0.34,
+                "foldedAngle": -52,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.5,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-neck",
+                "attachments": {
+                  "top": {
+                    "id": "candy-end-fl",
+                    "name": "Front Left Tail",
+                    "type": "flap",
+                    "extent": 0.32,
+                    "foldedAngle": 92,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-flare",
+                    "attachments": {}
+                  }
+                }
+              },
+              "right": {
+                "id": "candy-neck-fr",
+                "name": "Front Right Neck",
+                "type": "panel",
+                "extent": 0.34,
+                "foldedAngle": -52,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.5,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-neck",
+                "attachments": {
+                  "top": {
+                    "id": "candy-end-fr",
+                    "name": "Front Right Tail",
+                    "type": "flap",
+                    "extent": 0.32,
+                    "foldedAngle": 92,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-flare",
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          },
+          "top": {
+            "id": "candy-back",
+            "name": "Back Panel",
+            "type": "panel",
+            "extent": 0.72,
+            "foldedAngle": -90,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 1,
+            "color": "#161925",
+            "attachments": {
+              "left": {
+                "id": "candy-neck-kl",
+                "name": "Back Left Neck",
+                "type": "panel",
+                "extent": 0.34,
+                "foldedAngle": -52,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.5,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-neck",
+                "attachments": {
+                  "top": {
+                    "id": "candy-end-kl",
+                    "name": "Back Left Tail",
+                    "type": "flap",
+                    "extent": 0.32,
+                    "foldedAngle": 92,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-flare",
+                    "attachments": {}
+                  }
+                }
+              },
+              "right": {
+                "id": "candy-neck-kr",
+                "name": "Back Right Neck",
+                "type": "panel",
+                "extent": 0.34,
+                "foldedAngle": -52,
+                "unfoldedAngle": 0,
+                "animStart": 0.25,
+                "animEnd": 0.5,
+                "color": "#161925",
+                "shapeTemplateId": "temp-candy-neck",
+                "attachments": {
+                  "top": {
+                    "id": "candy-end-kr",
+                    "name": "Back Right Tail",
+                    "type": "flap",
+                    "extent": 0.32,
+                    "foldedAngle": 92,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.3,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-flare",
+                    "attachments": {}
+                  }
+                }
+              },
+              "top": {
+                "id": "candy-top",
+                "name": "Top Panel",
+                "type": "panel",
+                "extent": 0.72,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.5,
+                "animEnd": 1,
+                "color": "#161925",
+                "attachments": {
+                  "left": {
+                    "id": "candy-neck-tl",
+                    "name": "Top Left Neck",
+                    "type": "panel",
+                    "extent": 0.34,
+                    "foldedAngle": -52,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-neck",
+                    "attachments": {
+                      "top": {
+                        "id": "candy-end-tl",
+                        "name": "Top Left Tail",
+                        "type": "flap",
+                        "extent": 0.32,
+                        "foldedAngle": 92,
+                        "unfoldedAngle": 0,
+                        "animStart": 0,
+                        "animEnd": 0.3,
+                        "color": "#161925",
+                        "shapeTemplateId": "temp-candy-flare",
+                        "attachments": {}
+                      }
+                    }
+                  },
+                  "right": {
+                    "id": "candy-neck-tr",
+                    "name": "Top Right Neck",
+                    "type": "panel",
+                    "extent": 0.34,
+                    "foldedAngle": -52,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-candy-neck",
+                    "attachments": {
+                      "top": {
+                        "id": "candy-end-tr",
+                        "name": "Top Right Tail",
+                        "type": "flap",
+                        "extent": 0.32,
+                        "foldedAngle": 92,
+                        "unfoldedAngle": 0,
+                        "animStart": 0,
+                        "animEnd": 0.3,
+                        "color": "#161925",
+                        "shapeTemplateId": "temp-candy-flare",
+                        "attachments": {}
+                      }
+                    }
+                  },
+                  "top": {
+                    "id": "candy-glue",
+                    "name": "Glue Tab",
+                    "type": "flap",
+                    "extent": 0.25,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.5,
+                    "animEnd": 1,
+                    "color": "#161925",
+                    "shapeTemplateId": "temp-gum",
+                    "attachments": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "activePattern": "none",
+      "innerColor": "#6d28d9",
+      "roughness": 0.88,
+      "metalness": 0.05,
+      "designElements": [
+        {
+          "id": "box-candy-bonbon-front-logo",
+          "type": "logo",
+          "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "candy-front",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 200,
+          "height": 85,
+          "finish": "spot-uv"
+        }
+      ]
     }
   ]
 }

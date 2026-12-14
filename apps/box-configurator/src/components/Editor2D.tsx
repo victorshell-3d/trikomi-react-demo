@@ -14,6 +14,7 @@ import {
   renderTextureAtlas,
   renderFinishAtlas,
   exportDielineSvg,
+  getAttachableEdges,
   BoxPlugin,
 } from '@trikomi/core/box';
 import { useViewerStore } from '@trikomi/core';
@@ -61,7 +62,7 @@ function buildDielineData(includeHoles: boolean = true): {
     const isSelected = selectedNodeId === node.id;
 
     let path: PathCommand[];
-    if (node.type === 'panel') {
+    if (node.type === 'panel' && !node.shapeTemplateId) {
       const p0 = rotatePt(-pw / 2, -ph, ox, oy, rotation);
       const p1 = rotatePt(pw / 2, -ph, ox, oy, rotation);
       const p2 = rotatePt(pw / 2, 0, ox, oy, rotation);
@@ -190,9 +191,10 @@ function buildDielineData(includeHoles: boolean = true): {
       });
     }
 
-    // '+' edge badges on selected panel
+    // '+' edge badges on selected panel (only on straight attachable edges)
     if (isSelected && node.type === 'panel') {
-      (['top', 'bottom', 'left', 'right'] as const).forEach((edge) => {
+      const attachable = getAttachableEdges(node, templates);
+      attachable.forEach((edge) => {
         if (!node.attachments[edge] && edge !== incomingEdge) {
           let bx = 0;
           let by = 0;
