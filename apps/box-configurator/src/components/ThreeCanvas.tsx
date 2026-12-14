@@ -244,10 +244,6 @@ const ThreeCanvasToolbar = observer(({
           if (!nextUseEnvBg) {
             env.backgroundColor = 'transparent';
           }
-          const floor = viewer?.getPlugin(FloorPlugin);
-          if (floor) {
-            floor.enabled = nextUseEnvBg;
-          }
         }}
         title="Toggle Environment Background"
         style={{
@@ -383,8 +379,13 @@ export const ThreeCanvas = observer(() => {
         });
         viewer.addPlugin(new ExportPlugin());
         viewer.addPlugin(new SSGIPlugin());
-        viewer.addPlugin(new ProgressiveShadowPlugin());
-        viewer.addPlugin(new FloorPlugin());
+        const shadowPlugin = new ProgressiveShadowPlugin();
+        shadowPlugin.enabled = false;
+        viewer.addPlugin(shadowPlugin);
+
+        const floorPlugin = new FloorPlugin();
+        floorPlugin.reflectionOpacity = 1.0;
+        viewer.addPlugin(floorPlugin);
         viewerStore.viewer = viewer;
       }
     });
