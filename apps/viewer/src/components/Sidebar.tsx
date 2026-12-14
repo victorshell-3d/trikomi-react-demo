@@ -756,34 +756,6 @@ export const Sidebar: React.FC = observer(() => {
               }}
               className="slider"
             />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Ambient Weight (AO)</span>
-              <span className="value-label">{progressiveShadowPlugin.ambientWeight.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={progressiveShadowPlugin.ambientWeight}
-              onChange={(e) => {
-                progressiveShadowPlugin.ambientWeight = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="toggle-row" style={{ marginTop: '12px' }}>
-              <span>Blur Edges</span>
-              <button
-                onClick={() => {
-                  progressiveShadowPlugin.blurEdges = !progressiveShadowPlugin.blurEdges;
-                }}
-                className={`toggle-btn ${progressiveShadowPlugin.blurEdges ? 'active' : ''}`}
-              >
-                {progressiveShadowPlugin.blurEdges ? 'ON' : 'OFF'}
-              </button>
-            </div>
           </div>
         )}
       </div>
