@@ -395,8 +395,13 @@ const CutoutEditorCard = observer(() => {
 const BoxDimensionsAndSlidersCard = observer(() => {
   const unit = configStore.activeUnit;
   const roundDisp = (v: number) => Math.round(convertToDisplay(v, unit) * 10) / 10;
+  const [angleMode, setAngleMode] = useState<'closed' | 'open'>('closed');
   const activeLayout = configStore.selectedNodeId ? configStore.flattenedLayout[configStore.selectedNodeId] : null;
-  const activePanelName = activeLayout?.node.name ?? 'None';
+  const activeNode = activeLayout?.node ?? null;
+  const activeAngle = activeNode
+    ? (angleMode === 'closed' ? activeNode.foldedAngle : activeNode.unfoldedAngle)
+    : 0;
+  const activePanelName = activeNode?.name ?? 'None';
 
   return (
     <div className="control-card">
@@ -464,6 +469,49 @@ const BoxDimensionsAndSlidersCard = observer(() => {
           onChange={e => configStore.setUnfoldProgress(parseFloat(e.target.value))}
         />
       </div>
+
+      {activeNode && activeNode.id !== configStore.rootNode.id && (
+        <div className="control-group" style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <label style={{ margin: 0 }}>Panel Rotation ({activeNode.name})</label>
+            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{Math.round(activeAngle)}°</span>
+          </div>
+          <div style={{ display: 'flex', gap: '12px', marginBottom: '6px', fontSize: '11px', color: '#cbd5e1' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', margin: 0 }}>
+              <input
+                type="radio"
+                name="panel-angle-mode"
+                checked={angleMode === 'closed'}
+                onChange={() => {
+                  setAngleMode('closed');
+                  configStore.setUnfoldProgress(0);
+                }}
+              />
+              Closed
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', margin: 0 }}>
+              <input
+                type="radio"
+                name="panel-angle-mode"
+                checked={angleMode === 'open'}
+                onChange={() => {
+                  setAngleMode('open');
+                  configStore.setUnfoldProgress(1);
+                }}
+              />
+              Open
+            </label>
+          </div>
+          <input
+            type="range"
+            min="-180"
+            max="180"
+            step="1"
+            value={activeAngle}
+            onChange={(e) => configStore.setNodeAngle(activeNode.id, angleMode, parseFloat(e.target.value))}
+          />
+        </div>
+      )}
 
       {configStore.assemblies.length > 1 && (
         <div className="control-group" style={{ marginTop: '8px' }}>

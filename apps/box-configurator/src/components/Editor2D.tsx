@@ -337,14 +337,7 @@ export const Editor2D = observer(() => {
     };
 
     const disposer = reaction(
-      () => [
-        configStore.designElements.map((el) => ({ ...el })),
-        JSON.stringify(configStore.rootNode),
-        JSON.stringify(configStore.flattenedLayout),
-        JSON.stringify(configStore.templates),
-        JSON.stringify(configStore.layoutBounds),
-        configStore.activePattern,
-      ],
+      () => configStore.atlasSignature,
       scheduleTextureAtlas,
       { fireImmediately: true }
     );
@@ -360,13 +353,12 @@ export const Editor2D = observer(() => {
       () => {
         const boxPlugin = viewerStore.viewer?.getPlugin(BoxPlugin);
         const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
-        return [
-          hasSpecial,
-          hasSpecial ? configStore.designElements.map((el) => `${el.id}:${el.finish}:${el.x}:${el.y}:${el.width}:${el.height}:${el.rotation}`).join('|') : '',
-          JSON.stringify(configStore.layoutBounds),
-          hasSpecial ? (boxPlugin?.roughness ?? 0.5) : 0,
-          hasSpecial ? (boxPlugin?.metalness ?? 0.1) : 0,
-        ];
+        if (!hasSpecial) return 'none';
+        const els = configStore.designElements
+          .map((el) => `${el.id}:${el.finish}:${el.x}:${el.y}:${el.width}:${el.height}:${el.rotation}`)
+          .join('|');
+        const b = configStore.layoutBounds;
+        return `${els}|${b.minX},${b.minY},${b.width},${b.height}|${boxPlugin?.roughness ?? 0.5}|${boxPlugin?.metalness ?? 0.1}`;
       },
       () => {
         const hasSpecial = configStore.designElements.some((el) => el.finish && el.finish !== 'standard');
