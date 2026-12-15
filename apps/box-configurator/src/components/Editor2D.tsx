@@ -14,6 +14,7 @@ import {
   renderTextureAtlas,
   renderFinishAtlas,
   exportDielineSvg,
+  softProofHex,
   getAttachableEdges,
   BoxPlugin,
 } from '@trikomi/core/box';
@@ -115,7 +116,7 @@ function buildDielineData(includeHoles: boolean = true): {
     shapes.push({
       id: node.id,
       path,
-      fill: activePattern === 'none' ? node.color : undefined,
+      fill: activePattern === 'none' ? (includeHoles ? softProofHex(node.color || '#ffffff') : node.color) : undefined,
       fillPattern: patternImg,
       stroke: includeHoles ? (isSelected ? '#818cf8' : 'rgba(255,255,255,0.28)') : 'transparent',
       strokeWidth: includeHoles ? (isSelected ? 3 : 2) : 0,
@@ -731,6 +732,43 @@ export const Editor2D = observer(() => {
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </button>
+
+          <button
+            onClick={() => {
+              if (boundsW > 0 && boundsH > 0) {
+                const hiRes = renderTextureAtlas({
+                  width: boundsW,
+                  height: boundsH,
+                  shapes: buildDielineData(false).shapes,
+                  overlays: buildOverlays(null, false),
+                  backgroundColor: '#ffffff',
+                  bleedPx: 8,
+                  scale: 3,
+                });
+                void configStore.exportPrintPDF(hiRes);
+              }
+            }}
+            title="Export Print-Ready PDF (Clean Design + Bleed)"
+            style={{
+              background: 'rgba(245, 158, 11, 0.15)',
+              border: '1px solid #f59e0b',
+              color: '#fcd34d',
+              padding: '6px',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              outline: 'none',
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M9 15h6" />
+              <path d="M9 11h6" />
             </svg>
           </button>
 

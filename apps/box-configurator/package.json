@@ -12,12 +12,14 @@
   },
   "dependencies": {
     "@trikomi/core": "file:../../npm-staging/trikomi-core-1.0.6-dev.1797280955819.tgz",
+    "jspdf": "^4.2.1",
     "konva": "^10.3.0",
     "mobx": "^6.15.3",
     "mobx-react-lite": "^4.1.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-konva": "^19.2.4",
+    "svg2pdf.js": "^2.9.0",
     "three": "^0.184.0",
     "use-image": "^1.1.4"
   },

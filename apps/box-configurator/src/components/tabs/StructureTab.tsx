@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
-import { convertToDisplay, convertToInternal } from '@trikomi/core/box';
-import { boxConfigStore as configStore } from '@trikomi/core/box';
+import { convertToDisplay, convertToInternal, formatCmyk, boxConfigStore as configStore } from '@trikomi/core/box';
 import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const DimensionInput = ({ value, onChange }: { value: number, onChange: (val: number) => void }) => {
@@ -254,7 +253,9 @@ const SelectedNodeEditor = observer(() => {
             onChange={(e) => { configStore.setNodeColor(nodeId, e.target.value); }}
             style={{ padding: '0', height: '28px', width: '36px', border: 'none', background: 'transparent', cursor: 'pointer', outline: 'none' }}
           />
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{layout.node.color || '#ffffff'}</span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+            {formatCmyk(layout.node.color || '#ffffff')}
+          </span>
         </div>
       </div>
 

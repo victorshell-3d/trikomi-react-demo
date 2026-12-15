@@ -1,6 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { boxConfigStore as configStore } from '@trikomi/core/box';
+import { boxConfigStore as configStore, formatCmyk } from '@trikomi/core/box';
 import { useViewerPlugins } from '../../hooks/useViewerPlugins';
 
 const BoxMaterialThemeCard = observer(() => {
@@ -22,7 +22,9 @@ const BoxMaterialThemeCard = observer(() => {
             onChange={(e) => { configStore.setGlobalBoxColor(e.target.value); }}
             style={{ padding: '0', height: '28px', width: '36px', border: 'none', background: 'transparent', cursor: 'pointer', outline: 'none' }}
           />
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{configStore.rootNode.color || '#ffffff'}</span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>
+            {formatCmyk(configStore.rootNode.color || '#ffffff')}
+          </span>
         </div>
       </div>
 
