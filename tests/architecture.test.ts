@@ -5,6 +5,7 @@ import path from 'path';
 const DEMO_ROOT = path.resolve(__dirname, '..');
 const TRIKOMI_PACKAGES_DIR = path.resolve(DEMO_ROOT, '../trikomi/packages');
 const TRIKOMI_RUNTIME_ROOT = path.resolve(DEMO_ROOT, '../trikomi-runtime');
+const TRIKOMI_STUDIO_ROOT = path.resolve(DEMO_ROOT, '../trikomi-studio');
 
 function collectAllPluginFiles(): string[] {
   return collectTsFiles(TRIKOMI_PACKAGES_DIR).filter(
@@ -79,6 +80,30 @@ describe('Architecture Audit', () => {
       const content = fs.readFileSync(file, 'utf8');
       if (/from\s+['"][^'"]*@trikomi\/core\/dist/.test(content)) {
         violations.push(path.relative(TRIKOMI_RUNTIME_ROOT, file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('forbids "as any" and "as unknown" across trikomi-studio', () => {
+    const files = collectTsFiles(path.join(TRIKOMI_STUDIO_ROOT, 'src'));
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/\bas\s+(any|unknown)\b/.test(content)) {
+        violations.push(path.relative(TRIKOMI_STUDIO_ROOT, file));
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('forbids importing @trikomi/core/dist directly in trikomi-studio', () => {
+    const files = collectTsFiles(path.join(TRIKOMI_STUDIO_ROOT, 'src'));
+    const violations: string[] = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (/from\s+['"][^'"]*@trikomi\/core\/dist/.test(content)) {
+        violations.push(path.relative(TRIKOMI_STUDIO_ROOT, file));
       }
     }
     expect(violations).toEqual([]);

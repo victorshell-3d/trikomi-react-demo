@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <clipPath id="sw-04-root-bounds"><rect x="0" y="0" width="1000" height="1000" /></clipPath>
+    
+    <linearGradient id="sw-04-grad-primary" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="sw-04-grad-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+  
+    
+        <clipPath id="sw-04-clip-q1"><rect x="0" y="0" width="500" height="500" /></clipPath>
+        <clipPath id="sw-04-clip-q2"><rect x="500" y="0" width="500" height="500" /></clipPath>
+        <clipPath id="sw-04-clip-q3"><rect x="0" y="500" width="500" height="500" /></clipPath>
+        <clipPath id="sw-04-clip-q4"><rect x="500" y="500" width="500" height="500" /></clipPath>
+      
+    
+  </defs>
+  <g clip-path="url(#sw-04-root-bounds)">
+    <rect x="0" y="0" width="1000" height="1000" fill="#1e1b4b" />
+    <g >
+      
+        <g clip-path="url(#sw-04-clip-q1)"><g transform="translate(500,500) rotate(0)"><path d="M-1910.71,-2000 L-1839.29,-2000 L-1839.29,2000 L-1910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-1676.34,-2000 L-1573.66,-2000 L-1573.66,2000 L-1676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1441.96,-2000 L-1308.04,-2000 L-1308.04,2000 L-1441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1145.09,-2000 L-1104.91,-2000 L-1104.91,2000 L-1145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M-910.71,-2000 L-839.29,-2000 L-839.29,2000 L-910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-676.34,-2000 L-573.66,-2000 L-573.66,2000 L-676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-441.96,-2000 L-308.04,-2000 L-308.04,2000 L-441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-145.09,-2000 L-104.91,-2000 L-104.91,2000 L-145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M89.29,-2000 L160.71,-2000 L160.71,2000 L89.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M323.66,-2000 L426.34,-2000 L426.34,2000 L323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M558.04,-2000 L691.96,-2000 L691.96,2000 L558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M854.91,-2000 L895.09,-2000 L895.09,2000 L854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M1089.29,-2000 L1160.71,-2000 L1160.71,2000 L1089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M1323.66,-2000 L1426.34,-2000 L1426.34,2000 L1323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1558.04,-2000 L1691.96,-2000 L1691.96,2000 L1558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1854.91,-2000 L1895.09,-2000 L1895.09,2000 L1854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M2089.29,-2000 L2160.71,-2000 L2160.71,2000 L2089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M2323.66,-2000 L2426.34,-2000 L2426.34,2000 L2323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2558.04,-2000 L2691.96,-2000 L2691.96,2000 L2558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2854.91,-2000 L2895.09,-2000 L2895.09,2000 L2854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<rect x="-2000" y="-1762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-1270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="-762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="1237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="1730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="2237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="2730" width="5000" height="40" fill="#1e1b4b" /></g></g>
+        <g clip-path="url(#sw-04-clip-q2)"><g transform="translate(1000,0) scale(-1,1)"><g transform="translate(500,500) rotate(0)"><path d="M-1910.71,-2000 L-1839.29,-2000 L-1839.29,2000 L-1910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-1676.34,-2000 L-1573.66,-2000 L-1573.66,2000 L-1676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1441.96,-2000 L-1308.04,-2000 L-1308.04,2000 L-1441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1145.09,-2000 L-1104.91,-2000 L-1104.91,2000 L-1145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M-910.71,-2000 L-839.29,-2000 L-839.29,2000 L-910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-676.34,-2000 L-573.66,-2000 L-573.66,2000 L-676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-441.96,-2000 L-308.04,-2000 L-308.04,2000 L-441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-145.09,-2000 L-104.91,-2000 L-104.91,2000 L-145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M89.29,-2000 L160.71,-2000 L160.71,2000 L89.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M323.66,-2000 L426.34,-2000 L426.34,2000 L323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M558.04,-2000 L691.96,-2000 L691.96,2000 L558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M854.91,-2000 L895.09,-2000 L895.09,2000 L854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M1089.29,-2000 L1160.71,-2000 L1160.71,2000 L1089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M1323.66,-2000 L1426.34,-2000 L1426.34,2000 L1323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1558.04,-2000 L1691.96,-2000 L1691.96,2000 L1558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1854.91,-2000 L1895.09,-2000 L1895.09,2000 L1854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M2089.29,-2000 L2160.71,-2000 L2160.71,2000 L2089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M2323.66,-2000 L2426.34,-2000 L2426.34,2000 L2323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2558.04,-2000 L2691.96,-2000 L2691.96,2000 L2558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2854.91,-2000 L2895.09,-2000 L2895.09,2000 L2854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<rect x="-2000" y="-1762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-1270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="-762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="1237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="1730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="2237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="2730" width="5000" height="40" fill="#1e1b4b" /></g></g></g>
+        <g clip-path="url(#sw-04-clip-q3)"><g transform="translate(0,1000) scale(1,-1)"><g transform="translate(500,500) rotate(0)"><path d="M-1910.71,-2000 L-1839.29,-2000 L-1839.29,2000 L-1910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-1676.34,-2000 L-1573.66,-2000 L-1573.66,2000 L-1676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1441.96,-2000 L-1308.04,-2000 L-1308.04,2000 L-1441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1145.09,-2000 L-1104.91,-2000 L-1104.91,2000 L-1145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M-910.71,-2000 L-839.29,-2000 L-839.29,2000 L-910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-676.34,-2000 L-573.66,-2000 L-573.66,2000 L-676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-441.96,-2000 L-308.04,-2000 L-308.04,2000 L-441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-145.09,-2000 L-104.91,-2000 L-104.91,2000 L-145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M89.29,-2000 L160.71,-2000 L160.71,2000 L89.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M323.66,-2000 L426.34,-2000 L426.34,2000 L323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M558.04,-2000 L691.96,-2000 L691.96,2000 L558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M854.91,-2000 L895.09,-2000 L895.09,2000 L854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M1089.29,-2000 L1160.71,-2000 L1160.71,2000 L1089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M1323.66,-2000 L1426.34,-2000 L1426.34,2000 L1323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1558.04,-2000 L1691.96,-2000 L1691.96,2000 L1558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1854.91,-2000 L1895.09,-2000 L1895.09,2000 L1854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M2089.29,-2000 L2160.71,-2000 L2160.71,2000 L2089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M2323.66,-2000 L2426.34,-2000 L2426.34,2000 L2323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2558.04,-2000 L2691.96,-2000 L2691.96,2000 L2558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2854.91,-2000 L2895.09,-2000 L2895.09,2000 L2854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<rect x="-2000" y="-1762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-1270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="-762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="1237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="1730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="2237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="2730" width="5000" height="40" fill="#1e1b4b" /></g></g></g>
+        <g clip-path="url(#sw-04-clip-q4)"><g transform="translate(1000,1000) scale(-1,-1)"><g transform="translate(500,500) rotate(0)"><path d="M-1910.71,-2000 L-1839.29,-2000 L-1839.29,2000 L-1910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-1676.34,-2000 L-1573.66,-2000 L-1573.66,2000 L-1676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1441.96,-2000 L-1308.04,-2000 L-1308.04,2000 L-1441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-1145.09,-2000 L-1104.91,-2000 L-1104.91,2000 L-1145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M-910.71,-2000 L-839.29,-2000 L-839.29,2000 L-910.71,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M-676.34,-2000 L-573.66,-2000 L-573.66,2000 L-676.34,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-441.96,-2000 L-308.04,-2000 L-308.04,2000 L-441.96,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M-145.09,-2000 L-104.91,-2000 L-104.91,2000 L-145.09,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M89.29,-2000 L160.71,-2000 L160.71,2000 L89.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M323.66,-2000 L426.34,-2000 L426.34,2000 L323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M558.04,-2000 L691.96,-2000 L691.96,2000 L558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M854.91,-2000 L895.09,-2000 L895.09,2000 L854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M1089.29,-2000 L1160.71,-2000 L1160.71,2000 L1089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M1323.66,-2000 L1426.34,-2000 L1426.34,2000 L1323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1558.04,-2000 L1691.96,-2000 L1691.96,2000 L1558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M1854.91,-2000 L1895.09,-2000 L1895.09,2000 L1854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<path d="M2089.29,-2000 L2160.71,-2000 L2160.71,2000 L2089.29,2000 Z" fill="url(#sw-04-grad-primary)" opacity="0.88" />
+<path d="M2323.66,-2000 L2426.34,-2000 L2426.34,2000 L2323.66,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2558.04,-2000 L2691.96,-2000 L2691.96,2000 L2558.04,2000 Z" fill="#f59e0b" opacity="0.88" />
+<path d="M2854.91,-2000 L2895.09,-2000 L2895.09,2000 L2854.91,2000 Z" fill="url(#sw-04-grad-accent)" opacity="0.88" />
+<rect x="-2000" y="-1762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-1270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="-762.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="-270" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="1237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="1730" width="5000" height="40" fill="#1e1b4b" />
+<rect x="-2000" y="2237.5" width="5000" height="25" fill="#fef3c7" />
+<rect x="-2000" y="2730" width="5000" height="40" fill="#1e1b4b" /></g></g></g>
+      
+    </g>
+    
+  </g>
+</svg>
