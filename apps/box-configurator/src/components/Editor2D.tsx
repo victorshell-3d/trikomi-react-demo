@@ -666,41 +666,6 @@ export const Editor2D = observer(() => {
           </button>
 
           <button
-            onClick={() =>
-              configStore.exportDielineToSVG(
-                exportDielineSvg({
-                  width: boundsW,
-                  height: boundsH,
-                  shapes,
-                  creases,
-                  dimensions: configStore.showMeasurements ? dimensions : [],
-                  bleedOffset: 8,
-                  showGrainDirection: configStore.showGrainDirection,
-                })
-              )
-            }
-            title="Export Multi-Layer CAD Dieline (SVG)"
-            style={{
-              background: 'rgba(99, 102, 241, 0.15)',
-              border: '1px solid #6366f1',
-              color: '#a5b4fc',
-              padding: '6px',
-              borderRadius: '50%',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              outline: 'none',
-            }}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-          </button>
-
-          <button
             onClick={() => {
               if (boundsW > 0 && boundsH > 0) {
                 const hiRes = renderTextureAtlas({
@@ -747,10 +712,19 @@ export const Editor2D = observer(() => {
                   bleedPx: 8,
                   scale: 3,
                 });
-                void configStore.exportPrintPDF(hiRes);
+                const svg = exportDielineSvg({
+                  width: boundsW,
+                  height: boundsH,
+                  shapes,
+                  creases,
+                  dimensions: configStore.showMeasurements ? dimensions : [],
+                  bleedOffset: 8,
+                  showGrainDirection: configStore.showGrainDirection,
+                });
+                void configStore.exportPrintPDF(hiRes, svg);
               }
             }}
-            title="Export Print-Ready PDF (Clean Design + Bleed)"
+            title="Export Print PDF (Page 1: Clean Bleed Design, Page 2: Vector Dieline)"
             style={{
               background: 'rgba(245, 158, 11, 0.15)',
               border: '1px solid #f59e0b',
