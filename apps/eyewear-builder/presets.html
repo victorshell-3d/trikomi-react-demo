@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eyewear Market Presets — Symmetrical Shapes</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        background: #0b0f17;
+        color: #e2e8f0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        overflow-y: auto;
+      }
+      header {
+        height: 48px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #111827;
+        border-bottom: 1px solid #1f2937;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      header h1 { font-size: 14px; font-weight: 600; }
+      header a {
+        color: #38bdf8;
+        font-size: 12px;
+        text-decoration: none;
+        padding: 5px 10px;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 6px;
+      }
+      main {
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #94a3b8;
+        letter-spacing: 0.05em;
+        margin-bottom: 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .card canvas {
+        width: 220px;
+        height: 100px;
+        display: block;
+      }
+      .card-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: #e2e8f0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Eyewear Market Presets — Symmetrical Shapes</h1>
+      <a href="./index.html">Back to Builder</a>
+    </header>
+    <main>
+      <section>
+        <div class="section-title">FRAMES &amp; LENSES (SYMMETRICAL)</div>
+        <div class="grid" id="frame-grid"></div>
+      </section>
+      <section>
+        <div class="section-title">TEMPLES</div>
+        <div class="grid" id="temple-grid"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { FRAME_PRESETS, TEMPLE_PRESETS } from './src/data/presets.ts';
+
+      function mirrorPts(pts) {
+        return [...pts].reverse().map((p) => ({
+          ...p,
+          x: -p.x,
+          inDx: -p.outDx,
+          inDy: p.outDy,
+          outDx: -p.inDx,
+          outDy: p.inDy
+        }));
+      }
+
+      function tracePts(ctx, pts, ox, oy, scale, cx, cy) {
+        if (!pts.length) return;
+        const sx = (x) => cx + (x + ox) * scale;
+        const sy = (y) => cy - (y + oy) * scale;
+        ctx.moveTo(sx(pts[0].x), sy(pts[0].y));
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          if (a.outDx || a.outDy || b.inDx || b.inDy) {
+            ctx.bezierCurveTo(
+              sx(a.x + a.outDx),
+              sy(a.y + a.outDy),
+              sx(b.x + b.inDx),
+              sy(b.y + b.inDy),
+              sx(b.x),
+              sy(b.y)
+            );
+          } else {
+            ctx.lineTo(sx(b.x), sy(b.y));
+          }
+        }
+      }
+
+      function makeCard(name, drawFn) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const cv = document.createElement('canvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = 220 * dpr;
+        cv.height = 100 * dpr;
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawFn(ctx, 220, 100);
+        const label = document.createElement('div');
+        label.className = 'card-name';
+        label.textContent = name;
+        card.appendChild(cv);
+        card.appendChild(label);
+        return card;
+      }
+
+      const frameGrid = document.getElementById('frame-grid');
+      FRAME_PRESETS.forEach((f) => {
+        frameGrid.appendChild(
+          makeCard(f.name, (ctx, w, h) => {
+            const fullFrame = [...f.framePoints, ...mirrorPts(f.framePoints)];
+            const leftLens = mirrorPts(f.lensPoints);
+            const rimCenterX = f.rimCenterX || 33.6;
+            const scale = 1.45;
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+
+            ctx.beginPath();
+            tracePts(ctx, fullFrame, 0, 0, scale, cx, cy);
+            tracePts(ctx, leftLens, -rimCenterX, 0, scale, cx, cy);
+            tracePts(ctx, f.lensPoints, rimCenterX, 0, scale, cx, cy);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.fill('evenodd');
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            tracePts(ctx, leftLens, -rimCenterX, 0, scale, cx, cy);
+            tracePts(ctx, f.lensPoints, rimCenterX, 0, scale, cx, cy);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          })
+        );
+      });
+
+      const templeGrid = document.getElementById('temple-grid');
+      TEMPLE_PRESETS.forEach((t) => {
+        templeGrid.appendChild(
+          makeCard(t.name, (ctx, w, h) => {
+            ctx.beginPath();
+            tracePts(ctx, t.templePoints, -70, 8, 1.35, w * 0.5, h * 0.5);
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.45)';
+            ctx.fill();
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          })
+        );
+      });
+    </script>
+  </body>
+</html>

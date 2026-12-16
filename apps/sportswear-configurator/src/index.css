@@ -1,0 +1,966 @@
+/* ==========================================================================
+   SPORTSWEAR CONFIGURATOR — CLEAN LUXURY STUDIO AESTHETIC
+   ========================================================================== */
+
+:root {
+  --color-studio-bg: #e2e8f0;
+  --color-glass-surface: rgba(255, 255, 255, 0.82);
+  --color-glass-border: rgba(255, 255, 255, 0.7);
+  --color-glass-hover: rgba(255, 255, 255, 0.95);
+  
+  --color-dark-main: #0f172a;
+  --color-dark-muted: #64748b;
+  --color-accent-black: #000000;
+  --color-accent-blue: #2563eb;
+  
+  --font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  --radius-dock: 9999px;
+  --radius-bubble: 20px;
+  --radius-pill: 9999px;
+  --radius-chip: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--color-dark-main);
+  background-color: #f1f5f9;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   LUXURY STUDIO STAGE & LIGHTING
+   -------------------------------------------------------------------------- */
+.luxury-studio-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+
+/* High-Key Softbox Studio Overhead Glow */
+.studio-light-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: 
+    radial-gradient(circle at 50% 32%, #ffffff 0%, rgba(248, 250, 252, 0.95) 30%, rgba(241, 245, 249, 0.9) 60%, #e2e8f0 100%),
+    radial-gradient(ellipse at 50% 85%, rgba(226, 232, 240, 0.6) 0%, transparent 70%);
+}
+
+.studio-floor-ambience {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(203, 213, 225, 0.35) 0%, transparent 100%);
+}
+
+.canvas-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+/* --------------------------------------------------------------------------
+   TOP BRAND HEADER (Luxury Clean Room Typography)
+   -------------------------------------------------------------------------- */
+.luxury-brand-header {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.brand-mark {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--color-dark-main);
+}
+
+.brand-divider {
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 300;
+}
+
+.brand-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--color-dark-muted);
+}
+
+/* --------------------------------------------------------------------------
+   TOP-RIGHT 4-GRID CAMERA VIEW BOX (Clean Porcelain White)
+   -------------------------------------------------------------------------- */
+.camera-view-grid-box {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 30;
+  
+  display: grid;
+  grid-template-columns: repeat(2, 28px);
+  grid-template-rows: repeat(2, 28px);
+  gap: 4px;
+  padding: 4px;
+  
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.cam-grid-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-dark-muted);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.cam-grid-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--color-dark-main);
+}
+
+.cam-grid-btn:active {
+  transform: scale(0.92);
+}
+
+.cam-grid-btn.active {
+  background: var(--color-dark-main);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+  font-weight: 800;
+}
+
+.cam-grid-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+/* --------------------------------------------------------------------------
+   SIDE CAROUSEL ARROWS (Frosted Acrylic Circles)
+   -------------------------------------------------------------------------- */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-glass-border);
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-dark-main);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.carousel-arrow.left {
+  left: 20px;
+}
+
+.carousel-arrow.right {
+  right: 20px;
+}
+
+.carousel-arrow:hover {
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.carousel-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+@media (max-width: 480px) {
+  .carousel-arrow {
+    width: 38px;
+    height: 38px;
+  }
+  .carousel-arrow.left {
+    left: 12px;
+  }
+  .carousel-arrow.right {
+    right: 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FLOATING BOTTOM DOCK (Luxury Frosted Acrylic Pill)
+   -------------------------------------------------------------------------- */
+.alive-bottom-dock {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-dock);
+  
+  box-shadow: 
+    0 16px 36px rgba(15, 23, 42, 0.08),
+    0 4px 12px rgba(15, 23, 42, 0.04),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.mobile-dock-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  
+  width: 58px;
+  height: 52px;
+  border-radius: 26px;
+  border: none;
+  background: transparent;
+  color: var(--color-dark-muted);
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.mobile-dock-btn:hover {
+  color: var(--color-dark-main);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.mobile-dock-btn:active {
+  transform: scale(0.92);
+}
+
+/* Active Pressed / Elevated Button */
+.mobile-dock-btn.active {
+  color: #ffffff;
+  background: var(--color-dark-main);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  transform: translateY(-2px);
+}
+
+.mobile-dock-btn.finishing.active {
+  background: #059669;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+}
+
+.dock-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+}
+
+/* Live Color Badge */
+.live-color-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-dock-btn:hover .live-color-badge {
+  transform: scale(1.12);
+}
+
+/* Live Count Badge */
+.live-count-pill {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: var(--radius-pill);
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+}
+
+.dock-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.dock-label.capitalize {
+  text-transform: capitalize;
+}
+
+/* --------------------------------------------------------------------------
+   FLOATING TOOLTIP BUBBLE (Pure White Acrylic Popover)
+   -------------------------------------------------------------------------- */
+.dock-tooltip-bubble {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  
+  max-width: 92vw;
+  padding: 10px 14px;
+  
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-bubble);
+  
+  box-shadow: 
+    0 16px 36px rgba(15, 23, 42, 0.1),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+  
+  animation: springUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes springUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. COLOR: Layer Numbers & Swatch Ribbon
+   -------------------------------------------------------------------------- */
+.tooltip-color-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.layer-numbers-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.layer-num-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--color-dark-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.layer-num-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--color-dark-main);
+}
+
+.layer-num-btn.active {
+  background: var(--color-dark-main);
+  border-color: var(--color-dark-main);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+
+.layer-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.swatch-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px;
+}
+
+.swatch-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.micro-swatch {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 8px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.micro-swatch:hover {
+  transform: scale(1.15);
+}
+
+.micro-swatch.selected {
+  border-color: var(--color-dark-main);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transform: scale(1.15);
+}
+
+.native-picker-trigger {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-dark-muted);
+  transition: all 0.15s ease;
+}
+
+.native-picker-trigger:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--color-dark-main);
+}
+
+.hidden-color-input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   2. TEXTURE: Clean Fabric Pills
+   -------------------------------------------------------------------------- */
+.tooltip-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.micro-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--color-dark-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.micro-pill-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--color-dark-main);
+}
+
+.micro-pill-btn.active {
+  background: var(--color-dark-main);
+  border-color: var(--color-dark-main);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   3. LOGO & 4. TEXT PANELS
+   -------------------------------------------------------------------------- */
+.tooltip-logo-wrap, .tooltip-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.micro-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--color-dark-main);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+  transition: all 0.15s ease;
+}
+
+.micro-upload-btn:hover {
+  background: #1e293b;
+}
+
+.chips-scroller {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 320px;
+}
+
+.chips-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.micro-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-chip);
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.micro-chip.active {
+  border-color: var(--color-dark-main);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.chip-img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.chip-label {
+  font-size: 11px;
+  font-weight: 700;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-dark-main);
+}
+
+.chip-del {
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+  border-radius: var(--radius-pill);
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Inline text creator */
+.text-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.micro-text-input {
+  width: 130px;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-pill);
+  color: var(--color-dark-main);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.micro-text-input:focus {
+  border-color: var(--color-dark-main);
+}
+
+.micro-font-toggle {
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-pill);
+  color: var(--color-dark-main);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.micro-add-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-dark-main);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   5. FINISHING & ORDER BUTTON
+   -------------------------------------------------------------------------- */
+.tooltip-finishing-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.micro-order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: #059669;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+  transition: all 0.15s ease;
+}
+
+.micro-order-btn:hover {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   MOBILE SIZING
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .luxury-brand-header {
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+  }
+  
+  .camera-view-grid-box {
+    top: 14px;
+    right: 14px;
+  }
+  
+  .alive-bottom-dock {
+    bottom: 16px;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  
+  .mobile-dock-btn {
+    width: 52px;
+    height: 48px;
+  }
+  
+  .dock-label {
+    font-size: 9px;
+  }
+  
+  .dock-tooltip-bubble {
+    bottom: 78px;
+    padding: 8px 10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   LOADING PILL, PATTERN DOTS & TEAM ROSTER POPOVER
+   -------------------------------------------------------------------------- */
+.canvas-loading-pill {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--color-glass-surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-dark-main);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.loading-spinner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-blue);
+  animation: pulseDot 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulseDot {
+  from { opacity: 0.35; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+.pattern-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pattern-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pattern-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+.tooltip-roster-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+  max-width: 340px;
+}
+
+.roster-add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-name-input {
+  flex: 1;
+  min-width: 100px;
+}
+
+.roster-num-input {
+  width: 48px;
+  text-align: center;
+}
+
+.roster-size-select,
+.roster-row-size {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-dark-main);
+  cursor: pointer;
+}
+
+.roster-row-size {
+  height: 24px;
+  border-radius: 6px;
+}
+
+.roster-size-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.size-count-pill {
+  padding: 3px 7px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.06);
+  font-size: 10px;
+  color: var(--color-dark-muted);
+}
+
+.size-count-pill strong {
+  color: var(--color-dark-main);
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.roster-row.active {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.roster-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-accent-blue);
+  min-width: 28px;
+}
+
+.roster-player-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-dark-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   WEAR & PATTERN IMAGE THUMBNAIL CARDS
+   -------------------------------------------------------------------------- */
+.thumb-cards-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  max-width: min(88vw, 420px);
+  padding: 2px;
+}
+
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 74px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.thumb-card:hover {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.thumb-card.active {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: var(--color-accent-blue);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
+}
+
+.thumb-card-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.thumb-card-img.pattern-thumb {
+  object-fit: cover;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.thumb-card-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-dark-main);
+  white-space: nowrap;
+}

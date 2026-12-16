@@ -1,0 +1,1474 @@
+/* ==========================================================================
+   TRIKOMI Eyewear Studio — Pure CSS Stylesheet
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #07070c;
+  --bg-deep: #0e0e18;
+  --glass-bg: rgba(15, 16, 28, 0.66);
+  --glass-bg-strong: rgba(20, 21, 36, 0.82);
+  --glass-border: rgba(173, 181, 232, 0.14);
+  --glass-border-glow: rgba(124, 92, 255, 0.52);
+
+  --accent-violet: #6d4aff;
+  --accent-lavender: #9c82ff;
+  --accent-soft: rgba(109, 74, 255, 0.24);
+
+  --text-primary: #f5f6fc;
+  --text-secondary: rgba(226, 230, 248, 0.72);
+  --text-muted: rgba(190, 196, 224, 0.48);
+
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #06060b;
+  color: #f3f4f8;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) {
+  body {
+    overflow: hidden;
+  }
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   App Shell & Studio Backdrop
+   ========================================================================== */
+
+.trikomi-app {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 52% 45%, #232234 0%, #0d0d16 52%, #06060a 100%);
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) {
+  .trikomi-app {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
+.trikomi-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.trikomi-backdrop__glow {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.trikomi-backdrop__glow--top {
+  top: -96px;
+  left: 25%;
+  width: 650px;
+  height: 650px;
+  background: rgba(75, 56, 184, 0.2);
+  filter: blur(130px);
+}
+
+.trikomi-backdrop__glow--bottom {
+  bottom: 0;
+  right: 25%;
+  width: 600px;
+  height: 500px;
+  background: rgba(109, 84, 255, 0.15);
+  filter: blur(140px);
+}
+
+.trikomi-backdrop__glow--center {
+  top: 33%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+  height: 520px;
+  background: rgba(201, 210, 240, 0.1);
+  filter: blur(120px);
+}
+
+.trikomi-backdrop__ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Top Navigation
+   ========================================================================== */
+
+.trikomi-topnav {
+  position: relative;
+  z-index: 20;
+  height: 70px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trikomi-topnav__left {
+  display: flex;
+  align-items: center;
+  gap: 54px;
+}
+
+.trikomi-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.trikomi-brand__name {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+}
+
+.trikomi-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.trikomi-nav__link {
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 10px 4px;
+  transition: color var(--transition-fast);
+}
+
+.trikomi-nav__link:hover,
+.trikomi-nav__link--active {
+  color: var(--text-primary);
+}
+
+.trikomi-nav__link--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #7c5cff 25%, #b19dff 50%, #7c5cff 75%, transparent 100%);
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.9), 0 0 22px rgba(124, 92, 255, 0.6);
+}
+
+.trikomi-topnav__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.trikomi-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.trikomi-icon-btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.trikomi-cart-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-violet);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(109, 74, 255, 0.75);
+}
+
+.trikomi-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(109, 74, 255, 0.5));
+  overflow: hidden;
+}
+
+.trikomi-avatar-btn__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   Main Workspace Grid
+   ========================================================================== */
+
+.trikomi-workspace {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 285px 1fr 305px;
+  gap: 18px;
+  align-items: center;
+  min-height: 0;
+  padding: 8px 24px 14px;
+  pointer-events: none;
+}
+
+@media (min-width: 1280px) {
+  .trikomi-workspace {
+    grid-template-columns: auto 300px 1fr 320px;
+    gap: 20px;
+  }
+}
+
+.trikomi-rail,
+.trikomi-explore-wrapper,
+.trikomi-customizer-wrapper {
+  position: relative;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.trikomi-explore-wrapper {
+  height: calc(100vh - 145px);
+  max-height: 680px;
+  min-height: 480px;
+}
+
+.trikomi-explore {
+  flex: 1;
+  min-height: 0;
+  border-right: 1px solid rgba(132, 102, 255, 0.35);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    4px 0 28px -6px rgba(114, 82, 255, 0.25);
+}
+
+.trikomi-customizer-wrapper {
+  height: calc(100vh - 145px);
+  max-height: 680px;
+  min-height: 480px;
+}
+
+.trikomi-customizer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid rgba(132, 102, 255, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    -4px 0 28px -6px rgba(114, 82, 255, 0.2);
+}
+
+.trikomi-glass-panel {
+  background: linear-gradient(155deg, rgba(20, 21, 35, 0.78) 0%, rgba(11, 12, 20, 0.74) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Left Column: Category Rail + Explore Panel
+   ========================================================================== */
+
+.trikomi-left-column {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.trikomi-rail {
+  width: 72px;
+  flex-shrink: 0;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.trikomi-rail__item {
+  width: 72px;
+  height: 68px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(206, 210, 226, 0.7);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trikomi-rail__item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.trikomi-rail__item--active {
+  height: 74px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #4b55ff 0%, #6d4aff 45%, #372588 100%);
+  border: 1px solid rgba(180, 165, 255, 0.65);
+  box-shadow:
+    0 0 24px rgba(108, 76, 255, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+.trikomi-rail__label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Explore Styles Panel */
+.trikomi-explore-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trikomi-explore {
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trikomi-explore__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trikomi-explore__title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.trikomi-explore__count-btn {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trikomi-explore__count-btn:hover {
+  color: var(--text-primary);
+}
+
+.trikomi-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trikomi-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.trikomi-pill:hover {
+  color: var(--text-primary);
+}
+
+.trikomi-pill--active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c5cff, #5638f2);
+  box-shadow: 0 4px 14px rgba(109, 74, 255, 0.45);
+}
+
+.trikomi-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.trikomi-style-grid::-webkit-scrollbar,
+.trikomi-customizer::-webkit-scrollbar {
+  width: 4px;
+}
+
+.trikomi-style-grid::-webkit-scrollbar-track,
+.trikomi-customizer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.trikomi-style-grid::-webkit-scrollbar-thumb,
+.trikomi-customizer::-webkit-scrollbar-thumb {
+  background: rgba(140, 118, 255, 0.35);
+  border-radius: 999px;
+}
+
+.trikomi-style-grid::-webkit-scrollbar-thumb:hover,
+.trikomi-customizer::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 118, 255, 0.65);
+}
+
+.trikomi-style-card {
+  position: relative;
+  height: 78px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.trikomi-style-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-1px);
+}
+
+.trikomi-style-card--selected {
+  background: radial-gradient(circle at 50% 40%, rgba(124, 92, 255, 0.22) 0%, rgba(30, 22, 68, 0.55) 100%);
+  border: 1.5px solid #8c6eff;
+  box-shadow:
+    0 0 18px rgba(124, 92, 255, 0.38),
+    inset 0 0 16px rgba(124, 92, 255, 0.22);
+}
+
+.trikomi-style-card__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent-violet);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trikomi-style-card__svg {
+  width: 100%;
+  height: 44px;
+}
+
+/* Promo Banner Card */
+.trikomi-promo-card {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #191a29 0%, #0e0f18 50%, #23243b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.trikomi-promo-card:hover {
+  border-color: rgba(140, 110, 255, 0.6);
+}
+
+.trikomi-promo-card__visual {
+  width: 108px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg) skewX(-6deg);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.85));
+  transition: transform 0.3s ease;
+}
+
+.trikomi-promo-card:hover .trikomi-promo-card__visual {
+  transform: rotate(-10deg) skewX(-6deg) scale(1.05);
+}
+
+.trikomi-promo-card__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trikomi-promo-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 4px;
+}
+
+.trikomi-promo-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.trikomi-promo-card__cta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s ease;
+}
+
+.trikomi-promo-card:hover .trikomi-promo-card__cta {
+  color: #b4a2ff;
+}
+
+/* ==========================================================================
+   Center Stage: Live Virtual Try-On & Control Dock
+   ========================================================================== */
+
+.trikomi-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 560px;
+  pointer-events: none;
+}
+
+.trikomi-stage__viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 540px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.trikomi-stage__viewport--zoomed .trikomi-stage__portrait,
+.trikomi-stage__viewport--zoomed .trikomi-stage__glasses-anchor {
+  filter: contrast(1.04);
+}
+
+.trikomi-stage__portrait {
+  width: 100%;
+  height: 100%;
+  max-height: 640px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-xl);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  transition: transform var(--transition-smooth);
+}
+
+/* Viewfinder Brackets */
+.trikomi-viewfinder {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  width: 280px;
+  height: 290px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.trikomi-viewfinder__corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 255, 255, 0.52);
+  border-style: solid;
+  border-width: 0;
+}
+
+.trikomi-viewfinder__corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+  border-top-left-radius: 6px;
+}
+
+.trikomi-viewfinder__corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+  border-top-right-radius: 6px;
+}
+
+.trikomi-viewfinder__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+  border-bottom-left-radius: 6px;
+}
+
+.trikomi-viewfinder__corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+  border-bottom-right-radius: 6px;
+}
+
+/* Glasses Overlay Anchor */
+.trikomi-stage__glasses-anchor {
+  position: absolute;
+  top: 37%;
+  left: 50%;
+  width: 210px;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+  transition: transform var(--transition-fast);
+}
+
+.trikomi-stage__glasses-anchor--compare {
+  clip-path: inset(0 0 0 50%);
+}
+
+.trikomi-stage__glasses-svg {
+  width: 100%;
+  height: auto;
+}
+
+.trikomi-compare-divider {
+  position: absolute;
+  top: 16%;
+  bottom: 18%;
+  left: 50%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.85);
+}
+
+.trikomi-compare-divider__tag {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(13, 14, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.trikomi-stage__flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.72);
+  animation: trikomiFlash 260ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes trikomiFlash {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Floating Bottom Control Dock */
+.trikomi-dock {
+  position: fixed;
+  bottom: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 17, 28, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.trikomi-dock__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.trikomi-dock__btn:hover,
+.trikomi-dock__btn--active {
+  color: var(--text-primary);
+}
+
+.trikomi-dock__btn--active svg {
+  color: var(--accent-lavender);
+}
+
+.trikomi-dock__shutter {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: radial-gradient(circle at 35% 30%, #787eff 0%, #5941f2 55%, #37209e 100%);
+  border: 1.5px solid rgba(196, 184, 255, 0.85);
+  box-shadow:
+    0 0 22px rgba(116, 86, 255, 0.85),
+    0 0 42px rgba(98, 70, 255, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trikomi-dock__shutter:hover {
+  transform: scale(1.07);
+  box-shadow:
+    0 0 28px rgba(140, 112, 255, 1),
+    0 0 54px rgba(108, 78, 255, 0.65);
+}
+
+.trikomi-dock__shutter:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   Right Column: Customize Panel & CTA Row
+   ========================================================================== */
+
+.trikomi-customizer-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.trikomi-customizer {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.trikomi-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+.trikomi-tabs__btn {
+  position: relative;
+  padding: 6px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+}
+
+.trikomi-tabs__btn:hover,
+.trikomi-tabs__btn--active {
+  color: var(--text-primary);
+}
+
+.trikomi-tabs__btn--active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -11px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #7c5cff 25%, #b19dff 50%, #7c5cff 75%, transparent 100%);
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.9), 0 0 22px rgba(124, 92, 255, 0.6);
+}
+
+/* 3D Preview Box */
+.trikomi-preview-box {
+  position: relative;
+  height: 126px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 62%, rgba(164, 152, 225, 0.22) 0%, rgba(60, 52, 98, 0.14) 48%, rgba(8, 9, 16, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 -18px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.trikomi-preview-box__glow {
+  position: absolute;
+  width: 170px;
+  height: 60px;
+  bottom: 6px;
+  background: radial-gradient(ellipse, rgba(164, 152, 255, 0.4), transparent 70%);
+  filter: blur(12px);
+}
+
+.trikomi-preview-box__object {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  transition: transform 120ms ease-out;
+}
+
+.trikomi-preview-box__svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.65));
+}
+
+.trikomi-customizer__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.trikomi-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trikomi-control-group__label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Swatches */
+.trikomi-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trikomi-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  padding: 3px;
+  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.trikomi-swatch:hover {
+  transform: scale(1.1);
+}
+
+.trikomi-swatch--active {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #0b0c14, 0 0 0 3.8px #8c6eff, 0 0 12px rgba(140, 110, 255, 0.8);
+}
+
+.trikomi-swatch__dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Finish Pill Selector */
+.trikomi-finish-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.trikomi-finish-btn {
+  padding: 8px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: all var(--transition-fast);
+}
+
+.trikomi-finish-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.trikomi-finish-btn--active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(109, 74, 255, 0.38), rgba(71, 52, 168, 0.56));
+  border-color: var(--accent-lavender);
+  box-shadow: 0 0 14px rgba(109, 74, 255, 0.35);
+}
+
+/* Custom Pure CSS Range Sliders */
+.trikomi-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trikomi-slider-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+}
+
+.trikomi-slider-row__name {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.trikomi-slider-row__value {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.trikomi-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    #7c5cff 0%,
+    #9d84ff var(--slider-percent, 50%),
+    rgba(255, 255, 255, 0.14) var(--slider-percent, 50%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.trikomi-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e2d8ff 0%, #8e6eff 65%, #6140f5 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(138, 108, 255, 0.95);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trikomi-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  box-shadow: 0 0 14px rgba(176, 154, 255, 1);
+}
+
+.trikomi-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e2d8ff 0%, #8e6eff 65%, #6140f5 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(138, 108, 255, 0.95);
+}
+
+/* Secondary Tab Controls */
+.trikomi-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.trikomi-toggle-row input {
+  accent-color: var(--accent-violet);
+  width: 16px;
+  height: 16px;
+}
+
+.trikomi-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trikomi-specs__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+}
+
+.trikomi-specs__row strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Bottom CTA Row */
+.trikomi-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trikomi-add-btn {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(100deg, #9886ff 0%, #6d52ff 38%, #8b74ff 70%, #7d9aff 100%);
+  box-shadow:
+    0 8px 28px rgba(114, 84, 255, 0.55),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 6px rgba(45, 25, 130, 0.45);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trikomi-add-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 45%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.trikomi-add-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 12px 34px rgba(124, 92, 255, 0.72),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.75);
+  filter: brightness(1.06);
+}
+
+.trikomi-wishlist-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, rgba(20, 21, 35, 0.78) 0%, rgba(11, 12, 20, 0.74) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.trikomi-wishlist-btn:hover,
+.trikomi-wishlist-btn--active {
+  color: #f472b6;
+  border-color: rgba(244, 114, 182, 0.5);
+  box-shadow: 0 0 16px rgba(244, 114, 182, 0.25);
+}
+
+/* ==========================================================================
+   Footer Bar & Toast
+   ========================================================================== */
+
+.trikomi-footer {
+  position: relative;
+  z-index: 20;
+  padding: 12px 32px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.trikomi-footer__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trikomi-footer__dot {
+  color: var(--accent-lavender);
+}
+
+.trikomi-toast {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 19, 34, 0.92);
+  border: 1px solid var(--glass-border-glow);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .trikomi-workspace {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 10px 16px;
+  }
+
+  .trikomi-rail {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 8px;
+  }
+
+  .trikomi-explore-wrapper,
+  .trikomi-customizer-wrapper {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .trikomi-stage {
+    min-height: 440px;
+    order: -1;
+  }
+
+  .trikomi-promo-card {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .trikomi-topnav {
+    padding: 0 16px;
+  }
+
+  .trikomi-nav {
+    display: none;
+  }
+
+  .trikomi-footer {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   3D Model Showcase & On-Demand AR Try-On Stage
+   ========================================================================== */
+
+.trikomi-stage__layers {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: auto;
+  transition: transform var(--transition-smooth);
+}
+
+.trikomi-stage__layers--mirrored {
+  transform: scaleX(-1);
+}
+
+.trikomi-stage__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.trikomi-stage__canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.trikomi-stage__canvas-wrap--ar {
+  pointer-events: none;
+}
+
+.trikomi-tryon-bar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.trikomi-tryon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(139, 108, 255, 0.92), rgba(85, 52, 244, 0.92));
+  border: 1px solid rgba(226, 219, 255, 0.48);
+  box-shadow:
+    0 10px 26px rgba(85, 52, 244, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.trikomi-tryon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(109, 74, 255, 0.62);
+}
+
+.trikomi-tryon-btn--active {
+  background: rgba(16, 17, 28, 0.8);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.trikomi-stage__loading {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(13, 14, 24, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.trikomi-style-card__thumb {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.trikomi-control-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trikomi-control-group__sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trikomi-preset-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.trikomi-preset-btn {
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trikomi-preset-btn:hover {
+  transform: scale(1.06);
+  border-color: rgba(160, 140, 255, 0.5);
+}
+
+.trikomi-preset-btn--active {
+  border-color: #8c6eff;
+  background: rgba(124, 92, 255, 0.22);
+  box-shadow: 0 0 12px rgba(124, 92, 255, 0.6);
+}
+
+.trikomi-preset-btn__trio {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.trikomi-preset-btn__trio > span {
+  flex: 1;
+  height: 100%;
+}
+
+.trikomi-lens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.trikomi-lens-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+  padding: 7px 9px;
+  font-size: 11px;
+  text-align: left;
+}
+
+.trikomi-lens-btn__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}

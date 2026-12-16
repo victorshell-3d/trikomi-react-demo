@@ -1,0 +1,273 @@
+import React from 'react';
+import { observer } from 'mobx-react-lite';
+import { useViewerPlugins } from '../../hooks/useViewerPlugins';
+
+const StudioEnvironmentCard = observer(() => {
+  const { viewer, envPlugin, cameraPlugin, orbitControlsPlugin, gridHelperPlugin } = useViewerPlugins();
+  const [lightIntensity, setLightIntensity] = React.useState(viewer?.lightIntensity ?? 1.0);
+
+  React.useEffect(() => {
+    if (viewer) {
+      setLightIntensity(viewer.lightIntensity);
+    }
+  }, [viewer]);
+
+  const envIntensity = envPlugin?.intensity ?? 1.0;
+  const envRotationDeg = Math.round(((envPlugin?.rotation ?? 0) * 180) / Math.PI);
+  const cameraFov = cameraPlugin?.fov ?? 45;
+  const autoRotate = orbitControlsPlugin?.autoRotate ?? false;
+  const showGrid = gridHelperPlugin?.enabled ?? false;
+
+  return (
+    <div className="control-card">
+      <div className="control-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        Studio Environment
+      </div>
+
+      <div className="control-group">
+        <label>Direct Light Intensity</label>
+        <input
+          type="range"
+          min="0.5"
+          max="4.0"
+          step="0.1"
+          value={lightIntensity}
+          onChange={e => {
+            const val = parseFloat(e.target.value);
+            setLightIntensity(val);
+            if (viewer) {
+              viewer.lightIntensity = val;
+            }
+          }}
+        />
+      </div>
+
+      <div className="control-group">
+        <label>Reflected Light Intensity</label>
+        <input
+          type="range"
+          min="0.0"
+          max="3.0"
+          step="0.1"
+          value={envIntensity}
+          onChange={e => {
+            if (envPlugin) {
+              envPlugin.intensity = parseFloat(e.target.value);
+            }
+          }}
+        />
+      </div>
+
+      <div className="control-group">
+        <label>Reflected Light Angle</label>
+        <input
+          type="range"
+          min="0"
+          max="360"
+          step="5"
+          value={envRotationDeg}
+          onChange={e => {
+            if (envPlugin) {
+              envPlugin.rotation = (parseFloat(e.target.value) * Math.PI) / 180;
+            }
+          }}
+        />
+      </div>
+
+      <div className="control-group">
+        <label>Camera Field of View</label>
+        <input
+          type="range"
+          min="20"
+          max="90"
+          step="1"
+          value={cameraFov}
+          onChange={e => {
+            if (cameraPlugin) {
+              cameraPlugin.fov = parseInt(e.target.value, 10);
+            }
+          }}
+        />
+      </div>
+
+      <div className="toggle-switch-container">
+        <span className="toggle-switch-label">Auto-Rotate View</span>
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={autoRotate}
+            onChange={e => {
+              if (orbitControlsPlugin) {
+                orbitControlsPlugin.autoRotate = e.target.checked;
+              }
+            }}
+          />
+          <span className="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div className="toggle-switch-container">
+        <span className="toggle-switch-label">Floor Grid</span>
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={showGrid}
+            onChange={e => {
+              if (gridHelperPlugin) {
+                gridHelperPlugin.enabled = e.target.checked;
+              }
+            }}
+          />
+          <span className="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  );
+});
+
+const AdvancedShadersCard = observer(() => {
+  const { progressiveShadowPlugin, floorPlugin, ssgiPlugin } = useViewerPlugins();
+
+  return (
+    <div className="control-card">
+      <div className="control-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="12 2 2 22 22 22 12 2" />
+        </svg>
+        Advanced Shaders & Effects
+      </div>
+
+      <div className="toggle-switch-container">
+        <span className="toggle-switch-label">Soft Shadows</span>
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={progressiveShadowPlugin?.enabled ?? true}
+            onChange={e => {
+              if (progressiveShadowPlugin) {
+                progressiveShadowPlugin.enabled = e.target.checked;
+              }
+            }}
+          />
+          <span className="toggle-slider"></span>
+        </label>
+      </div>
+
+      {progressiveShadowPlugin?.enabled && (
+        <div className="control-group">
+          <label>Shadow Strength ({progressiveShadowPlugin.opacity.toFixed(2)})</label>
+          <input
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.05"
+            value={progressiveShadowPlugin.opacity}
+            onChange={e => {
+              progressiveShadowPlugin.opacity = parseFloat(e.target.value);
+            }}
+          />
+        </div>
+      )}
+
+      <div className="toggle-switch-container">
+        <span className="toggle-switch-label">Floor Reflection</span>
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={floorPlugin?.enabled ?? true}
+            onChange={e => {
+              if (floorPlugin) {
+                floorPlugin.enabled = e.target.checked;
+              }
+            }}
+          />
+          <span className="toggle-slider"></span>
+        </label>
+      </div>
+
+      {floorPlugin?.enabled && (
+        <div className="control-group">
+          <label>Reflection Strength ({floorPlugin.reflectionOpacity.toFixed(2)})</label>
+          <input
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.05"
+            value={floorPlugin.reflectionOpacity}
+            onChange={e => {
+              floorPlugin.reflectionOpacity = parseFloat(e.target.value);
+            }}
+          />
+        </div>
+      )}
+
+      <div className="toggle-switch-container">
+        <span className="toggle-switch-label">Global Illumination (SSGI)</span>
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={ssgiPlugin?.enabled ?? false}
+            onChange={e => {
+              if (ssgiPlugin) {
+                ssgiPlugin.enabled = e.target.checked;
+              }
+            }}
+          />
+          <span className="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  );
+});
+
+const CameraViewportsCard = observer(() => {
+  const { orbitControlsPlugin } = useViewerPlugins();
+
+  const snapCamera = (view: 'reset' | 'X' | '-X' | 'Y' | '-Y' | 'Z' | '-Z') => {
+    if (!orbitControlsPlugin) return;
+    if (view === 'reset') {
+      orbitControlsPlugin.resetView();
+    } else {
+      orbitControlsPlugin.setView(view);
+    }
+  };
+
+  return (
+    <div className="control-card">
+      <div className="control-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        Camera Viewports
+      </div>
+      <div className="camera-grid">
+        <button className="camera-btn" onClick={() => snapCamera('reset')}>Perspective</button>
+        <button className="camera-btn" onClick={() => snapCamera('Y')}>Top View</button>
+        <button className="camera-btn" onClick={() => snapCamera('Z')}>Front View</button>
+        <button className="camera-btn" onClick={() => snapCamera('X')}>Side View</button>
+      </div>
+    </div>
+  );
+});
+
+export const RenderTab = observer(() => {
+  return (
+    <>
+      <StudioEnvironmentCard />
+      <AdvancedShadersCard />
+      <CameraViewportsCard />
+    </>
+  );
+});

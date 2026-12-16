@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 76">
+  <rect x="2" y="2" width="216" height="72" rx="10" fill="rgba(15,23,42,0.72)" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- Clean circular recycle emblem -->
+  <g transform="translate(18, 16)" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 4 A18 18 0 0 1 38 14"/>
+    <polyline points="39 8 39 15 32 14"/>
+    <path d="M39 24 A18 18 0 0 1 22 40"/>
+    <polyline points="27 43 21 40 24 34"/>
+    <path d="M12 37 A18 18 0 0 1 13 9"/>
+    <polyline points="8 11 14 8 15 15"/>
+    <path d="M22 14c4 4 4 12 0 16c-4-4-4-12 0-16z" fill="#34d399" stroke="none" opacity="0.85"/>
+  </g>
+  <text x="72" y="34" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" letter-spacing="0.8">100% RECYCLABLE</text>
+  <text x="72" y="52" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="500" fill="#cbd5e1" letter-spacing="0.5">FSC CERTIFIED • SOY INK</text>
+</svg>
