@@ -89,6 +89,7 @@ export const Eyewear3DView: React.FC<Eyewear3DViewProps> = observer(({ studioMod
   const envTexRef = useRef<THREE.Texture | null>(null);
   const occluderMeshRef = useRef<THREE.Mesh | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const hasInitialFrameRef = useRef<boolean>(false);
   const onToastRef = useRef(onToast);
   onToastRef.current = onToast;
 
@@ -311,8 +312,11 @@ export const Eyewear3DView: React.FC<Eyewear3DViewProps> = observer(({ studioMod
 
     if (isTryOnActive) {
       alignPivotForAr(pivot);
-    } else {
+    } else if (!hasInitialFrameRef.current) {
+      hasInitialFrameRef.current = true;
       frameCamera(isZoomed);
+    } else {
+      centerPluginRef.current?.center(pivot);
     }
   }, [
     alignPivotForAr,

@@ -10,6 +10,7 @@ import {
   MATERIAL_COMBOS,
   getFrameMaterial,
   getLensMaterial,
+  type PathPoint,
 } from '@trikomi/core/eyewear';
 import { GpuProfileCanvas } from '../../../eyewear-builder/src/components/GpuProfileCanvas';
 import { VectorCanvas } from '../../../eyewear-builder/src/components/VectorCanvas';
@@ -19,6 +20,54 @@ import { TryOnStage } from './TryOnStage';
 type BuilderTab = 'frames' | 'materials' | 'tune';
 type FrameCategory = 'all' | 'dual' | 'double-bridge' | 'monoshield' | 'half-rim' | 'rimless';
 type BuilderViewMode = '2d' | 'split' | '3d';
+
+const WRAP_CURVE_PRESETS: { id: string; label: string; points: PathPoint[] }[] = [
+  {
+    id: 'flat',
+    label: 'Flat',
+    points: [
+      { x: 0, y: 0, type: 'smooth', inDx: -14, inDy: 0, outDx: 14, outDy: 0 },
+      { x: 34, y: -0.4, type: 'smooth', inDx: -11, inDy: 0.2, outDx: 11, outDy: -0.2 },
+      { x: 68, y: -1.5, type: 'corner', inDx: -12, inDy: 0.6, outDx: 0, outDy: 0 },
+    ],
+  },
+  {
+    id: 'base4',
+    label: 'Base 4',
+    points: [
+      { x: 0, y: 0, type: 'smooth', inDx: -14, inDy: 0, outDx: 14, outDy: 0 },
+      { x: 34, y: -1.7, type: 'smooth', inDx: -11, inDy: 1.1, outDx: 11, outDy: -1.1 },
+      { x: 68, y: -7, type: 'corner', inDx: -12, inDy: 2.6, outDx: 0, outDy: 0 },
+    ],
+  },
+  {
+    id: 'base6',
+    label: 'Base 6',
+    points: [
+      { x: 0, y: 0, type: 'smooth', inDx: -14, inDy: 0, outDx: 14, outDy: 0 },
+      { x: 34, y: -3.0, type: 'smooth', inDx: -11, inDy: 1.9, outDx: 11, outDy: -1.9 },
+      { x: 68, y: -12, type: 'corner', inDx: -12, inDy: 4.5, outDx: 0, outDy: 0 },
+    ],
+  },
+  {
+    id: 'sport8',
+    label: 'Sport 8',
+    points: [
+      { x: 0, y: 0, type: 'smooth', inDx: -14, inDy: 0, outDx: 14, outDy: 0 },
+      { x: 34, y: -4.3, type: 'smooth', inDx: -11, inDy: 2.8, outDx: 11, outDy: -2.8 },
+      { x: 68, y: -18, type: 'corner', inDx: -12, inDy: 6.5, outDx: 0, outDy: 0 },
+    ],
+  },
+  {
+    id: 'scifi',
+    label: 'Sci-Fi',
+    points: [
+      { x: 0, y: 0, type: 'smooth', inDx: -14, inDy: 0, outDx: 14, outDy: 0 },
+      { x: 34, y: -6.2, type: 'smooth', inDx: -11, inDy: 4.0, outDx: 11, outDy: -4.0 },
+      { x: 68, y: -25, type: 'corner', inDx: -12, inDy: 9.0, outDx: 0, outDy: 0 },
+    ],
+  },
+];
 
 export interface BuilderWorkspaceProps {
   product: EyewearProduct;
@@ -67,6 +116,20 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
   }, [searchQuery, category]);
 
   const activePreset = FRAME_PRESETS.find((p) => p.id === eyewearStore.activeFrameId);
+
+  const activeWrapPresetId = useMemo(() => {
+    const endY = eyewearStore.wrapPoints[eyewearStore.wrapPoints.length - 1]?.y ?? -7;
+    const match = WRAP_CURVE_PRESETS.find((wp) => Math.abs((wp.points[wp.points.length - 1]?.y ?? 0) - endY) < 0.25);
+    return match?.id ?? null;
+  }, [eyewearStore.pointsVersion, eyewearStore.wrapPoints]);
+
+  const applyWrapPreset = (presetId: string) => {
+    const wp = WRAP_CURVE_PRESETS.find((p) => p.id === presetId);
+    if (!wp) return;
+    eyewearStore.wrapPoints = wp.points.map((p) => ({ ...p }));
+    eyewearStore.pointsVersion++;
+    eyewearStore.pushHistory();
+  };
 
   return (
     <div className="trikomi-builder-shell">
@@ -410,6 +473,22 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
                   </div>
 
                   <div className="trikomi-control-group">
+                    <span className="trikomi-control-group__label">Top Wrap Curve</span>
+                    <div className="trikomi-builder-pills">
+                      {WRAP_CURVE_PRESETS.map((wp) => (
+                        <button
+                          key={wp.id}
+                          type="button"
+                          className={`trikomi-pill ${activeWrapPresetId === wp.id ? 'trikomi-pill--active' : ''}`}
+                          onClick={() => applyWrapPreset(wp.id)}
+                        >
+                          {wp.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="trikomi-control-group">
                     <span className="trikomi-control-group__label">Geometry Options</span>
                     <label className="trikomi-toggle-row">
                       <span>Show Nose Pads</span>
@@ -456,8 +535,37 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
             <div style={{ flex: 7, minHeight: 0, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
               <GpuProfileCanvas />
             </div>
-            <div style={{ flex: 3, minHeight: 0 }}>
-              <VectorCanvas
+            <div style={{ flex: 3, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '5px 10px',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                  background: 'rgba(12, 13, 22, 0.72)',
+                  flexShrink: 0,
+                }}
+              >
+                <span style={{ fontSize: 10.5, fontWeight: 600, color: 'rgba(206, 210, 226, 0.75)' }}>
+                  Wrap Presets
+                </span>
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {WRAP_CURVE_PRESETS.map((wp) => (
+                    <button
+                      key={wp.id}
+                      type="button"
+                      className={`trikomi-pill ${activeWrapPresetId === wp.id ? 'trikomi-pill--active' : ''}`}
+                      onClick={() => applyWrapPreset(wp.id)}
+                    >
+                      {wp.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ flex: 1, minHeight: 0 }}>
+                <VectorCanvas
                 layers={[
                   {
                     id: 'wrap-left',
@@ -489,7 +597,8 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
                   eyewearStore.setHandleMode('wrap', idx, mode);
                 }}
                 onCommit={() => eyewearStore.pushHistory()}
-              />
+                />
+              </div>
             </div>
           </div>
         )}

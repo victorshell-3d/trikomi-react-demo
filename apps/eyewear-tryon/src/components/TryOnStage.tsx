@@ -106,6 +106,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
   const occluderMeshRef = useRef<THREE.Mesh | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const showcaseRadiusRef = useRef<number>(1.4);
+  const hasInitialFrameRef = useRef<boolean>(false);
   const onSnapshotCapturedRef = useRef(onSnapshotCaptured);
   onSnapshotCapturedRef.current = onSnapshotCaptured;
 
@@ -328,8 +329,11 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
 
     if (isTryOnActive) {
       alignPivotForAr(pivot);
-    } else {
+    } else if (!hasInitialFrameRef.current) {
+      hasInitialFrameRef.current = true;
       frameShowcaseCamera(pivot, isZoomed);
+    } else {
+      centerPluginRef.current?.center(pivot);
     }
   }, [
     alignPivotForAr,
