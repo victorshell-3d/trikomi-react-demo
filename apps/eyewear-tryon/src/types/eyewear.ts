@@ -45,4 +45,32 @@ export interface EyewearProduct {
   price: number;
   material: string;
   weightGrams: number;
+  isCustom?: boolean;
+}
+
+export interface CustomMaterialCombo {
+  id: string;
+  name: string;
+  frameMaterialId: string;
+  templeMaterialId: string;
+  lensMaterialId: string;
+  frameColor?: string;
+  lensTint?: string;
+  lensOpacity?: number;
+  isCustom: true;
+}
+
+export interface CartItem {
+  id: string;
+  productId: string;
+  name: string;
+  comboId: string | null;
+  comboName: string;
+  finish: FrameFinish;
+  lensId: string;
+  antiReflective: boolean;
+  blueLightFilter: boolean;
+  fit: FitAdjustments;
+  price: number;
+  quantity: number;
 }

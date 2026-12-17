@@ -10,11 +10,12 @@ import {
   MATERIAL_COMBOS,
   getFrameMaterial,
   getLensMaterial,
+  type FramePreset,
   type PathPoint,
 } from '@trikomi/core/eyewear';
 import { GpuProfileCanvas } from '../../../eyewear-builder/src/components/GpuProfileCanvas';
 import { VectorCanvas } from '../../../eyewear-builder/src/components/VectorCanvas';
-import { EyewearProduct, FitAdjustments } from '../types/eyewear';
+import { CustomMaterialCombo, EyewearProduct, FitAdjustments } from '../types/eyewear';
 import { TryOnStage } from './TryOnStage';
 
 type BuilderTab = 'frames' | 'materials' | 'tune';
@@ -72,6 +73,22 @@ const WRAP_CURVE_PRESETS: { id: string; label: string; points: PathPoint[] }[] =
 export interface BuilderWorkspaceProps {
   product: EyewearProduct;
   fit: FitAdjustments;
+  customFrames: FramePreset[];
+  customCombos: CustomMaterialCombo[];
+  frameOverrides: Record<string, FramePreset>;
+  comboOverrides: Record<string, CustomMaterialCombo>;
+  deletedFrameIds: string[];
+  deletedComboIds: string[];
+  editingComboId: string | null;
+  onSelectCombo: (comboId: string) => void;
+  onSaveCustomFrame: (name: string) => void;
+  onUpdateFrame: (id: string) => void;
+  onDeleteFrame: (id: string) => void;
+  onSaveCustomCombo: (name: string) => void;
+  onUpdateCombo: (id: string) => void;
+  onApplyCustomCombo: (combo: CustomMaterialCombo) => void;
+  onDeleteCombo: (id: string) => void;
+  onResetLocalStorage: () => void;
   onSwitchToTryOn: () => void;
   onToast: (msg: string) => void;
 }
@@ -79,6 +96,22 @@ export interface BuilderWorkspaceProps {
 export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
   product,
   fit,
+  customFrames,
+  customCombos,
+  frameOverrides,
+  comboOverrides,
+  deletedFrameIds,
+  deletedComboIds,
+  editingComboId,
+  onSelectCombo,
+  onSaveCustomFrame,
+  onUpdateFrame,
+  onDeleteFrame,
+  onSaveCustomCombo,
+  onUpdateCombo,
+  onApplyCustomCombo,
+  onDeleteCombo,
+  onResetLocalStorage,
   onSwitchToTryOn,
   onToast,
 }) => {
@@ -87,6 +120,11 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
   const [catalogOpen, setCatalogOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState<FrameCategory>('all');
+  const [savingFrameOpen, setSavingFrameOpen] = useState(false);
+  const [newFrameName, setNewFrameName] = useState('');
+  const [savingComboOpen, setSavingComboOpen] = useState(false);
+  const [newComboName, setNewComboName] = useState('');
+  const [confirmClearStorage, setConfirmClearStorage] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -105,17 +143,27 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const allPresets = useMemo(
+    () => [
+      ...customFrames,
+      ...FRAME_PRESETS.filter((fp) => !deletedFrameIds.includes(fp.id)).map(
+        (fp) => frameOverrides[fp.id] ?? fp
+      ),
+    ],
+    [customFrames, deletedFrameIds, frameOverrides]
+  );
+
   const filteredPresets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return FRAME_PRESETS.filter((fp) => {
+    return allPresets.filter((fp) => {
       const mode = fp.frameMode ?? 'dual';
       if (category !== 'all' && mode !== category) return false;
       if (q && !fp.name.toLowerCase().includes(q) && !fp.id.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [searchQuery, category]);
+  }, [allPresets, searchQuery, category]);
 
-  const activePreset = FRAME_PRESETS.find((p) => p.id === eyewearStore.activeFrameId);
+  const activePreset = allPresets.find((p) => p.id === eyewearStore.activeFrameId);
 
   const activeWrapPresetId = useMemo(() => {
     const endY = eyewearStore.wrapPoints[eyewearStore.wrapPoints.length - 1]?.y ?? -7;
@@ -203,6 +251,52 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
           >
             Reset
           </button>
+          {activePreset && (
+            <button
+              type="button"
+              className="trikomi-builder-btn active"
+              onClick={() => onUpdateFrame(activePreset.id)}
+              title={`Save tweaks into "${activePreset.name}"`}
+            >
+              Update Frame
+            </button>
+          )}
+          <button
+            type="button"
+            className={`trikomi-builder-btn ${savingFrameOpen ? 'active' : ''}`}
+            onClick={() => {
+              setSavingFrameOpen((v) => !v);
+              setNewFrameName('');
+            }}
+          >
+            + Save as New
+          </button>
+          {activePreset && allPresets.length > 1 && (
+            <button
+              type="button"
+              className="trikomi-builder-btn trikomi-builder-btn--danger"
+              onClick={() => onDeleteFrame(activePreset.id)}
+              title={`Delete ${activePreset.name}`}
+            >
+              Delete Frame
+            </button>
+          )}
+          <button
+            type="button"
+            className={`trikomi-builder-btn ${confirmClearStorage ? 'trikomi-builder-btn--danger' : ''}`}
+            onClick={() => {
+              if (!confirmClearStorage) {
+                setConfirmClearStorage(true);
+                window.setTimeout(() => setConfirmClearStorage(false), 3500);
+                return;
+              }
+              setConfirmClearStorage(false);
+              onResetLocalStorage();
+            }}
+            title="Clear saved local workspace & custom presets"
+          >
+            {confirmClearStorage ? 'Confirm Clear?' : 'Clear Local'}
+          </button>
           <button
             type="button"
             className="trikomi-builder-tryon-cta"
@@ -212,6 +306,41 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
           </button>
         </div>
       </div>
+
+      {savingFrameOpen && (
+        <form
+          className="trikomi-inline-savebar"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const trimmed = newFrameName.trim();
+            if (!trimmed) return;
+            onSaveCustomFrame(trimmed);
+            setNewFrameName('');
+            setSavingFrameOpen(false);
+          }}
+        >
+          <span className="trikomi-inline-savebar__label">Save current sculpted frame to local library:</span>
+          <input
+            type="text"
+            className="trikomi-builder-search"
+            placeholder="e.g. Studio Sculpt Aviator"
+            value={newFrameName}
+            onChange={(e) => setNewFrameName(e.target.value)}
+            autoFocus
+            style={{ maxWidth: 260 }}
+          />
+          <button type="submit" className="trikomi-builder-btn active">
+            Save Frame
+          </button>
+          <button
+            type="button"
+            className="trikomi-builder-btn"
+            onClick={() => setSavingFrameOpen(false)}
+          >
+            Cancel
+          </button>
+        </form>
+      )}
 
       <div
         className={`trikomi-builder-grid ${builderView !== 'split' ? 'single-pane' : ''} ${
@@ -228,7 +357,7 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
                 className={`trikomi-tabs__btn ${activeTab === 'frames' ? 'trikomi-tabs__btn--active' : ''}`}
                 onClick={() => setActiveTab('frames')}
               >
-                Frames ({FRAME_PRESETS.length})
+                Frames ({allPresets.length})
               </button>
               <button
                 type="button"
@@ -286,34 +415,49 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
                   <div className="trikomi-builder-preset-grid">
                     {filteredPresets.map((fp) => {
                       const active = eyewearStore.activeFrameId === fp.id;
+                      const isCustom = customFrames.some((cf) => cf.id === fp.id);
                       return (
-                        <button
-                          key={fp.id}
-                          type="button"
-                          className={`trikomi-style-card ${active ? 'trikomi-style-card--selected' : ''}`}
-                          title={fp.name}
-                          onClick={() =>
-                            eyewearStore.applyFramePreset(fp.lensPoints, fp.framePoints, fp.rimCenterX, {
-                              id: fp.id,
-                              frameMode: fp.frameMode,
-                              templeJoint: fp.templeJoint,
-                              upperBridgePoints: fp.upperBridgePoints,
-                            })
-                          }
-                        >
-                          <svg viewBox={fp.svgViewBox} className="trikomi-style-card__svg" aria-hidden="true">
-                            {fp.thumbPaths.map((tp, idx) => (
-                              <path
-                                key={idx}
-                                d={tp.d}
-                                fill={tp.role === 'lens' ? '#94a8c4' : '#0a0b0f'}
-                                fillOpacity={tp.role === 'lens' ? 0.88 : 1}
-                                stroke={tp.role === 'lens' ? 'none' : 'rgba(255, 255, 255, 0.35)'}
-                                strokeWidth={tp.role === 'lens' ? 0 : 0.7}
-                              />
-                            ))}
-                          </svg>
-                        </button>
+                        <div key={fp.id} className="trikomi-style-card-wrap">
+                          <button
+                            type="button"
+                            className={`trikomi-style-card ${active ? 'trikomi-style-card--selected' : ''}`}
+                            title={isCustom ? `${fp.name} (Custom)` : fp.name}
+                            onClick={() =>
+                              eyewearStore.applyFramePreset(fp.lensPoints, fp.framePoints, fp.rimCenterX, {
+                                id: fp.id,
+                                frameMode: fp.frameMode,
+                                templeJoint: fp.templeJoint,
+                                upperBridgePoints: fp.upperBridgePoints,
+                              })
+                            }
+                          >
+                            {isCustom && <span className="trikomi-custom-tag">Custom</span>}
+                            <svg viewBox={fp.svgViewBox} className="trikomi-style-card__svg" aria-hidden="true">
+                              {fp.thumbPaths.map((tp, idx) => (
+                                <path
+                                  key={idx}
+                                  d={tp.d}
+                                  fill={tp.role === 'lens' ? '#94a8c4' : '#0a0b0f'}
+                                  fillOpacity={tp.role === 'lens' ? 0.88 : 1}
+                                  stroke={tp.role === 'lens' ? 'none' : 'rgba(255, 255, 255, 0.35)'}
+                                  strokeWidth={tp.role === 'lens' ? 0 : 0.7}
+                                />
+                              ))}
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            className="trikomi-card-delete-btn"
+                            aria-label={`Delete frame ${fp.name}`}
+                            title={`Delete ${fp.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteFrame(fp.id);
+                            }}
+                          >
+                            ×
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
@@ -357,27 +501,121 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
               {activeTab === 'materials' && (
                 <>
                   <div className="trikomi-control-group">
-                    <span className="trikomi-control-group__label">Material Presets</span>
+                    <div className="trikomi-control-group__header">
+                      <span className="trikomi-control-group__label">Material Presets</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        {editingComboId && (
+                          <button
+                            type="button"
+                            className="trikomi-mini-add-btn"
+                            onClick={() => onUpdateCombo(editingComboId)}
+                            title="Update selected preset with current materials"
+                          >
+                            Update
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="trikomi-mini-add-btn"
+                          onClick={() => {
+                            setSavingComboOpen((v) => !v);
+                            setNewComboName('');
+                          }}
+                        >
+                          + Save New
+                        </button>
+                      </div>
+                    </div>
+                    {savingComboOpen && (
+                      <form
+                        className="trikomi-mini-saveform"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const trimmed = newComboName.trim();
+                          if (!trimmed) return;
+                          onSaveCustomCombo(trimmed);
+                          setNewComboName('');
+                          setSavingComboOpen(false);
+                        }}
+                      >
+                        <input
+                          type="text"
+                          className="trikomi-builder-search"
+                          placeholder="Preset name..."
+                          value={newComboName}
+                          onChange={(e) => setNewComboName(e.target.value)}
+                          autoFocus
+                        />
+                        <button type="submit" className="trikomi-builder-btn active">
+                          Save
+                        </button>
+                      </form>
+                    )}
                     <div className="trikomi-preset-swatches">
-                      {MATERIAL_COMBOS.map((mc) => {
-                        const fSpec = getFrameMaterial(mc.frameMaterialId);
-                        const tSpec = getFrameMaterial(mc.templeMaterialId);
-                        const lSpec = getLensMaterial(mc.lensMaterialId);
+                      {customCombos.map((cc) => {
+                        const fSpec = getFrameMaterial(cc.frameMaterialId);
+                        const tSpec = getFrameMaterial(cc.templeMaterialId);
+                        const lSpec = getLensMaterial(cc.lensMaterialId);
+                        const active = eyewearStore.activeComboId === cc.id;
+                        return (
+                          <div key={cc.id} className="trikomi-preset-btn-wrap">
+                            <button
+                              type="button"
+                              title={`${cc.name} (Custom Preset)`}
+                              className={`trikomi-preset-btn ${active ? 'trikomi-preset-btn--active' : ''}`}
+                              onClick={() => onApplyCustomCombo(cc)}
+                            >
+                              <span className="trikomi-preset-btn__trio">
+                                <span style={{ backgroundColor: cc.frameColor ?? fSpec.attenuationColor ?? fSpec.color }} />
+                                <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
+                                <span style={{ backgroundColor: cc.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color }} />
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                              aria-label={`Delete preset ${cc.name}`}
+                              title="Delete custom preset"
+                              onClick={() => onDeleteCombo(cc.id)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                      {MATERIAL_COMBOS.filter((mc) => !deletedComboIds.includes(mc.id)).map((mc) => {
+                        const ov = comboOverrides[mc.id];
+                        const fSpec = getFrameMaterial(ov?.frameMaterialId ?? mc.frameMaterialId);
+                        const tSpec = getFrameMaterial(ov?.templeMaterialId ?? mc.templeMaterialId);
+                        const lSpec = getLensMaterial(ov?.lensMaterialId ?? mc.lensMaterialId);
                         const active = eyewearStore.activeComboId === mc.id;
                         return (
-                          <button
-                            key={mc.id}
-                            type="button"
-                            title={`${mc.name} — ${mc.tagline}`}
-                            className={`trikomi-preset-btn ${active ? 'trikomi-preset-btn--active' : ''}`}
-                            onClick={() => eyewearStore.applyMaterialCombo(mc.id)}
-                          >
-                            <span className="trikomi-preset-btn__trio">
-                              <span style={{ backgroundColor: fSpec.attenuationColor ?? fSpec.color }} />
-                              <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
-                              <span style={{ backgroundColor: lSpec.gradientBottomColor ?? lSpec.color }} />
-                            </span>
-                          </button>
+                          <div key={mc.id} className="trikomi-preset-btn-wrap">
+                            <button
+                              type="button"
+                              title={`${mc.name} — ${mc.tagline}`}
+                              className={`trikomi-preset-btn ${active ? 'trikomi-preset-btn--active' : ''}`}
+                              onClick={() => onSelectCombo(mc.id)}
+                            >
+                              <span className="trikomi-preset-btn__trio">
+                                <span style={{ backgroundColor: ov?.frameColor ?? fSpec.attenuationColor ?? fSpec.color }} />
+                                <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
+                                <span style={{ backgroundColor: ov?.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color }} />
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                              aria-label={`Delete preset ${mc.name}`}
+                              title={`Delete ${mc.name}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDeleteCombo(mc.id);
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
                         );
                       })}
                     </div>

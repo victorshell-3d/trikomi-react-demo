@@ -8,11 +8,17 @@ export interface ExplorePanelProps {
   selectedProductId: string;
   activeFilter: StyleFilter;
   totalStylesCount?: number;
+  titleOverride?: string;
+  emptyMessage?: string;
+  wishlistedIds?: string[];
   searchOpen?: boolean;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   onFilterChange: (filter: StyleFilter) => void;
   onSelectProduct: (product: EyewearProduct) => void;
+  onToggleWishlistId?: (productId: string) => void;
+  onDeleteProduct?: (productId: string) => void;
+  onBrowseAll?: () => void;
   onExplorePremium: () => void;
 }
 
@@ -21,18 +27,24 @@ export const ExplorePanel: React.FC<ExplorePanelProps> = ({
   selectedProductId,
   activeFilter,
   totalStylesCount = 6,
+  titleOverride = 'Explore Styles',
+  emptyMessage,
+  wishlistedIds = [],
   searchOpen = false,
   searchQuery = '',
   onSearchChange,
   onFilterChange,
   onSelectProduct,
+  onToggleWishlistId,
+  onDeleteProduct,
+  onBrowseAll,
   onExplorePremium,
 }) => {
   return (
-    <section className="trikomi-explore-wrapper" aria-label="Explore Styles">
+    <section className="trikomi-explore-wrapper" aria-label={titleOverride}>
       <div className="trikomi-glass-panel trikomi-explore">
         <div className="trikomi-explore__header">
-          <h2 className="trikomi-explore__title">Explore Styles</h2>
+          <h2 className="trikomi-explore__title">{titleOverride}</h2>
           <button
             type="button"
             className="trikomi-explore__count-btn"
@@ -81,45 +93,88 @@ export const ExplorePanel: React.FC<ExplorePanelProps> = ({
         </div>
 
         <div className="trikomi-style-grid">
-          {products.map((product) => {
-            const isSelected = product.id === selectedProductId;
-            return (
-              <button
-                key={product.id}
-                type="button"
-                className={`trikomi-style-card ${isSelected ? 'trikomi-style-card--selected' : ''}`}
-                onClick={() => onSelectProduct(product)}
-                aria-label={`Try on ${product.name}`}
-                aria-pressed={isSelected}
-              >
-                {isSelected && (
-                  <span className="trikomi-style-card__check" aria-hidden="true">
-                    ✓
-                  </span>
-                )}
-                <svg
-                  viewBox={product.preset.svgViewBox}
-                  className="trikomi-style-card__svg"
-                  aria-hidden="true"
+          {products.length === 0 ? (
+            <div className="trikomi-empty-state">
+              <p>{emptyMessage ?? 'No matching eyewear styles found.'}</p>
+              {onBrowseAll && (
+                <button
+                  type="button"
+                  className="trikomi-pill trikomi-pill--active"
+                  onClick={onBrowseAll}
                 >
-                  {product.preset.thumbPaths.map((tp, idx) => (
-                    <path
-                      key={idx}
-                      d={tp.d}
-                      fill={
-                        tp.role === 'lens'
-                          ? '#94a8c4'
-                          : '#0a0b0f'
-                      }
-                      fillOpacity={tp.role === 'lens' ? 0.88 : 1}
-                      stroke={tp.role === 'lens' ? 'none' : 'rgba(255, 255, 255, 0.35)'}
-                      strokeWidth={tp.role === 'lens' ? 0 : 0.7}
-                    />
-                  ))}
-                </svg>
-              </button>
-            );
-          })}
+                  Browse All Styles
+                </button>
+              )}
+            </div>
+          ) : (
+            products.map((product) => {
+              const isSelected = product.id === selectedProductId;
+              const isFav = wishlistedIds.includes(product.id);
+              return (
+                <div key={product.id} className="trikomi-style-card-wrap">
+                  <button
+                    type="button"
+                    className={`trikomi-style-card ${isSelected ? 'trikomi-style-card--selected' : ''}`}
+                    onClick={() => onSelectProduct(product)}
+                    aria-label={`Try on ${product.name}`}
+                    aria-pressed={isSelected}
+                    title={product.name}
+                  >
+                    {product.isCustom && <span className="trikomi-custom-tag">Custom</span>}
+                    {isSelected && (
+                      <span className="trikomi-style-card__check" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                    <svg
+                      viewBox={product.preset.svgViewBox}
+                      className="trikomi-style-card__svg"
+                      aria-hidden="true"
+                    >
+                      {product.preset.thumbPaths.map((tp, idx) => (
+                        <path
+                          key={idx}
+                          d={tp.d}
+                          fill={tp.role === 'lens' ? '#94a8c4' : '#0a0b0f'}
+                          fillOpacity={tp.role === 'lens' ? 0.88 : 1}
+                          stroke={tp.role === 'lens' ? 'none' : 'rgba(255, 255, 255, 0.35)'}
+                          strokeWidth={tp.role === 'lens' ? 0 : 0.7}
+                        />
+                      ))}
+                    </svg>
+                  </button>
+                  {onToggleWishlistId && (
+                    <button
+                      type="button"
+                      className={`trikomi-card-fav-btn ${isFav ? 'active' : ''}`}
+                      aria-label={isFav ? `Remove ${product.name} from My Looks` : `Save ${product.name} to My Looks`}
+                      title={isFav ? 'Remove from My Looks' : 'Save to My Looks'}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleWishlistId(product.id);
+                      }}
+                    >
+                      {isFav ? '♥' : '♡'}
+                    </button>
+                  )}
+                  {onDeleteProduct && (
+                    <button
+                      type="button"
+                      className="trikomi-card-delete-btn"
+                      aria-label={`Delete frame ${product.name}`}
+                      title={`Delete ${product.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteProduct(product.id);
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
 
         <div className="trikomi-promo-card" onClick={onExplorePremium}>

@@ -150,7 +150,11 @@ function classifyPreset(preset: FramePreset, index: number): {
   };
 }
 
-export const EYEWEAR_CATALOG: EyewearProduct[] = FRAME_PRESETS.map((preset, index) => {
+export function createProductFromPreset(
+  preset: FramePreset,
+  index: number,
+  isCustom = false
+): EyewearProduct {
   const meta = classifyPreset(preset, index);
   return {
     id: preset.id,
@@ -160,7 +164,12 @@ export const EYEWEAR_CATALOG: EyewearProduct[] = FRAME_PRESETS.map((preset, inde
     preset,
     defaultComboId: meta.defaultComboId,
     price: meta.price,
-    material: meta.material,
+    material: isCustom ? 'Custom Studio Creation' : meta.material,
     weightGrams: meta.weightGrams,
+    isCustom,
   };
-});
+}
+
+export const EYEWEAR_CATALOG: EyewearProduct[] = FRAME_PRESETS.map((preset, index) =>
+  createProductFromPreset(preset, index, false)
+);

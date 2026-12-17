@@ -7,6 +7,7 @@ import {
   MATERIAL_COMBOS,
 } from '../data/eyewearData';
 import {
+  CustomMaterialCombo,
   CustomizeTab,
   EyewearProduct,
   FitAdjustments,
@@ -17,6 +18,10 @@ import { HeartIcon } from './Icons';
 export interface CustomizePanelProps {
   product: EyewearProduct;
   selectedComboId: string | null;
+  editingComboId?: string | null;
+  customCombos?: CustomMaterialCombo[];
+  comboOverrides?: Record<string, CustomMaterialCombo>;
+  deletedComboIds?: string[];
   selectedColorHex: string;
   selectedFinish: FrameFinish;
   selectedLensId: string;
@@ -25,6 +30,10 @@ export interface CustomizePanelProps {
   fit: FitAdjustments;
   isWishlisted: boolean;
   onComboChange: (comboId: string) => void;
+  onApplyCustomCombo?: (combo: CustomMaterialCombo) => void;
+  onSaveCustomCombo?: (name: string) => void;
+  onUpdateCombo?: (comboId: string) => void;
+  onDeleteCombo?: (comboId: string) => void;
   onColorChange: (materialId: string, hex: string) => void;
   onFinishChange: (finish: FrameFinish) => void;
   onLensTintChange: (lensId: string) => void;
@@ -54,6 +63,10 @@ const PANEL_TABS: CustomizeTab[] = ['Customize', 'Lens', 'Frames'];
 export const CustomizePanel: React.FC<CustomizePanelProps> = ({
   product,
   selectedComboId,
+  editingComboId = null,
+  customCombos = [],
+  comboOverrides = {},
+  deletedComboIds = [],
   selectedColorHex,
   selectedFinish,
   selectedLensId,
@@ -62,6 +75,10 @@ export const CustomizePanel: React.FC<CustomizePanelProps> = ({
   fit,
   isWishlisted,
   onComboChange,
+  onApplyCustomCombo,
+  onSaveCustomCombo,
+  onUpdateCombo,
+  onDeleteCombo,
   onColorChange,
   onFinishChange,
   onLensTintChange,
@@ -73,6 +90,8 @@ export const CustomizePanel: React.FC<CustomizePanelProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<CustomizeTab>('Customize');
   const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [savingPresetOpen, setSavingPresetOpen] = useState(false);
+  const [presetNameInput, setPresetNameInput] = useState('');
 
   const activeLens =
     LENS_TINTS.find((item) => item.id === selectedLensId) ?? LENS_TINTS[0];
@@ -143,36 +162,142 @@ export const CustomizePanel: React.FC<CustomizePanelProps> = ({
             <div className="trikomi-control-group">
               <div className="trikomi-control-group__header">
                 <span className="trikomi-control-group__label">Material Presets</span>
-                <span className="trikomi-control-group__sub">
-                  {MATERIAL_COMBOS.find((c) => c.id === selectedComboId)?.name ?? 'Custom'}
-                </span>
-              </div>
-              <div className="trikomi-preset-swatches" role="radiogroup" aria-label="Material Presets">
-                {MATERIAL_COMBOS.map((mc) => {
-                  const fSpec = getFrameMaterial(mc.frameMaterialId);
-                  const tSpec = getFrameMaterial(mc.templeMaterialId);
-                  const lSpec = getLensMaterial(mc.lensMaterialId);
-                  const isSelected = mc.id === selectedComboId;
-                  const fColor = fSpec.attenuationColor ?? fSpec.color;
-                  const tColor = tSpec.attenuationColor ?? tSpec.color;
-                  const lColor = lSpec.gradientBottomColor ?? lSpec.color;
-                  return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span className="trikomi-control-group__sub">
+                    {customCombos.find((c) => c.id === (selectedComboId ?? editingComboId))?.name ??
+                      MATERIAL_COMBOS.find((c) => c.id === (selectedComboId ?? editingComboId))?.name ??
+                      'Custom'}
+                  </span>
+                  {editingComboId && onUpdateCombo && (
                     <button
-                      key={mc.id}
                       type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      aria-label={mc.name}
-                      title={`${mc.name} — ${mc.tagline}`}
-                      className={`trikomi-preset-btn ${isSelected ? 'trikomi-preset-btn--active' : ''}`}
-                      onClick={() => onComboChange(mc.id)}
+                      className="trikomi-mini-add-btn"
+                      onClick={() => onUpdateCombo(editingComboId)}
+                      title="Update selected preset with current materials"
                     >
-                      <span className="trikomi-preset-btn__trio">
-                        <span style={{ backgroundColor: fColor }} />
-                        <span style={{ backgroundColor: tColor }} />
-                        <span style={{ backgroundColor: lColor }} />
-                      </span>
+                      Update
                     </button>
+                  )}
+                  {onSaveCustomCombo && (
+                    <button
+                      type="button"
+                      className="trikomi-mini-add-btn"
+                      onClick={() => {
+                        setSavingPresetOpen((v) => !v);
+                        setPresetNameInput('');
+                      }}
+                    >
+                      + New
+                    </button>
+                  )}
+                </div>
+              </div>
+              {savingPresetOpen && onSaveCustomCombo && (
+                <form
+                  className="trikomi-mini-saveform"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const trimmed = presetNameInput.trim();
+                    if (!trimmed) return;
+                    onSaveCustomCombo(trimmed);
+                    setPresetNameInput('');
+                    setSavingPresetOpen(false);
+                  }}
+                >
+                  <input
+                    type="text"
+                    className="trikomi-builder-search"
+                    placeholder="Save current finish & lens..."
+                    value={presetNameInput}
+                    onChange={(e) => setPresetNameInput(e.target.value)}
+                    autoFocus
+                  />
+                  <button type="submit" className="trikomi-builder-btn active">
+                    Save
+                  </button>
+                </form>
+              )}
+              <div className="trikomi-preset-swatches" role="radiogroup" aria-label="Material Presets">
+                {customCombos.map((cc) => {
+                  const fSpec = getFrameMaterial(cc.frameMaterialId);
+                  const tSpec = getFrameMaterial(cc.templeMaterialId);
+                  const lSpec = getLensMaterial(cc.lensMaterialId);
+                  const isSelected = cc.id === selectedComboId;
+                  return (
+                    <div key={cc.id} className="trikomi-preset-btn-wrap">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-label={cc.name}
+                        title={`${cc.name} — Custom Preset`}
+                        className={`trikomi-preset-btn ${isSelected ? 'trikomi-preset-btn--active' : ''}`}
+                        onClick={() => onApplyCustomCombo?.(cc)}
+                      >
+                        <span className="trikomi-preset-btn__trio">
+                          <span style={{ backgroundColor: cc.frameColor ?? fSpec.attenuationColor ?? fSpec.color }} />
+                          <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
+                          <span style={{ backgroundColor: cc.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color }} />
+                        </span>
+                      </button>
+                      {onDeleteCombo && (
+                        <button
+                          type="button"
+                          className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                          aria-label={`Delete preset ${cc.name}`}
+                          title={`Delete ${cc.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteCombo(cc.id);
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+                {MATERIAL_COMBOS.filter((mc) => !deletedComboIds.includes(mc.id)).map((mc) => {
+                  const ov = comboOverrides[mc.id];
+                  const fSpec = getFrameMaterial(ov?.frameMaterialId ?? mc.frameMaterialId);
+                  const tSpec = getFrameMaterial(ov?.templeMaterialId ?? mc.templeMaterialId);
+                  const lSpec = getLensMaterial(ov?.lensMaterialId ?? mc.lensMaterialId);
+                  const isSelected = mc.id === selectedComboId;
+                  const fColor = ov?.frameColor ?? fSpec.attenuationColor ?? fSpec.color;
+                  const tColor = tSpec.attenuationColor ?? tSpec.color;
+                  const lColor = ov?.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color;
+                  return (
+                    <div key={mc.id} className="trikomi-preset-btn-wrap">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-label={mc.name}
+                        title={`${mc.name} — ${mc.tagline}`}
+                        className={`trikomi-preset-btn ${isSelected ? 'trikomi-preset-btn--active' : ''}`}
+                        onClick={() => onComboChange(mc.id)}
+                      >
+                        <span className="trikomi-preset-btn__trio">
+                          <span style={{ backgroundColor: fColor }} />
+                          <span style={{ backgroundColor: tColor }} />
+                          <span style={{ backgroundColor: lColor }} />
+                        </span>
+                      </button>
+                      {onDeleteCombo && (
+                        <button
+                          type="button"
+                          className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                          aria-label={`Delete preset ${mc.name}`}
+                          title={`Delete ${mc.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteCombo(mc.id);
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
