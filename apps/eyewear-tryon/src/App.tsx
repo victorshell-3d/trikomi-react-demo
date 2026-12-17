@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { eyewearStore } from '@trikomi/core/eyewear';
+import { BuilderWorkspace } from './components/BuilderWorkspace';
 import { CategoryRail } from './components/CategoryRail';
 import { CustomizePanel } from './components/CustomizePanel';
 import { ExplorePanel } from './components/ExplorePanel';
@@ -245,59 +246,74 @@ export const App: React.FC = () => {
         onCartClick={() => showToast(cartCount ? `${cartCount} frame(s) in bag` : 'Your bag is empty')}
       />
 
-      <div className="trikomi-workspace">
-        <CategoryRail
-          activeCategory={activeCategory}
-          onSelectCategory={(cat) => {
-            setActiveCategory(cat);
-            setActiveFilter('All');
-          }}
-        />
-
-        <ExplorePanel
-          products={filteredProducts}
-          selectedProductId={selectedProduct.id}
-          activeFilter={activeFilter}
-          totalStylesCount={EYEWEAR_CATALOG.length}
-          searchOpen={searchOpen}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onFilterChange={setActiveFilter}
-          onSelectProduct={handleSelectProduct}
-          onExplorePremium={() => {
-            setActiveCategory('Premium');
-            setActiveFilter('All');
-            showToast('Exploring Premium Collection');
-          }}
-        />
-
-        <TryOnStage
+      {activeNav === 'Builder' ? (
+        <BuilderWorkspace
           product={selectedProduct}
           fit={fit}
-          onSnapshotCaptured={showToast}
+          onSwitchToTryOn={() => {
+            setSelectedComboId(eyewearStore.activeComboId);
+            setSelectedColorHex(eyewearStore.frameColor);
+            setSelectedLensId(eyewearStore.lensMaterialId);
+            setActiveNav('Eyewear Studio');
+            showToast('Switched to Eyewear Studio');
+          }}
+          onToast={showToast}
         />
+      ) : (
+        <div className="trikomi-workspace">
+          <CategoryRail
+            activeCategory={activeCategory}
+            onSelectCategory={(cat) => {
+              setActiveCategory(cat);
+              setActiveFilter('All');
+            }}
+          />
 
-        <CustomizePanel
-          product={selectedProduct}
-          selectedComboId={selectedComboId}
-          selectedColorHex={selectedColorHex}
-          selectedFinish={selectedFinish}
-          selectedLensId={selectedLensId}
-          antiReflective={antiReflective}
-          blueLightFilter={blueLightFilter}
-          fit={fit}
-          isWishlisted={wishlistedIds.includes(selectedProduct.id)}
-          onComboChange={(id) => applyCombo(id)}
-          onColorChange={handleColorChange}
-          onFinishChange={handleFinishChange}
-          onLensTintChange={handleLensChange}
-          onToggleAntiReflective={handleToggleAntiReflective}
-          onToggleBlueLightFilter={handleToggleBlueLightFilter}
-          onFitChange={handleFitChange}
-          onAddToCart={handleAddToCart}
-          onToggleWishlist={handleToggleWishlist}
-        />
-      </div>
+          <ExplorePanel
+            products={filteredProducts}
+            selectedProductId={selectedProduct.id}
+            activeFilter={activeFilter}
+            totalStylesCount={EYEWEAR_CATALOG.length}
+            searchOpen={searchOpen}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onFilterChange={setActiveFilter}
+            onSelectProduct={handleSelectProduct}
+            onExplorePremium={() => {
+              setActiveCategory('Premium');
+              setActiveFilter('All');
+              showToast('Exploring Premium Collection');
+            }}
+          />
+
+          <TryOnStage
+            product={selectedProduct}
+            fit={fit}
+            onSnapshotCaptured={showToast}
+          />
+
+          <CustomizePanel
+            product={selectedProduct}
+            selectedComboId={selectedComboId}
+            selectedColorHex={selectedColorHex}
+            selectedFinish={selectedFinish}
+            selectedLensId={selectedLensId}
+            antiReflective={antiReflective}
+            blueLightFilter={blueLightFilter}
+            fit={fit}
+            isWishlisted={wishlistedIds.includes(selectedProduct.id)}
+            onComboChange={(id) => applyCombo(id)}
+            onColorChange={handleColorChange}
+            onFinishChange={handleFinishChange}
+            onLensTintChange={handleLensChange}
+            onToggleAntiReflective={handleToggleAntiReflective}
+            onToggleBlueLightFilter={handleToggleBlueLightFilter}
+            onFitChange={handleFitChange}
+            onAddToCart={handleAddToCart}
+            onToggleWishlist={handleToggleWishlist}
+          />
+        </div>
+      )}
 
       <FooterBar />
 

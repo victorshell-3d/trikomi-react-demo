@@ -1,6 +1,6 @@
 import type { FramePreset } from '@trikomi/core/eyewear';
 
-export type NavSection = 'Eyewear Studio' | 'Collections' | 'My Looks';
+export type NavSection = 'Eyewear Studio' | 'Builder' | 'Collections' | 'My Looks';
 
 export type EyewearCategory =
   | 'Frames'

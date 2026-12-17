@@ -1472,3 +1472,331 @@ button {
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
+
+/* ==========================================================================
+   Integrated Builder Mode (Inside Studio Shell)
+   ========================================================================== */
+
+.trikomi-stage--embedded {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.trikomi-stage--embedded .trikomi-stage__viewport {
+  min-height: 0;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.trikomi-stage__layers--embedded {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  border-radius: var(--radius-xl);
+}
+
+.trikomi-builder-shell {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 24px 12px;
+}
+
+.trikomi-builder-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, rgba(20, 21, 35, 0.78) 0%, rgba(11, 12, 20, 0.74) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.trikomi-builder-toolbar__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trikomi-builder-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(124, 92, 255, 0.2);
+  color: #b7a4ff;
+  border: 1px solid rgba(140, 110, 255, 0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.trikomi-builder-active-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.trikomi-builder-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.trikomi-builder-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 13, 22, 0.72);
+  gap: 2px;
+}
+
+.trikomi-builder-seg__btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(206, 210, 226, 0.72);
+  transition: all 0.18s ease;
+}
+
+.trikomi-builder-seg__btn.active {
+  background: linear-gradient(135deg, #7c5cff, #5638f2);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(110, 77, 255, 0.55);
+}
+
+.trikomi-builder-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(226, 230, 248, 0.85);
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.trikomi-builder-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(160, 140, 255, 0.45);
+}
+
+.trikomi-builder-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.trikomi-builder-btn.active {
+  background: linear-gradient(135deg, #7c5cff, #5638f2);
+  border-color: rgba(180, 165, 255, 0.65);
+  color: #ffffff;
+}
+
+.trikomi-builder-tryon-cta {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(100deg, #9886ff 0%, #6d52ff 50%, #7d9aff 100%);
+  box-shadow: 0 6px 18px rgba(114, 84, 255, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.trikomi-builder-tryon-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.65);
+}
+
+.trikomi-builder-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 310px 1fr 1.05fr;
+  gap: 14px;
+}
+
+.trikomi-builder-grid.single-pane {
+  grid-template-columns: 310px 1fr;
+}
+
+.trikomi-builder-grid.tools-hidden {
+  grid-template-columns: 1fr 1.05fr;
+}
+
+.trikomi-builder-grid.single-pane.tools-hidden {
+  grid-template-columns: 1fr;
+}
+
+.trikomi-builder-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid rgba(132, 102, 255, 0.35);
+}
+
+.trikomi-builder-sidebar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.trikomi-builder-sidebar__body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.trikomi-builder-sidebar__body::-webkit-scrollbar-thumb {
+  background: rgba(140, 118, 255, 0.35);
+  border-radius: 999px;
+}
+
+.trikomi-builder-search {
+  width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(15, 16, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f3f4f8;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.trikomi-builder-search:focus {
+  border-color: #8c6eff;
+}
+
+.trikomi-builder-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.trikomi-builder-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.trikomi-style-card--temple {
+  height: 58px;
+  padding: 8px;
+}
+
+.trikomi-builder-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.trikomi-builder-swatch-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 3px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trikomi-builder-swatch-btn:hover {
+  transform: scale(1.1);
+  border-color: rgba(160, 140, 255, 0.6);
+}
+
+.trikomi-builder-swatch-btn.active {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #0b0c14, 0 0 0 3.6px #8c6eff, 0 0 12px rgba(140, 110, 255, 0.8);
+}
+
+.trikomi-builder-swatch-btn__dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.trikomi-builder-shortcuts {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(206, 210, 226, 0.72);
+}
+
+.trikomi-builder-shortcuts strong {
+  color: #ffffff;
+}
+
+.trikomi-builder-2d-pane,
+.trikomi-builder-3d-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.trikomi-builder-2d-pane .pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: rgba(8, 9, 16, 0.65);
+}
+
+.trikomi-builder-2d-pane .pane-label {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 16, 28, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(226, 230, 248, 0.88);
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .trikomi-builder-shell {
+    padding: 6px 12px 12px;
+  }
+
+  .trikomi-builder-grid,
+  .trikomi-builder-grid.single-pane {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(340px, auto);
+  }
+}

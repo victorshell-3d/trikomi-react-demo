@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ThreeViewer, useViewerStore } from '@trikomi/core';
+import { CenterModelPlugin, EnvironmentPlugin, FloorPlugin, ThreeViewer, useViewerStore } from '@trikomi/core';
 import { EyewearBuilder, eyewearStore } from '@trikomi/core/eyewear';
 import { FaceMocapPlugin } from '@trikomi/core/face-mocap';
+import { PEDESTAL_TOP_Y, createShowcaseKiosk, disposeShowcaseKiosk } from '../../../eyewear-builder/src/components/ShowcaseKiosk';
 import { EyewearProduct, FitAdjustments } from '../types/eyewear';
 import {
   CameraIcon,
@@ -17,12 +18,13 @@ import {
 export interface TryOnStageProps {
   product: EyewearProduct;
   fit: FitAdjustments;
+  embedded?: boolean;
   onSnapshotCaptured: (message: string) => void;
 }
 
 const eyewearBuilder = new EyewearBuilder();
 
-const ENV_MAP_URL = `${import.meta.env.BASE_URL}images/brown_photostudio_02.webp`;
+const ENV_MAP_URL = `${import.meta.env.BASE_URL}environments/eb628d46-c968-42e2-b343-198f28fe4b5d.webp`;
 const HEAD_OCCLUDER_URL = `${import.meta.env.BASE_URL}models/head_occluder.obj`;
 const WASM_BASE = `${import.meta.env.BASE_URL}assets/wasm`.replace(/\/+/g, '/').replace(':/', '://');
 const MODEL_TASK_PATH = `${import.meta.env.BASE_URL}ml/face_landmarker.task`.replace(/\/+/g, '/').replace(':/', '://');
@@ -86,14 +88,19 @@ function buildCranialOccluderMesh(): THREE.Mesh {
 export const TryOnStage: React.FC<TryOnStageProps> = observer(({
   product,
   fit,
+  embedded = false,
   onSnapshotCaptured,
 }) => {
   const viewerStore = useViewerStore();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const viewerRef = useRef<ThreeViewer | null>(null);
+  const floorPluginRef = useRef<FloorPlugin | null>(null);
+  const centerPluginRef = useRef<CenterModelPlugin | null>(null);
+  const envPluginRef = useRef<EnvironmentPlugin | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const stagePivotRef = useRef<THREE.Group | null>(null);
+  const kioskRef = useRef<THREE.Group | null>(null);
   const eyewearGroupRef = useRef<THREE.Group | null>(null);
   const envTexRef = useRef<THREE.Texture | null>(null);
   const occluderMeshRef = useRef<THREE.Mesh | null>(null);
@@ -144,13 +151,13 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
     pivot.scale.set(1, 1, 1);
     pivot.position.set(0, 0, 0);
     pivot.rotation.set(0, 0, 0);
-    pivot.updateMatrixWorld(true);
+    centerPluginRef.current?.center(pivot);
+    pivot.position.y += PEDESTAL_TOP_Y;
 
     const box = new THREE.Box3().setFromObject(pivot);
+    const lookTarget = box.isEmpty() ? new THREE.Vector3(0, 0.25, 0) : box.getCenter(new THREE.Vector3());
     if (!box.isEmpty()) {
-      const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
-      pivot.position.sub(center);
       showcaseRadiusRef.current = Math.max(size.x, size.y, size.z, 0.5);
     }
 
@@ -158,13 +165,13 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
     viewer.camera.fov = 38;
     viewer.camera.position.set(
       showcaseRadiusRef.current * 0.25,
-      showcaseRadiusRef.current * 0.18,
+      lookTarget.y + showcaseRadiusRef.current * 0.18,
       dist
     );
-    viewer.camera.lookAt(0, 0, 0);
+    viewer.camera.lookAt(lookTarget);
     viewer.camera.updateProjectionMatrix();
 
-    controls.target.set(0, 0, 0);
+    controls.target.copy(lookTarget);
     controls.enabled = true;
     controls.update();
   }, []);
@@ -202,6 +209,29 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
       (viewer.renderer as { localClippingEnabled: boolean }).localClippingEnabled = true;
     }
 
+    const floorPlugin = new FloorPlugin();
+    floorPlugin.reflectionOpacity = 0.35;
+    floorPlugin.fresnelStrength = 0.22;
+    floorPlugin.fadeDistance = 0.85;
+    floorPlugin.fadePower = 1.8;
+    floorPlugin.maxBlur = 10.0;
+    floorPlugin.blurCurve = 1.8;
+    const centerPlugin = new CenterModelPlugin({ center: true, floor: true, fitCamera: false });
+    const envPlugin = new EnvironmentPlugin(false);
+    envPlugin.useEnvAsBackground = false;
+    envPlugin.intensity = 0.95;
+    floorPluginRef.current = floorPlugin;
+    centerPluginRef.current = centerPlugin;
+    envPluginRef.current = envPlugin;
+    viewer.addPlugin(floorPlugin);
+    const reflectFloor = viewer.scene.getObjectByName('ReflectFloor');
+    if (reflectFloor) {
+      const kioskPadScale = 1.88 / 14;
+      reflectFloor.scale.set(kioskPadScale, kioskPadScale, 1);
+    }
+    viewer.addPlugin(centerPlugin);
+    viewer.addPlugin(envPlugin);
+
     viewerStore.viewer = viewer;
     viewerStore.setBackgroundColor('transparent');
 
@@ -211,8 +241,8 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
       tex.mapping = THREE.EquirectangularReflectionMapping;
       tex.colorSpace = THREE.SRGBColorSpace;
       envTexRef.current = tex;
-      viewer.scene.environment = tex;
-      viewer.scene.environmentIntensity = 0.95;
+      envPlugin.changeMap(tex, false, true);
+      viewer.scene.background = tex;
     });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.75);
@@ -224,6 +254,10 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
     const rimLight = new THREE.DirectionalLight(0x8b6cff, 0.9);
     rimLight.position.set(-2, 1, -2);
     viewer.scene.add(ambient, hemi, keyLight, fillLight, rimLight);
+
+    const kiosk = createShowcaseKiosk();
+    viewer.scene.add(kiosk);
+    kioskRef.current = kiosk;
 
     const pivot = new THREE.Group();
     pivot.name = 'EyewearStagePivot';
@@ -260,6 +294,11 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
       if (eyewearGroupRef.current) {
         disposeGroup(eyewearGroupRef.current);
         eyewearGroupRef.current = null;
+      }
+      if (kioskRef.current) {
+        viewer.scene.remove(kioskRef.current);
+        disposeShowcaseKiosk(kioskRef.current);
+        kioskRef.current = null;
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
@@ -360,6 +399,13 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
 
     if (!isTryOnActive) {
       setIsArInitializing(false);
+      if (kioskRef.current) {
+        kioskRef.current.visible = true;
+      }
+      viewer.scene.background = envTexRef.current ?? null;
+      if (floorPluginRef.current) {
+        floorPluginRef.current.enabled = true;
+      }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
@@ -382,6 +428,16 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
 
     const startTryOn = async () => {
       setIsArInitializing(true);
+      if (kioskRef.current) {
+        kioskRef.current.visible = false;
+      }
+      viewer.scene.background = null;
+      if (envPluginRef.current) {
+        envPluginRef.current.backgroundColor = 'transparent';
+      }
+      if (floorPluginRef.current) {
+        floorPluginRef.current.enabled = false;
+      }
 
       if (controlsRef.current) {
         controlsRef.current.autoRotate = false;
@@ -504,12 +560,15 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
   };
 
   return (
-    <main className="trikomi-stage" aria-label="Eyewear 3D Studio & Try-On Viewport">
+    <main
+      className={`trikomi-stage ${embedded ? 'trikomi-stage--embedded' : ''}`}
+      aria-label="Eyewear 3D Studio & Try-On Viewport"
+    >
       <div
         className={`trikomi-stage__viewport ${isZoomed ? 'trikomi-stage__viewport--zoomed' : ''}`}
       >
         <div
-          className={`trikomi-stage__layers ${isTryOnActive ? 'trikomi-stage__layers--mirrored' : ''}`}
+          className={`trikomi-stage__layers ${embedded ? 'trikomi-stage__layers--embedded' : ''} ${isTryOnActive ? 'trikomi-stage__layers--mirrored' : ''}`}
         >
           {isTryOnActive && (
             <video
@@ -527,16 +586,18 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
           />
         </div>
 
-        <div className="trikomi-tryon-bar">
-          <button
-            type="button"
-            className={`trikomi-tryon-btn ${isTryOnActive ? 'trikomi-tryon-btn--active' : ''}`}
-            onClick={() => setIsTryOnActive((prev) => !prev)}
-          >
-            <CameraIcon size={15} />
-            <span>{isTryOnActive ? 'Back to 3D Model' : 'Try On'}</span>
-          </button>
-        </div>
+        {!embedded && (
+          <div className="trikomi-tryon-bar">
+            <button
+              type="button"
+              className={`trikomi-tryon-btn ${isTryOnActive ? 'trikomi-tryon-btn--active' : ''}`}
+              onClick={() => setIsTryOnActive((prev) => !prev)}
+            >
+              <CameraIcon size={15} />
+              <span>{isTryOnActive ? 'Back to 3D Model' : 'Try On'}</span>
+            </button>
+          </div>
+        )}
 
         {isArInitializing && (
           <div className="trikomi-stage__loading">Starting AR Camera…</div>
@@ -560,7 +621,8 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
         {isFlashing && <div className="trikomi-stage__flash" aria-hidden="true" />}
       </div>
 
-      <div className="trikomi-dock" role="toolbar" aria-label="Studio Controls">
+      {!embedded && (
+        <div className="trikomi-dock" role="toolbar" aria-label="Studio Controls">
         <button
           type="button"
           className={`trikomi-dock__btn ${isAutoRotating ? 'trikomi-dock__btn--active' : ''}`}
@@ -613,6 +675,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
           <span>Snapshot</span>
         </button>
       </div>
+      )}
     </main>
   );
 });

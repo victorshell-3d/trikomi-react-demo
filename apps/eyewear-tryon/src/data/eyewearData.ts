@@ -31,6 +31,7 @@ export type { FrameMaterialSpec, FramePreset, LensMaterialSpec, MaterialCombo };
 
 export const NAV_ITEMS: NavSection[] = [
   'Eyewear Studio',
+  'Builder',
   'Collections',
   'My Looks',
 ];

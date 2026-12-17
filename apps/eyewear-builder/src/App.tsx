@@ -17,7 +17,7 @@ import {
 
 type CatalogTab = 'frames' | 'materials' | 'tune';
 type FrameCategory = 'all' | 'dual' | 'double-bridge' | 'monoshield' | 'half-rim' | 'rimless';
-type ViewMode = '2d' | 'split' | '3d';
+type ViewMode = '2d' | 'split' | '3d' | 'studio';
 
 export const App: React.FC = observer(() => {
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
@@ -25,6 +25,14 @@ export const App: React.FC = observer(() => {
   const [catalogOpen, setCatalogOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState<FrameCategory>('all');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((cur) => (cur === msg ? null : cur));
+    }, 2600);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +64,37 @@ export const App: React.FC = observer(() => {
   const activePreset = FRAME_PRESETS.find((p) => p.id === eyewearStore.activeFrameId);
 
   return (
-    <div className="builder-shell">
+    <div className={`builder-shell ${viewMode === 'studio' ? 'builder-shell--studio' : ''}`}>
+      <div className="builder-backdrop" aria-hidden="true">
+        <div className="builder-backdrop__glow builder-backdrop__glow--top" />
+        <div className="builder-backdrop__glow builder-backdrop__glow--bottom" />
+        <svg
+          className="builder-backdrop__ribbons"
+          viewBox="0 0 1440 810"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="bSilverArc1" x1="650" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#f2f5ff" stopOpacity="0.65" />
+              <stop offset="40%" stopColor="#9ca3c9" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#06060b" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="bSilverArc2" x1="0" y1="680" x2="620" y2="520" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#e4e9fa" stopOpacity="0.55" />
+              <stop offset="50%" stopColor="#7c82a8" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#06060b" stopOpacity="0" />
+            </linearGradient>
+            <filter id="bSoftBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+          </defs>
+          <path d="M 1180 -80 C 960 60, 920 340, 1080 560 C 1180 700, 1340 760, 1520 740" stroke="url(#bSilverArc1)" strokeWidth="115" strokeLinecap="round" filter="url(#bSoftBlur)" />
+          <path d="M -80 760 C 120 620, 380 570, 590 730" stroke="url(#bSilverArc2)" strokeWidth="130" strokeLinecap="round" filter="url(#bSoftBlur)" />
+        </svg>
+      </div>
+
       <header className="builder-header">
         <div className="builder-title">
           <span>Trikomi Eyewear Studio</span>
@@ -73,7 +111,8 @@ export const App: React.FC = observer(() => {
               [
                 { id: '2d', label: '2D' },
                 { id: 'split', label: 'Split' },
-                { id: '3d', label: '3D' }
+                { id: '3d', label: '3D' },
+                { id: 'studio', label: 'Studio' }
               ] as const
             ).map((m) => (
               <button
@@ -606,11 +645,17 @@ export const App: React.FC = observer(() => {
         )}
 
         {viewMode !== '2d' && (
-          <div style={{ display: 'flex', minHeight: 0, minWidth: 0 }}>
-            <Eyewear3DView />
+          <div style={{ display: 'flex', minHeight: 0, minWidth: 0, position: 'relative' }}>
+            <Eyewear3DView studioMode={viewMode === 'studio'} onToast={showToast} />
           </div>
         )}
       </main>
+
+      {toastMessage && (
+        <div className="builder-toast" role="status" aria-live="polite">
+          {toastMessage}
+        </div>
+      )}
     </div>
   );
 });
