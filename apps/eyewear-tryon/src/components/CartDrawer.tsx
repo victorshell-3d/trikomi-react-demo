@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CartItem } from '../types/eyewear';
 
 export interface CartDrawerProps {
@@ -20,6 +20,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClearCart,
   onCheckout,
 }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);

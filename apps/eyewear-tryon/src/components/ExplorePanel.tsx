@@ -57,20 +57,11 @@ export const ExplorePanel: React.FC<ExplorePanelProps> = ({
         {searchOpen && onSearchChange && (
           <input
             type="search"
+            className="trikomi-explore__search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search styles…"
             aria-label="Search eyewear styles"
-            style={{
-              width: '100%',
-              padding: '7px 12px',
-              borderRadius: '10px',
-              background: 'rgba(16, 17, 28, 0.72)',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
-              color: '#f5f6fc',
-              fontSize: '12px',
-              outline: 'none',
-            }}
           />
         )}
 

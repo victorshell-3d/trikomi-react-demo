@@ -260,6 +260,50 @@ button {
   display: block;
 }
 
+.trikomi-mobile-menu-btn {
+  display: none;
+}
+
+.trikomi-mobile-nav {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 12px;
+  right: 12px;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, rgba(18, 19, 32, 0.96) 0%, rgba(10, 11, 19, 0.96) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+}
+
+.trikomi-mobile-nav__link {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.trikomi-mobile-nav__link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.trikomi-mobile-nav__link--active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.34), rgba(86, 56, 242, 0.45));
+  border: 1px solid rgba(160, 140, 255, 0.45);
+}
+
 /* ==========================================================================
    Main Workspace Grid
    ========================================================================== */
@@ -435,7 +479,25 @@ button {
 .trikomi-filter-pills {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.trikomi-explore__search {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(16, 17, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f5f6fc;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.trikomi-explore__search:focus {
+  border-color: #8c6eff;
 }
 
 .trikomi-pill {
@@ -946,6 +1008,7 @@ button {
 .trikomi-swatches {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
 }
@@ -1235,11 +1298,77 @@ button {
    Responsive Breakpoints
    ========================================================================== */
 
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .trikomi-topnav {
+    padding: 0 20px;
+  }
+
+  .trikomi-topnav__left {
+    gap: 28px;
+  }
+
+  .trikomi-nav {
+    gap: 20px;
+  }
+
+  .trikomi-workspace {
+    grid-template-columns: auto 244px 1fr 264px;
+    gap: 12px;
+    padding: 8px 16px 14px;
+  }
+
+  .trikomi-rail {
+    width: 62px;
+    gap: 8px;
+  }
+
+  .trikomi-rail__item {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+  }
+
+  .trikomi-rail__item--active {
+    height: 68px;
+  }
+
+  .trikomi-dock {
+    gap: 14px;
+    padding: 7px 14px;
+  }
+
+  .trikomi-builder-grid {
+    grid-template-columns: 270px 1fr 1fr;
+    gap: 10px;
+  }
+
+  .trikomi-builder-grid.single-pane {
+    grid-template-columns: 270px 1fr;
+  }
+}
+
 @media (max-width: 1023px) {
   .trikomi-workspace {
     grid-template-columns: 1fr;
     gap: 14px;
-    padding: 10px 16px;
+    padding: 10px 16px 20px;
+    pointer-events: auto;
+  }
+
+  .trikomi-collections-bar {
+    position: static;
+    transform: none;
+    order: -2;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+    border-radius: var(--radius-lg);
+    padding: 8px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .trikomi-collections-bar .trikomi-pill {
+    flex-shrink: 0;
   }
 
   .trikomi-rail {
@@ -1247,7 +1376,21 @@ button {
     flex-direction: row;
     justify-content: flex-start;
     overflow-x: auto;
-    padding: 8px;
+    padding: 4px 2px;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .trikomi-rail__item {
+    width: auto;
+    min-width: 72px;
+    height: 56px;
+    padding: 0 12px;
+    border-radius: 14px;
+  }
+
+  .trikomi-rail__item--active {
+    height: 56px;
   }
 
   .trikomi-explore-wrapper,
@@ -1257,13 +1400,89 @@ button {
     min-height: 0;
   }
 
+  .trikomi-style-grid {
+    max-height: 320px;
+  }
+
   .trikomi-stage {
-    min-height: 440px;
     order: -1;
+    min-height: 0;
+    height: 460px;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: radial-gradient(circle at 50% 45%, rgba(35, 34, 52, 0.55) 0%, rgba(11, 12, 20, 0.72) 100%);
+    pointer-events: auto;
+  }
+
+  .trikomi-stage__viewport {
+    min-height: 0;
+    height: 100%;
+    pointer-events: auto;
+  }
+
+  .trikomi-stage__layers {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .trikomi-dock {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 14px;
+    padding: 7px 14px;
+    max-width: calc(100% - 24px);
+  }
+
+  .trikomi-viewfinder {
+    top: 14%;
+    width: 220px;
+    height: 230px;
+  }
+
+  .trikomi-swatches {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .trikomi-slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  .trikomi-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
   }
 
   .trikomi-promo-card {
     margin-left: 0;
+  }
+}
+
+@media (hover: none), (max-width: 1023px) {
+  .trikomi-card-delete-btn {
+    opacity: 0.88;
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  .trikomi-card-fav-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  .trikomi-card-delete-btn--sm {
+    opacity: 0.88;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
   }
 }
 
@@ -1276,10 +1495,96 @@ button {
     display: none;
   }
 
+  .trikomi-mobile-menu-btn {
+    display: inline-flex;
+  }
+
   .trikomi-footer {
     flex-direction: column;
     gap: 8px;
     text-align: center;
+    padding: 12px 16px 18px;
+  }
+
+  .trikomi-footer__left {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .trikomi-topnav {
+    height: 60px;
+    padding: 0 12px;
+  }
+
+  .trikomi-topnav__left {
+    gap: 12px;
+  }
+
+  .trikomi-brand {
+    gap: 8px;
+  }
+
+  .trikomi-brand__name {
+    font-size: 14px;
+    letter-spacing: 0.22em;
+  }
+
+  .trikomi-topnav__actions {
+    gap: 8px;
+  }
+
+  .trikomi-workspace {
+    padding: 8px 12px 16px;
+    gap: 12px;
+  }
+
+  .trikomi-stage {
+    height: 380px;
+  }
+
+  .trikomi-tryon-bar {
+    top: 10px;
+  }
+
+  .trikomi-tryon-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .trikomi-dock {
+    bottom: 10px;
+    gap: 10px;
+    padding: 6px 12px;
+  }
+
+  .trikomi-dock__shutter {
+    width: 42px;
+    height: 42px;
+  }
+
+  .trikomi-dock__btn {
+    font-size: 9.5px;
+  }
+
+  .trikomi-explore,
+  .trikomi-customizer {
+    padding: 14px;
+  }
+
+  .trikomi-preset-swatches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .trikomi-cart-backdrop {
+    padding: 10px;
+  }
+
+  .trikomi-footer {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
   }
 }
 
@@ -1794,10 +2099,35 @@ button {
     padding: 6px 12px 12px;
   }
 
+  .trikomi-builder-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .trikomi-builder-toolbar__actions {
+    gap: 6px;
+  }
+
   .trikomi-builder-grid,
-  .trikomi-builder-grid.single-pane {
+  .trikomi-builder-grid.single-pane,
+  .trikomi-builder-grid.tools-hidden,
+  .trikomi-builder-grid.single-pane.tools-hidden {
     grid-template-columns: 1fr;
-    grid-auto-rows: minmax(340px, auto);
+    grid-auto-rows: auto;
+  }
+
+  .trikomi-builder-sidebar {
+    max-height: 420px;
+    border-right: none;
+    border-bottom: 1px solid rgba(132, 102, 255, 0.25);
+  }
+
+  .trikomi-builder-2d-pane {
+    height: 440px;
+  }
+
+  .trikomi-builder-3d-pane {
+    height: 360px;
   }
 }
 
@@ -2085,4 +2415,53 @@ button {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 8px;
+}
+
+.trikomi-cta-primary {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(100deg, #9886ff 0%, #6d52ff 38%, #8b74ff 70%, #7d9aff 100%);
+  box-shadow:
+    0 6px 20px rgba(114, 84, 255, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+
+.trikomi-cta-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(124, 92, 255, 0.65);
+  filter: brightness(1.06);
+}
+
+@media (max-width: 1023px) {
+  .trikomi-stage__layers {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .trikomi-collections-bar {
+    position: static;
+    transform: none;
+    order: -2;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+    border-radius: var(--radius-lg);
+    padding: 8px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .trikomi-collections-bar .trikomi-pill {
+    flex-shrink: 0;
+  }
 }

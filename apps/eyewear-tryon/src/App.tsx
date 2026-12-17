@@ -697,6 +697,7 @@ export const App: React.FC = () => {
         cartCount={cartCount}
         onSearchClick={() => setSearchOpen((prev) => !prev)}
         onCartClick={() => setCartOpen(true)}
+        onProfileClick={() => showToast('TRIKOMI Studio Profile • Local Session')}
       />
 
       {activeNav === 'Builder' ? (

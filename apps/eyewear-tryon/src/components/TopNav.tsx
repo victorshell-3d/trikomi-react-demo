@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NAV_ITEMS } from '../data/eyewearData';
 import { NavSection } from '../types/eyewear';
 import { BagIcon, BrandLogoMark, SearchIcon } from './Icons';
@@ -9,6 +9,7 @@ export interface TopNavProps {
   cartCount: number;
   onSearchClick: () => void;
   onCartClick: () => void;
+  onProfileClick?: () => void;
   avatarUrl?: string;
 }
 
@@ -18,8 +19,25 @@ export const TopNav: React.FC<TopNavProps> = ({
   cartCount,
   onSearchClick,
   onCartClick,
+  onProfileClick,
   avatarUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const handleSelect = (nav: NavSection) => {
+    onSelectNav(nav);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <header className="trikomi-topnav">
       <div className="trikomi-topnav__left">
@@ -28,7 +46,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           className="trikomi-brand"
           onClick={(e) => {
             e.preventDefault();
-            onSelectNav('Eyewear Studio');
+            handleSelect('Eyewear Studio');
           }}
         >
           <BrandLogoMark className="trikomi-brand__mark" size={28} />
@@ -43,7 +61,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 key={item}
                 type="button"
                 className={`trikomi-nav__link ${isActive ? 'trikomi-nav__link--active' : ''}`}
-                onClick={() => onSelectNav(item)}
+                onClick={() => handleSelect(item)}
               >
                 {item}
               </button>
@@ -72,10 +90,54 @@ export const TopNav: React.FC<TopNavProps> = ({
           {cartCount > 0 && <span className="trikomi-cart-badge">{cartCount}</span>}
         </button>
 
-        <button type="button" className="trikomi-avatar-btn" aria-label="Account profile">
+        <button
+          type="button"
+          className="trikomi-avatar-btn"
+          aria-label="Account profile"
+          onClick={onProfileClick}
+        >
           <img src={avatarUrl} alt="User avatar" className="trikomi-avatar-btn__img" />
         </button>
+
+        <button
+          type="button"
+          className="trikomi-icon-btn trikomi-mobile-menu-btn"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          {mobileMenuOpen ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+            </svg>
+          )}
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <nav className="trikomi-mobile-nav" aria-label="Mobile Navigation">
+          {NAV_ITEMS.map((item) => {
+            const isActive = item === activeNav;
+            return (
+              <button
+                key={item}
+                type="button"
+                className={`trikomi-mobile-nav__link ${isActive ? 'trikomi-mobile-nav__link--active' : ''}`}
+                onClick={() => handleSelect(item)}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 };
