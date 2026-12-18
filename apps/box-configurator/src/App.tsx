@@ -7,10 +7,17 @@ import { Sidebar } from './components/Sidebar';
 import { MainContent } from './components/MainContent';
 import { boxConfigStore as configStore, BoxTemplatesData } from '@trikomi/core/box';
 import templatesData from './data/templates.json';
+import { applyVictorShellThemeToTemplates } from './branding/victorShellTheme';
 import { uiStore } from './store/uiStore';
 import './index.css';
 
-configStore.setTemplates(templatesData as BoxTemplatesData);
+const rawTemplates = templatesData as BoxTemplatesData;
+configStore.setTemplates({
+  ...rawTemplates,
+  boxTemplates: rawTemplates.boxTemplates
+    ? applyVictorShellThemeToTemplates(rawTemplates.boxTemplates)
+    : undefined,
+});
 
 /** Options passed in by the widget host (e.g. a CMS embed or iframe parent). */
 export interface WidgetOptions {
