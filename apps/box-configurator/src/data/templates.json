@@ -2453,16 +2453,68 @@
           "finish": "spot-uv"
         },
         {
-          "id": "multi-sweet-box-lid-top-logo",
+          "id": "multi-sweet-box-lid-root-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "lid-root",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 680,
+          "height": 500,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "multi-sweet-box-lid-root-logo",
           "type": "logo",
           "src": "/logos/victorshell/victorshell-logo.svg",
+          "panelId": "lid-root",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 0,
+          "width": 240,
+          "height": 101,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "multi-sweet-box-lid-top-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
           "panelId": "lid-top",
           "x": 0,
           "y": 0,
           "scale": 1,
           "rotation": 0,
-          "width": 140,
-          "height": 59,
+          "width": 680,
+          "height": 101,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "multi-sweet-box-lid-left-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "lid-left",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 90,
+          "width": 101,
+          "height": 500,
+          "finish": "spot-uv"
+        },
+        {
+          "id": "multi-sweet-box-lid-right-stripes",
+          "type": "logo",
+          "src": "/logos/victorshell/diagonal-stripes.svg",
+          "panelId": "lid-right",
+          "x": 0,
+          "y": 0,
+          "scale": 1,
+          "rotation": 270,
+          "width": 101,
+          "height": 500,
           "finish": "spot-uv"
         }
       ]
