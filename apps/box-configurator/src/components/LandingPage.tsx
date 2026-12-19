@@ -1,4 +1,3 @@
-import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { uiStore } from '../store/uiStore';
@@ -8,14 +7,35 @@ export const LandingPage = observer(() => {
 
   return (
     <div className="landing-page">
-      <div className="landing-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-        <img src={`${import.meta.env.BASE_URL}logos/box.png`} style={{ height: '48px', width: 'auto', objectFit: 'contain', marginBottom: '12px' }} alt="Box Logo" />
+      <div className="landing-header">
+        <div className="landing-logo-badge">
+          <img
+            src={`${import.meta.env.BASE_URL}logos/box.png`}
+            style={{ height: '30px', width: 'auto', objectFit: 'contain' }}
+            alt="Trikomi Studio"
+          />
+        </div>
+        <div className="landing-eyebrow">
+          <span
+            style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              background: '#22d3ee',
+              boxShadow: '0 0 8px #22d3ee',
+            }}
+          />
+          Trikomi Packaging Studio · {configStore.boxTemplates.length} Presets
+        </div>
         <h1>Select Your Box Template</h1>
-        <p>Choose one of our premium pre-engineered box designs to start customizing, or start from a blank slate with a custom setup.</p>
+        <p>
+          Choose a pre-engineered structural dieline to customize in real-time 2D &amp; 3D,
+          or start from a blank custom setup.
+        </p>
       </div>
       <div className="landing-grid">
-        {configStore.boxTemplates.map((tpl) => {
-          let category = tpl.category || "TUCK END";
+        {configStore.boxTemplates.map((tpl, idx) => {
+          let category = tpl.category || 'TUCK END';
           let svgIcon = (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -25,14 +45,14 @@ export const LandingPage = observer(() => {
           );
 
           if (tpl.id === 'box-open-tray') {
-            category = "OPEN TRAY";
+            category = 'OPEN TRAY';
             svgIcon = (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 12L2 12M22 12L18 20H6L2 12M22 12V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v6" />
               </svg>
             );
           } else if (tpl.id === 'box-mailer') {
-            category = "MAILER BOX";
+            category = 'MAILER BOX';
             svgIcon = (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 8V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" />
@@ -41,7 +61,7 @@ export const LandingPage = observer(() => {
               </svg>
             );
           } else if (tpl.id === 'box-custom') {
-            category = "CUSTOM SETUP";
+            category = 'CUSTOM SETUP';
             svgIcon = (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -62,6 +82,9 @@ export const LandingPage = observer(() => {
               }}
             >
               <div className="landing-card-preview">
+                <span className="landing-card-index">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
                 <img
                   src={`${import.meta.env.BASE_URL}thumbnails/${tpl.id}.webp`}
                   alt={tpl.name}
@@ -80,6 +103,10 @@ export const LandingPage = observer(() => {
               </div>
               <button className="primary-btn landing-card-btn">
                 Select Design
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </button>
             </div>
           );

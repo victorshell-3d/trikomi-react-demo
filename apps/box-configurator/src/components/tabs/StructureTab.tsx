@@ -410,45 +410,49 @@ const BoxDimensionsAndSlidersCard = observer(() => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
           </svg>
-          Box Size & Animation
+          Box Size &amp; Animation
         </span>
         <span
           style={{
             fontSize: '10px',
+            fontWeight: 600,
             padding: '2px 8px',
             borderRadius: '999px',
-            background: 'rgba(99, 102, 241, 0.18)',
-            border: '1px solid rgba(129, 140, 248, 0.45)',
-            color: '#c7d2fe',
-            maxWidth: '125px',
+            background: 'rgba(34, 211, 238, 0.12)',
+            border: '1px solid rgba(34, 211, 238, 0.35)',
+            color: '#67e8f9',
+            maxWidth: '140px',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
+            flexShrink: 0,
+            textTransform: 'none',
+            letterSpacing: '0.01em',
           }}
           title={`Active Panel: ${activePanelName}`}
         >
-          Active: {activePanelName}
+          {activePanelName}
         </span>
       </div>
 
-      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <label style={{ fontSize: '0.75rem' }}>Width ({unit})</label>
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <label style={{ fontSize: '0.74rem', whiteSpace: 'nowrap' }}>Width ({unit})</label>
         <DimensionInput
           value={roundDisp(configStore.boxWidth)}
           onChange={(v) => { configStore.boxWidth = convertToInternal(v, unit); }}
         />
       </div>
 
-      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <label style={{ fontSize: '0.75rem' }}>Height ({unit})</label>
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <label style={{ fontSize: '0.74rem', whiteSpace: 'nowrap' }}>Height ({unit})</label>
         <DimensionInput
           value={roundDisp(configStore.boxHeight)}
           onChange={(v) => { configStore.boxHeight = convertToInternal(v, unit); }}
         />
       </div>
 
-      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <label style={{ fontSize: '0.75rem' }}>Length / Depth ({unit})</label>
+      <div className="control-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '8px', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <label style={{ fontSize: '0.74rem', whiteSpace: 'nowrap' }}>Depth ({unit})</label>
         <DimensionInput
           value={roundDisp(configStore.boxDepth)}
           onChange={(v) => { configStore.boxDepth = convertToInternal(v, unit); }}
