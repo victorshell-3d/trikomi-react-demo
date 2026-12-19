@@ -2524,104 +2524,112 @@
       "name": "Reverse Tuck End Box (RTE)",
       "description": "Tuck end box with top and bottom tucks closing in opposite directions. Efficient to stack and ship flat.",
       "rootNode": {
-        "id": "rte-back",
-        "name": "rte-back",
+        "id": "rte-bottom",
+        "name": "rte-bottom",
         "type": "panel",
-        "extent": 2,
-        "crossExtent": 1.5,
-        "rotation": [
-          0,
-          0,
-          0
-        ],
+        "extent": 1,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
         "attachments": {
           "top": {
-            "id": "rte-top",
-            "name": "rte-top",
+            "id": "rte-tuck-b",
+            "name": "rte-tuck-b",
+            "type": "flap",
+            "extent": 0.5,
+            "foldedAngle": -93,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.64,
+            "color": "#0b0c12",
+            "shapeTemplateId": "temp-tuck",
+            "flipped": false,
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "rte-back",
+            "name": "rte-back",
             "type": "panel",
-            "extent": 1,
+            "extent": 2,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.15,
-            "animEnd": 0.5,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "rte-tuck-t",
-                "name": "rte-tuck-t",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
+                "id": "rte-top",
+                "name": "rte-top",
+                "type": "panel",
+                "extent": 1,
+                "foldedAngle": -90,
                 "unfoldedAngle": 0,
-                "animStart": 0,
-                "animEnd": 0.25,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-tuck",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "left": {
-            "id": "rte-left",
-            "name": "rte-left",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.74,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
-              "left": {
-                "id": "rte-flap-bl",
-                "name": "rte-flap-bl",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.76,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "rte-flap-tl",
-                "name": "rte-flap-tl",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
+                "animStart": 0.15,
                 "animEnd": 0.5,
                 "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "right": {
-            "id": "rte-right",
-            "name": "rte-right",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.74,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
-              "top": {
-                "id": "rte-front",
-                "name": "rte-front",
+                "attachments": {
+                  "top": {
+                    "id": "rte-tuck-t",
+                    "name": "rte-tuck-t",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-tuck",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              },
+              "left": {
+                "id": "rte-left",
+                "name": "rte-left",
                 "type": "panel",
-                "extent": 1.5,
+                "extent": 1,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.74,
+                "animEnd": 1,
+                "color": "#0b0c12",
+                "attachments": {
+                  "left": {
+                    "id": "rte-flap-bl",
+                    "name": "rte-flap-bl",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.76,
+                    "animEnd": 1,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "rte-flap-tl",
+                    "name": "rte-flap-tl",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              },
+              "right": {
+                "id": "rte-right",
+                "name": "rte-right",
+                "type": "panel",
+                "extent": 1,
                 "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.74,
@@ -2629,81 +2637,73 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "rte-gum",
-                    "name": "rte-gum",
-                    "type": "flap",
-                    "extent": 0.3,
-                    "foldedAngle": -93,
+                    "id": "rte-front",
+                    "name": "rte-front",
+                    "type": "panel",
+                    "extent": 1.5,
+                    "foldedAngle": -90,
                     "unfoldedAngle": 0,
                     "animStart": 0.74,
                     "animEnd": 1,
                     "color": "#0b0c12",
-                    "shapeTemplateId": "temp-gum",
-                    "flipped": false,
-                    "attachments": {}
-                  },
-                  "right": {
-                    "id": "rte-bottom",
-                    "name": "rte-bottom",
-                    "type": "panel",
-                    "extent": 1,
-                    "foldedAngle": -90,
-                    "unfoldedAngle": 0,
-                    "animStart": 0.56,
-                    "animEnd": 0.74,
-                    "color": "#0b0c12",
                     "attachments": {
                       "top": {
-                        "id": "rte-tuck-b",
-                        "name": "rte-tuck-b",
+                        "id": "rte-gum",
+                        "name": "rte-gum",
                         "type": "flap",
-                        "extent": 0.5,
+                        "extent": 0.3,
                         "foldedAngle": -93,
                         "unfoldedAngle": 0,
-                        "animStart": 0.5,
-                        "animEnd": 0.64,
+                        "animStart": 0.74,
+                        "animEnd": 1,
                         "color": "#0b0c12",
-                        "shapeTemplateId": "temp-tuck",
+                        "shapeTemplateId": "temp-gum",
                         "flipped": false,
                         "attachments": {}
                       }
                     }
+                  },
+                  "left": {
+                    "id": "rte-flap-tr",
+                    "name": "rte-flap-tr",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "rte-flap-br",
+                    "name": "rte-flap-br",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.76,
+                    "animEnd": 1,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
                   }
                 }
-              },
-              "left": {
-                "id": "rte-flap-tr",
-                "name": "rte-flap-tr",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "rte-flap-br",
-                "name": "rte-flap-br",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.76,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 1.5,
+        "rotation": [
+          90,
+          0,
+          180
+        ]
       },
       "category": "TUCK END",
       "designElements": [
@@ -2796,118 +2796,100 @@
       "name": "Auto-Lock Bottom Box",
       "description": "Crash-lock bottom that snaps into place when the box is opened. Standard tuck top. Ideal for heavier items.",
       "rootNode": {
-        "id": "al-back",
-        "name": "al-back",
-        "type": "panel",
-        "extent": 2,
-        "crossExtent": 1.5,
-        "rotation": [
-          0,
-          0,
-          0
-        ],
+        "id": "al-lock-b",
+        "name": "al-lock-b",
+        "type": "flap",
+        "extent": 0.95,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
+        "shapeTemplateId": "temp-sideflap",
+        "flipped": false,
         "attachments": {
-          "top": {
-            "id": "al-top",
-            "name": "al-top",
+          "bottom": {
+            "id": "al-back",
+            "name": "al-back",
             "type": "panel",
-            "extent": 1,
+            "extent": 2,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.15,
-            "animEnd": 0.5,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "al-tuck-t",
-                "name": "al-tuck-t",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
+                "id": "al-top",
+                "name": "al-top",
+                "type": "panel",
+                "extent": 1,
+                "foldedAngle": -90,
                 "unfoldedAngle": 0,
-                "animStart": 0,
-                "animEnd": 0.25,
+                "animStart": 0.15,
+                "animEnd": 0.5,
                 "color": "#0b0c12",
-                "shapeTemplateId": "temp-tuck",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "bottom": {
-            "id": "al-lock-b",
-            "name": "al-lock-b",
-            "type": "flap",
-            "extent": 0.95,
-            "foldedAngle": -120,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-sideflap",
-            "flipped": false,
-            "attachments": {}
-          },
-          "left": {
-            "id": "al-left",
-            "name": "al-left",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
+                "attachments": {
+                  "top": {
+                    "id": "al-tuck-t",
+                    "name": "al-tuck-t",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-tuck",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              },
               "left": {
-                "id": "al-lock-l",
-                "name": "al-lock-l",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -150,
+                "id": "al-left",
+                "name": "al-left",
+                "type": "panel",
+                "extent": 1,
+                "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.5,
                 "animEnd": 1,
                 "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
+                "attachments": {
+                  "left": {
+                    "id": "al-lock-l",
+                    "name": "al-lock-l",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -150,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.5,
+                    "animEnd": 1,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "al-flap-tl",
+                    "name": "al-flap-tl",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
               },
               "right": {
-                "id": "al-flap-tl",
-                "name": "al-flap-tl",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "right": {
-            "id": "al-right",
-            "name": "al-right",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
-              "top": {
-                "id": "al-front",
-                "name": "al-front",
+                "id": "al-right",
+                "name": "al-right",
                 "type": "panel",
-                "extent": 1.5,
+                "extent": 1,
                 "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.5,
@@ -2915,25 +2897,66 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "al-gum",
-                    "name": "al-gum",
-                    "type": "flap",
-                    "extent": 0.3,
-                    "foldedAngle": -93,
+                    "id": "al-front",
+                    "name": "al-front",
+                    "type": "panel",
+                    "extent": 1.5,
+                    "foldedAngle": -90,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
                     "animEnd": 1,
                     "color": "#0b0c12",
-                    "shapeTemplateId": "temp-gum",
+                    "attachments": {
+                      "top": {
+                        "id": "al-gum",
+                        "name": "al-gum",
+                        "type": "flap",
+                        "extent": 0.3,
+                        "foldedAngle": -93,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.5,
+                        "animEnd": 1,
+                        "color": "#0b0c12",
+                        "shapeTemplateId": "temp-gum",
+                        "flipped": false,
+                        "attachments": {}
+                      },
+                      "right": {
+                        "id": "al-lock-f",
+                        "name": "al-lock-f",
+                        "type": "flap",
+                        "extent": 0.95,
+                        "foldedAngle": -120,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.5,
+                        "animEnd": 1,
+                        "color": "#0b0c12",
+                        "shapeTemplateId": "temp-sideflap",
+                        "flipped": false,
+                        "attachments": {}
+                      }
+                    }
+                  },
+                  "left": {
+                    "id": "al-flap-tr",
+                    "name": "al-flap-tr",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
                     "flipped": false,
                     "attachments": {}
                   },
                   "right": {
-                    "id": "al-lock-f",
-                    "name": "al-lock-f",
+                    "id": "al-lock-r",
+                    "name": "al-lock-r",
                     "type": "flap",
-                    "extent": 0.95,
-                    "foldedAngle": -120,
+                    "extent": 0.5,
+                    "foldedAngle": -150,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
                     "animEnd": 1,
@@ -2943,40 +2966,18 @@
                     "attachments": {}
                   }
                 }
-              },
-              "left": {
-                "id": "al-flap-tr",
-                "name": "al-flap-tr",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "al-lock-r",
-                "name": "al-lock-r",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -150,
-                "unfoldedAngle": 0,
-                "animStart": 0.5,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 1.5,
+        "rotation": [
+          90,
+          0,
+          180
+        ]
       },
       "category": "TUCK END",
       "designElements": [
@@ -3158,8 +3159,8 @@
                     "id": "gb-gable-l",
                     "name": "gb-gable-l",
                     "type": "flap",
-                    "extent": 0.9,
-                    "foldedAngle": 86,
+                    "extent": 0.5,
+                    "foldedAngle": 0,
                     "unfoldedAngle": 0,
                     "animStart": 0.2,
                     "animEnd": 0.5,
@@ -3224,8 +3225,8 @@
                     "id": "gb-gable-r",
                     "name": "gb-gable-r",
                     "type": "flap",
-                    "extent": 0.9,
-                    "foldedAngle": 92,
+                    "extent": 0.5,
+                    "foldedAngle": 0,
                     "unfoldedAngle": 0,
                     "animStart": 0.2,
                     "animEnd": 0.5,
@@ -3353,64 +3354,46 @@
       "name": "Regular Slotted Carton (RSC)",
       "description": "Standard shipping carton with four top and bottom flaps meeting in the middle. The workhorse of e-commerce.",
       "rootNode": {
-        "id": "rsc-front",
-        "name": "rsc-front",
-        "type": "panel",
-        "extent": 1.6,
-        "crossExtent": 2.4,
-        "rotation": [
-          0,
-          180,
-          0
-        ],
+        "id": "rsc-flap-fb",
+        "name": "rsc-flap-fb",
+        "type": "flap",
+        "extent": 0.6,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
+        "shapeTemplateId": "temp-sideflap",
+        "flipped": false,
         "attachments": {
-          "top": {
-            "id": "rsc-flap-ft",
-            "name": "rsc-flap-ft",
-            "type": "flap",
-            "extent": 0.6,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.15,
-            "animEnd": 0.5,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-sideflap",
-            "flipped": false,
-            "attachments": {}
-          },
           "bottom": {
-            "id": "rsc-flap-fb",
-            "name": "rsc-flap-fb",
-            "type": "flap",
-            "extent": 0.6,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-sideflap",
-            "flipped": false,
-            "attachments": {}
-          },
-          "right": {
-            "id": "rsc-side1",
-            "name": "rsc-side1",
+            "id": "rsc-front",
+            "name": "rsc-front",
             "type": "panel",
-            "extent": 1.2,
+            "extent": 1.6,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "rsc-back",
-                "name": "rsc-back",
+                "id": "rsc-flap-ft",
+                "name": "rsc-flap-ft",
+                "type": "flap",
+                "extent": 0.6,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.15,
+                "animEnd": 0.5,
+                "color": "#0b0c12",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "rsc-side1",
+                "name": "rsc-side1",
                 "type": "panel",
-                "extent": 2.4,
+                "extent": 1.2,
                 "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.5,
@@ -3418,10 +3401,10 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "rsc-side2",
-                    "name": "rsc-side2",
+                    "id": "rsc-back",
+                    "name": "rsc-back",
                     "type": "panel",
-                    "extent": 1.2,
+                    "extent": 2.4,
                     "foldedAngle": -90,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
@@ -3429,27 +3412,68 @@
                     "color": "#0b0c12",
                     "attachments": {
                       "top": {
-                        "id": "rsc-gum",
-                        "name": "rsc-gum",
-                        "type": "flap",
-                        "extent": 0.35,
-                        "foldedAngle": -93,
+                        "id": "rsc-side2",
+                        "name": "rsc-side2",
+                        "type": "panel",
+                        "extent": 1.2,
+                        "foldedAngle": -90,
                         "unfoldedAngle": 0,
                         "animStart": 0.5,
                         "animEnd": 1,
                         "color": "#0b0c12",
-                        "shapeTemplateId": "temp-gum",
-                        "flipped": false,
-                        "attachments": {}
+                        "attachments": {
+                          "top": {
+                            "id": "rsc-gum",
+                            "name": "rsc-gum",
+                            "type": "flap",
+                            "extent": 0.35,
+                            "foldedAngle": -93,
+                            "unfoldedAngle": 0,
+                            "animStart": 0.5,
+                            "animEnd": 1,
+                            "color": "#0b0c12",
+                            "shapeTemplateId": "temp-gum",
+                            "flipped": false,
+                            "attachments": {}
+                          },
+                          "left": {
+                            "id": "rsc-flap-s2t",
+                            "name": "rsc-flap-s2t",
+                            "type": "flap",
+                            "extent": 0.6,
+                            "foldedAngle": -93,
+                            "unfoldedAngle": 0,
+                            "animStart": 0.25,
+                            "animEnd": 0.5,
+                            "color": "#0b0c12",
+                            "shapeTemplateId": "temp-sideflap",
+                            "flipped": false,
+                            "attachments": {}
+                          },
+                          "right": {
+                            "id": "rsc-flap-s2b",
+                            "name": "rsc-flap-s2b",
+                            "type": "flap",
+                            "extent": 0.6,
+                            "foldedAngle": -93,
+                            "unfoldedAngle": 0,
+                            "animStart": 0.5,
+                            "animEnd": 1,
+                            "color": "#0b0c12",
+                            "shapeTemplateId": "temp-sideflap",
+                            "flipped": false,
+                            "attachments": {}
+                          }
+                        }
                       },
                       "left": {
-                        "id": "rsc-flap-s2t",
-                        "name": "rsc-flap-s2t",
+                        "id": "rsc-flap-bt",
+                        "name": "rsc-flap-bt",
                         "type": "flap",
                         "extent": 0.6,
-                        "foldedAngle": -93,
+                        "foldedAngle": -90,
                         "unfoldedAngle": 0,
-                        "animStart": 0.25,
+                        "animStart": 0.15,
                         "animEnd": 0.5,
                         "color": "#0b0c12",
                         "shapeTemplateId": "temp-sideflap",
@@ -3457,11 +3481,11 @@
                         "attachments": {}
                       },
                       "right": {
-                        "id": "rsc-flap-s2b",
-                        "name": "rsc-flap-s2b",
+                        "id": "rsc-flap-bb",
+                        "name": "rsc-flap-bb",
                         "type": "flap",
                         "extent": 0.6,
-                        "foldedAngle": -93,
+                        "foldedAngle": -90,
                         "unfoldedAngle": 0,
                         "animStart": 0.5,
                         "animEnd": 1,
@@ -3473,13 +3497,13 @@
                     }
                   },
                   "left": {
-                    "id": "rsc-flap-bt",
-                    "name": "rsc-flap-bt",
+                    "id": "rsc-flap-s1t",
+                    "name": "rsc-flap-s1t",
                     "type": "flap",
                     "extent": 0.6,
-                    "foldedAngle": -90,
+                    "foldedAngle": -93,
                     "unfoldedAngle": 0,
-                    "animStart": 0.15,
+                    "animStart": 0.25,
                     "animEnd": 0.5,
                     "color": "#0b0c12",
                     "shapeTemplateId": "temp-sideflap",
@@ -3487,11 +3511,11 @@
                     "attachments": {}
                   },
                   "right": {
-                    "id": "rsc-flap-bb",
-                    "name": "rsc-flap-bb",
+                    "id": "rsc-flap-s1b",
+                    "name": "rsc-flap-s1b",
                     "type": "flap",
                     "extent": 0.6,
-                    "foldedAngle": -90,
+                    "foldedAngle": -93,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
                     "animEnd": 1,
@@ -3501,40 +3525,18 @@
                     "attachments": {}
                   }
                 }
-              },
-              "left": {
-                "id": "rsc-flap-s1t",
-                "name": "rsc-flap-s1t",
-                "type": "flap",
-                "extent": 0.6,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "rsc-flap-s1b",
-                "name": "rsc-flap-s1b",
-                "type": "flap",
-                "extent": 0.6,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.5,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 2.4,
+        "rotation": [
+          90,
+          0,
+          0
+        ]
       },
       "category": "CARTON",
       "designElements": [
@@ -3601,19 +3603,6 @@
           "rotation": 270,
           "width": 716,
           "height": 476,
-          "finish": "spot-uv"
-        },
-        {
-          "id": "box-rsc-rsc-flap-ft-logo",
-          "type": "logo",
-          "src": "/logos/victorshell/victorshell-logo.svg",
-          "panelId": "rsc-flap-ft",
-          "x": 0,
-          "y": 0,
-          "scale": 1,
-          "rotation": 180,
-          "width": 187,
-          "height": 79,
           "finish": "spot-uv"
         }
       ],
@@ -3719,35 +3708,7 @@
             "animStart": 0.5,
             "animEnd": 1,
             "color": "#0b0c12",
-            "attachments": {
-              "top": {
-                "id": "re-inner-f",
-                "name": "re-inner-f",
-                "type": "panel",
-                "extent": 0.78,
-                "foldedAngle": -175,
-                "unfoldedAngle": 0,
-                "animStart": 0.5,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "attachments": {
-                  "top": {
-                    "id": "re-tuck-f",
-                    "name": "re-tuck-f",
-                    "type": "flap",
-                    "extent": 0.35,
-                    "foldedAngle": -90,
-                    "unfoldedAngle": 0,
-                    "animStart": 0.5,
-                    "animEnd": 1,
-                    "color": "#0b0c12",
-                    "shapeTemplateId": "temp-tuck",
-                    "flipped": false,
-                    "attachments": {}
-                  }
-                }
-              }
-            }
+            "attachments": {}
           },
           "left": {
             "id": "re-wall-l",
@@ -3926,62 +3887,44 @@
       "name": "Hexagon Box",
       "description": "Six-sided tube with fold-over flaps. A specialty shape for candles, jars and gift packaging.",
       "rootNode": {
-        "id": "hx-1",
-        "name": "hx-1",
-        "type": "panel",
-        "extent": 1.6,
-        "crossExtent": 0.9,
-        "rotation": [
-          0,
-          0,
-          0
-        ],
+        "id": "hx-flap-b1",
+        "name": "hx-flap-b1",
+        "type": "flap",
+        "extent": 0.7,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
+        "shapeTemplateId": "temp-sideflap",
+        "flipped": false,
         "attachments": {
-          "top": {
-            "id": "hx-flap-t1",
-            "name": "hx-flap-t1",
-            "type": "flap",
-            "extent": 0.7,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0,
-            "animEnd": 0.2,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-sideflap",
-            "flipped": false,
-            "attachments": {}
-          },
           "bottom": {
-            "id": "hx-flap-b1",
-            "name": "hx-flap-b1",
-            "type": "flap",
-            "extent": 0.7,
+            "id": "hx-1",
+            "name": "hx-1",
+            "type": "panel",
+            "extent": 1.6,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-sideflap",
-            "flipped": false,
-            "attachments": {}
-          },
-          "right": {
-            "id": "hx-2",
-            "name": "hx-2",
-            "type": "panel",
-            "extent": 0.9,
-            "foldedAngle": -60,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "hx-3",
-                "name": "hx-3",
+                "id": "hx-flap-t1",
+                "name": "hx-flap-t1",
+                "type": "flap",
+                "extent": 0.7,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0,
+                "animEnd": 0.2,
+                "color": "#0b0c12",
+                "shapeTemplateId": "temp-sideflap",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "hx-2",
+                "name": "hx-2",
                 "type": "panel",
                 "extent": 0.9,
                 "foldedAngle": -60,
@@ -3991,8 +3934,8 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "hx-4",
-                    "name": "hx-4",
+                    "id": "hx-3",
+                    "name": "hx-3",
                     "type": "panel",
                     "extent": 0.9,
                     "foldedAngle": -60,
@@ -4002,8 +3945,8 @@
                     "color": "#0b0c12",
                     "attachments": {
                       "top": {
-                        "id": "hx-5",
-                        "name": "hx-5",
+                        "id": "hx-4",
+                        "name": "hx-4",
                         "type": "panel",
                         "extent": 0.9,
                         "foldedAngle": -60,
@@ -4013,8 +3956,8 @@
                         "color": "#0b0c12",
                         "attachments": {
                           "top": {
-                            "id": "hx-6",
-                            "name": "hx-6",
+                            "id": "hx-5",
+                            "name": "hx-5",
                             "type": "panel",
                             "extent": 0.9,
                             "foldedAngle": -60,
@@ -4024,25 +3967,66 @@
                             "color": "#0b0c12",
                             "attachments": {
                               "top": {
-                                "id": "hx-gum",
-                                "name": "hx-gum",
-                                "type": "flap",
-                                "extent": 0.25,
-                                "foldedAngle": -63,
+                                "id": "hx-6",
+                                "name": "hx-6",
+                                "type": "panel",
+                                "extent": 0.9,
+                                "foldedAngle": -60,
                                 "unfoldedAngle": 0,
                                 "animStart": 0.5,
                                 "animEnd": 1,
                                 "color": "#0b0c12",
-                                "shapeTemplateId": "temp-gum",
-                                "flipped": false,
-                                "attachments": {}
+                                "attachments": {
+                                  "top": {
+                                    "id": "hx-gum",
+                                    "name": "hx-gum",
+                                    "type": "flap",
+                                    "extent": 0.25,
+                                    "foldedAngle": -63,
+                                    "unfoldedAngle": 0,
+                                    "animStart": 0.5,
+                                    "animEnd": 1,
+                                    "color": "#0b0c12",
+                                    "shapeTemplateId": "temp-gum",
+                                    "flipped": false,
+                                    "attachments": {}
+                                  },
+                                  "left": {
+                                    "id": "hx-flap-t6",
+                                    "name": "hx-flap-t6",
+                                    "type": "flap",
+                                    "extent": 0.7,
+                                    "foldedAngle": -93.5,
+                                    "unfoldedAngle": 0,
+                                    "animStart": 0.3,
+                                    "animEnd": 0.5,
+                                    "color": "#0b0c12",
+                                    "shapeTemplateId": "temp-sideflap",
+                                    "flipped": false,
+                                    "attachments": {}
+                                  },
+                                  "right": {
+                                    "id": "hx-flap-b6",
+                                    "name": "hx-flap-b6",
+                                    "type": "flap",
+                                    "extent": 0.7,
+                                    "foldedAngle": -93.5,
+                                    "unfoldedAngle": 0,
+                                    "animStart": 0.5,
+                                    "animEnd": 1,
+                                    "color": "#0b0c12",
+                                    "shapeTemplateId": "temp-sideflap",
+                                    "flipped": false,
+                                    "attachments": {}
+                                  }
+                                }
                               },
                               "left": {
-                                "id": "hx-flap-t6",
-                                "name": "hx-flap-t6",
+                                "id": "hx-flap-t5",
+                                "name": "hx-flap-t5",
                                 "type": "flap",
                                 "extent": 0.7,
-                                "foldedAngle": -93.5,
+                                "foldedAngle": -92,
                                 "unfoldedAngle": 0,
                                 "animStart": 0.3,
                                 "animEnd": 0.5,
@@ -4052,11 +4036,11 @@
                                 "attachments": {}
                               },
                               "right": {
-                                "id": "hx-flap-b6",
-                                "name": "hx-flap-b6",
+                                "id": "hx-flap-b5",
+                                "name": "hx-flap-b5",
                                 "type": "flap",
                                 "extent": 0.7,
-                                "foldedAngle": -93.5,
+                                "foldedAngle": -92,
                                 "unfoldedAngle": 0,
                                 "animStart": 0.5,
                                 "animEnd": 1,
@@ -4068,11 +4052,11 @@
                             }
                           },
                           "left": {
-                            "id": "hx-flap-t5",
-                            "name": "hx-flap-t5",
+                            "id": "hx-flap-t4",
+                            "name": "hx-flap-t4",
                             "type": "flap",
                             "extent": 0.7,
-                            "foldedAngle": -92,
+                            "foldedAngle": -95,
                             "unfoldedAngle": 0,
                             "animStart": 0.3,
                             "animEnd": 0.5,
@@ -4082,11 +4066,11 @@
                             "attachments": {}
                           },
                           "right": {
-                            "id": "hx-flap-b5",
-                            "name": "hx-flap-b5",
+                            "id": "hx-flap-b4",
+                            "name": "hx-flap-b4",
                             "type": "flap",
                             "extent": 0.7,
-                            "foldedAngle": -92,
+                            "foldedAngle": -95,
                             "unfoldedAngle": 0,
                             "animStart": 0.5,
                             "animEnd": 1,
@@ -4098,25 +4082,25 @@
                         }
                       },
                       "left": {
-                        "id": "hx-flap-t4",
-                        "name": "hx-flap-t4",
+                        "id": "hx-flap-t3",
+                        "name": "hx-flap-t3",
                         "type": "flap",
                         "extent": 0.7,
-                        "foldedAngle": -95,
+                        "foldedAngle": -93.5,
                         "unfoldedAngle": 0,
-                        "animStart": 0.3,
-                        "animEnd": 0.5,
+                        "animStart": 0.2,
+                        "animEnd": 0.4,
                         "color": "#0b0c12",
                         "shapeTemplateId": "temp-sideflap",
                         "flipped": false,
                         "attachments": {}
                       },
                       "right": {
-                        "id": "hx-flap-b4",
-                        "name": "hx-flap-b4",
+                        "id": "hx-flap-b3",
+                        "name": "hx-flap-b3",
                         "type": "flap",
                         "extent": 0.7,
-                        "foldedAngle": -95,
+                        "foldedAngle": -93.5,
                         "unfoldedAngle": 0,
                         "animStart": 0.5,
                         "animEnd": 1,
@@ -4128,25 +4112,25 @@
                     }
                   },
                   "left": {
-                    "id": "hx-flap-t3",
-                    "name": "hx-flap-t3",
+                    "id": "hx-flap-t2",
+                    "name": "hx-flap-t2",
                     "type": "flap",
                     "extent": 0.7,
-                    "foldedAngle": -93.5,
+                    "foldedAngle": -92,
                     "unfoldedAngle": 0,
-                    "animStart": 0.2,
-                    "animEnd": 0.4,
+                    "animStart": 0.1,
+                    "animEnd": 0.3,
                     "color": "#0b0c12",
                     "shapeTemplateId": "temp-sideflap",
                     "flipped": false,
                     "attachments": {}
                   },
                   "right": {
-                    "id": "hx-flap-b3",
-                    "name": "hx-flap-b3",
+                    "id": "hx-flap-b2",
+                    "name": "hx-flap-b2",
                     "type": "flap",
                     "extent": 0.7,
-                    "foldedAngle": -93.5,
+                    "foldedAngle": -92,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
                     "animEnd": 1,
@@ -4156,40 +4140,18 @@
                     "attachments": {}
                   }
                 }
-              },
-              "left": {
-                "id": "hx-flap-t2",
-                "name": "hx-flap-t2",
-                "type": "flap",
-                "extent": 0.7,
-                "foldedAngle": -92,
-                "unfoldedAngle": 0,
-                "animStart": 0.1,
-                "animEnd": 0.3,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "hx-flap-b2",
-                "name": "hx-flap-b2",
-                "type": "flap",
-                "extent": 0.7,
-                "foldedAngle": -92,
-                "unfoldedAngle": 0,
-                "animStart": 0.5,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 0.9,
+        "rotation": [
+          90,
+          0,
+          180
+        ]
       },
       "category": "SPECIALTY",
       "designElements": [
@@ -4341,43 +4303,6 @@
             "unfoldedAngle": 0,
             "color": "#0b0c12",
             "attachments": {
-              "top": {
-                "id": "hg-top",
-                "name": "hg-top",
-                "type": "panel",
-                "extent": 0.6,
-                "foldedAngle": -90,
-                "unfoldedAngle": 0,
-                "animStart": 0.15,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "attachments": {
-                  "top": {
-                    "id": "hg-hang-tab",
-                    "name": "hg-hang-tab",
-                    "type": "flap",
-                    "extent": 0.7,
-                    "foldedAngle": 90,
-                    "unfoldedAngle": 0,
-                    "animStart": 0,
-                    "animEnd": 0.25,
-                    "color": "#0b0c12",
-                    "shapeTemplateId": "temp-rounded",
-                    "flipped": false,
-                    "attachments": {},
-                    "holes": [
-                      {
-                        "id": "hg-hole",
-                        "type": "euro-hole",
-                        "x": 0,
-                        "y": 0.1,
-                        "width": 0.5,
-                        "height": 0.25
-                      }
-                    ]
-                  }
-                }
-              },
               "left": {
                 "id": "hg-left",
                 "name": "hg-left",
@@ -4454,6 +4379,43 @@
                         "shapeTemplateId": "temp-gum",
                         "flipped": false,
                         "attachments": {}
+                      },
+                      "left": {
+                        "id": "hg-top",
+                        "name": "hg-top",
+                        "type": "panel",
+                        "extent": 0.6,
+                        "foldedAngle": -90,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.15,
+                        "animEnd": 0.5,
+                        "color": "#0b0c12",
+                        "attachments": {
+                          "top": {
+                            "id": "hg-hang-tab",
+                            "name": "hg-hang-tab",
+                            "type": "flap",
+                            "extent": 0.7,
+                            "foldedAngle": 90,
+                            "unfoldedAngle": 0,
+                            "animStart": 0,
+                            "animEnd": 0.25,
+                            "color": "#0b0c12",
+                            "shapeTemplateId": "temp-rounded",
+                            "flipped": false,
+                            "attachments": {},
+                            "holes": [
+                              {
+                                "id": "hg-hole",
+                                "type": "euro-hole",
+                                "x": 0,
+                                "y": 0.1,
+                                "width": 0.5,
+                                "height": 0.25
+                              }
+                            ]
+                          }
+                        }
                       }
                     }
                   },
@@ -4861,7 +4823,7 @@
                 "id": "mg-lid",
                 "name": "mg-lid",
                 "type": "panel",
-                "extent": 1.8,
+                "extent": 1.81,
                 "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.15,
@@ -4894,30 +4856,6 @@
                         "attachments": {}
                       }
                     }
-                  },
-                  "left": {
-                    "id": "mg-lid-wall-l",
-                    "name": "mg-lid-wall-l",
-                    "type": "panel",
-                    "extent": 0.8,
-                    "foldedAngle": -88.5,
-                    "unfoldedAngle": 0,
-                    "animStart": 0.25,
-                    "animEnd": 0.5,
-                    "color": "#0b0c12",
-                    "attachments": {}
-                  },
-                  "right": {
-                    "id": "mg-lid-wall-r",
-                    "name": "mg-lid-wall-r",
-                    "type": "panel",
-                    "extent": 0.8,
-                    "foldedAngle": -88.5,
-                    "unfoldedAngle": 0,
-                    "animStart": 0.25,
-                    "animEnd": 0.5,
-                    "color": "#0b0c12",
-                    "attachments": {}
                   }
                 }
               }
@@ -5054,62 +4992,44 @@
       "name": "Triangular Prism Box",
       "description": "Three-sided tube with triangular end flaps. A specialty shape for chocolates, gifts and promo packs.",
       "rootNode": {
-        "id": "tr-1",
-        "name": "tr-1",
-        "type": "panel",
-        "extent": 1.8,
-        "crossExtent": 1.2,
-        "rotation": [
-          0,
-          0,
-          0
-        ],
+        "id": "tr-flap-b1",
+        "name": "tr-flap-b1",
+        "type": "flap",
+        "extent": 1.04,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
+        "shapeTemplateId": "temp-triangle",
+        "flipped": false,
         "attachments": {
-          "top": {
-            "id": "tr-flap-t1",
-            "name": "tr-flap-t1",
-            "type": "flap",
-            "extent": 0.6,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.15,
-            "animEnd": 0.5,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-triangle",
-            "flipped": false,
-            "attachments": {}
-          },
           "bottom": {
-            "id": "tr-flap-b1",
-            "name": "tr-flap-b1",
-            "type": "flap",
-            "extent": 0.6,
+            "id": "tr-1",
+            "name": "tr-1",
+            "type": "panel",
+            "extent": 1.8,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "shapeTemplateId": "temp-triangle",
-            "flipped": false,
-            "attachments": {}
-          },
-          "right": {
-            "id": "tr-2",
-            "name": "tr-2",
-            "type": "panel",
-            "extent": 1.2,
-            "foldedAngle": -120,
-            "unfoldedAngle": 0,
-            "animStart": 0.5,
-            "animEnd": 1,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "tr-3",
-                "name": "tr-3",
+                "id": "tr-flap-t1",
+                "name": "tr-flap-t1",
+                "type": "flap",
+                "extent": 1.04,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.15,
+                "animEnd": 0.5,
+                "color": "#0b0c12",
+                "shapeTemplateId": "temp-triangle",
+                "flipped": false,
+                "attachments": {}
+              },
+              "right": {
+                "id": "tr-2",
+                "name": "tr-2",
                 "type": "panel",
                 "extent": 1.2,
                 "foldedAngle": -120,
@@ -5119,26 +5039,45 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "tr-gum",
-                    "name": "tr-gum",
-                    "type": "flap",
-                    "extent": 0.25,
-                    "foldedAngle": -123,
+                    "id": "tr-3",
+                    "name": "tr-3",
+                    "type": "panel",
+                    "extent": 1.2,
+                    "foldedAngle": -120,
                     "unfoldedAngle": 0,
                     "animStart": 0.5,
                     "animEnd": 1,
                     "color": "#0b0c12",
-                    "shapeTemplateId": "temp-gum",
-                    "flipped": false,
-                    "attachments": {}
+                    "attachments": {
+                      "top": {
+                        "id": "tr-gum",
+                        "name": "tr-gum",
+                        "type": "flap",
+                        "extent": 0.25,
+                        "foldedAngle": -123,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.5,
+                        "animEnd": 1,
+                        "color": "#0b0c12",
+                        "shapeTemplateId": "temp-gum",
+                        "flipped": false,
+                        "attachments": {}
+                      }
+                    }
                   }
                 }
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 1.2,
+        "rotation": [
+          90,
+          0,
+          60
+        ]
       },
       "category": "SPECIALTY",
       "designElements": [
