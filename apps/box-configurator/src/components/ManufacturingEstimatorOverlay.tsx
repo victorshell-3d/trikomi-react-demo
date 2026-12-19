@@ -23,18 +23,20 @@ export const ManufacturingEstimatorOverlay = observer(() => {
     <div
       style={{
         position: 'absolute',
-        bottom: '16px',
+        bottom: '76px',
         right: '16px',
-        width: '276px',
-        background: 'rgba(26, 29, 36, 0.88)',
-        backdropFilter: 'blur(8px)',
-        border: '1px solid var(--color-border)',
-        borderRadius: '12px',
-        padding: '12px',
-        boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)',
+        width: '280px',
+        background: 'rgba(15, 17, 36, 0.84)',
+        backdropFilter: 'blur(22px)',
+        WebkitBackdropFilter: 'blur(22px)',
+        border: '1px solid rgba(255, 255, 255, 0.09)',
+        borderRadius: '18px',
+        padding: '15px 16px',
+        boxShadow: '0 20px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08)',
         zIndex: 5,
         color: '#e2e8f0',
         pointerEvents: 'auto',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
       <div

@@ -275,6 +275,31 @@ export const ShapeEditorModal = observer(() => {
             )}
           </div>
         )}
+
+        <div style={{ marginTop: 'auto', paddingTop: '8px', borderTop: '1px solid #2d3748', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <button
+            onClick={() => {
+              const isCustom = configStore.isCustomShape(template.id);
+              const defaultName = isCustom ? template.name : `${template.name} Copy`;
+              const name = window.prompt(isCustom ? 'Update custom shape name:' : 'Save as custom shape name:', defaultName);
+              if (!name) return;
+              configStore.saveCustomShape(name, template.path, isCustom ? template.id : undefined);
+            }}
+            style={{
+              width: '100%',
+              padding: '6px 8px',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              borderRadius: '6px',
+              border: '1px solid #6366f1',
+              backgroundColor: 'rgba(99, 102, 241, 0.2)',
+              color: '#c7d2fe',
+              cursor: 'pointer',
+            }}
+          >
+            {configStore.isCustomShape(template.id) ? 'Update Saved Shape' : 'Save Custom Shape'}
+          </button>
+        </div>
       </div>
     </div>
   );

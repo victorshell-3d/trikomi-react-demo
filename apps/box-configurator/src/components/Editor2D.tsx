@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { reaction } from 'mobx';
+import { reaction, runInAction } from 'mobx';
 import {
   DESIGN_SCALE,
   getPatternCanvasCached,
@@ -333,6 +333,37 @@ export const Editor2D = observer(() => {
           });
           console.log(`[Perf] Editor2D.renderTextureAtlas: ${(performance.now() - t0).toFixed(2)}ms (${b.width.toFixed(0)}x${b.height.toFixed(0)})`);
           configStore.setTextureCanvas(atlas);
+        }
+        const assemblies = configStore.assemblies;
+        if (assemblies && assemblies.length > 1) {
+          const activeId = configStore.activeAssemblyId;
+          runInAction(() => {
+            const origRoot = configStore.rootNode;
+            const origElements = configStore.designElements;
+            try {
+              for (const asm of assemblies) {
+                if (asm.id === activeId) continue;
+                configStore.rootNode = asm.rootNode;
+                configStore.designElements = configStore.assemblyDesignElements[asm.id] || [];
+                const ab = configStore.layoutBounds;
+                if (ab.width > 0 && ab.height > 0) {
+                  const aOvs = buildOverlays(null, false);
+                  const aAtlas = renderTextureAtlas({
+                    width: ab.width,
+                    height: ab.height,
+                    shapes: buildDielineData(false).shapes,
+                    overlays: aOvs,
+                    backgroundColor: '#1a1d24',
+                    onImageLoad: scheduleTextureAtlas,
+                  });
+                  configStore.setAssemblyTextureCanvas(asm.id, aAtlas);
+                }
+              }
+            } finally {
+              configStore.rootNode = origRoot;
+              configStore.designElements = origElements;
+            }
+          });
         }
       }, 120);
     };

@@ -116,6 +116,7 @@ const ThreeCanvasToolbar = observer(({
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
+
       {/* Recenter Camera Button */}
       <button
         onClick={handleRecenterCamera}
@@ -143,6 +144,7 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
 
       {/* Toggle Grid Button */}
       <button
@@ -289,6 +291,202 @@ const ThreeCanvasToolbar = observer(({
           <line x1="12" y1="17" x2="12" y2="21" />
         </svg>
       </button>
+
+      {/* Vertical Divider */}
+      <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
+      {/* Undo / Redo */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <button
+          onClick={() => configStore.undo()}
+          disabled={!configStore.canUndo}
+          title="Undo (Ctrl+Z)"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: configStore.canUndo ? 'var(--color-text)' : 'var(--color-text-muted)',
+            opacity: configStore.canUndo ? 1 : 0.4,
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: configStore.canUndo ? 'pointer' : 'not-allowed',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 14 4 9 9 4" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+          </svg>
+        </button>
+        <button
+          onClick={() => configStore.redo()}
+          disabled={!configStore.canRedo}
+          title="Redo (Ctrl+Y)"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: configStore.canRedo ? 'var(--color-text)' : 'var(--color-text-muted)',
+            opacity: configStore.canRedo ? 1 : 0.4,
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: configStore.canRedo ? 'pointer' : 'not-allowed',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 14 20 9 15 4" />
+            <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Clone Preset / Update Custom Preset */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        {configStore.isCustomPreset(configStore.activeBoxTemplateId) && (
+          <button
+            onClick={() => {
+              const active = configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId);
+              if (!active) return;
+              const name = window.prompt('Update custom preset name:', active.name);
+              if (!name) return;
+              const saved = configStore.saveCustomPreset(name, active.id);
+              const url = new URL(window.location.href);
+              url.searchParams.set('template', saved.id);
+              window.history.replaceState({}, '', url.toString());
+            }}
+            title="Update Custom Preset"
+            style={{
+              background: 'rgba(16, 185, 129, 0.15)',
+              border: '1px solid #10b981',
+              color: '#a7f3d0',
+              padding: '5px 8px',
+              borderRadius: '999px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '11px',
+              fontWeight: 500,
+              outline: 'none'
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Update
+          </button>
+        )}
+        <button
+          onClick={() => {
+            const active = configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId);
+            const defaultName = active ? `${active.name} (Copy)` : 'Custom Box Preset';
+            const name = window.prompt('Clone preset as:', defaultName);
+            if (!name) return;
+            const saved = configStore.saveCustomPreset(name);
+            const url = new URL(window.location.href);
+            url.searchParams.set('template', saved.id);
+            window.history.replaceState({}, '', url.toString());
+          }}
+          title="Clone Preset as New Custom Preset"
+          style={{
+            background: 'rgba(99, 102, 241, 0.15)',
+            border: '1px solid #6366f1',
+            color: '#c7d2fe',
+            padding: '5px 8px',
+            borderRadius: '999px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            fontSize: '11px',
+            fontWeight: 500,
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Clone
+        </button>
+      </div>
+
+      {/* Vertical Divider */}
+      <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
+      {/* Switch Box Templates (Prev / Next) */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <button
+          onClick={() => {
+            const list = configStore.boxTemplates;
+            if (!list.length) return;
+            const idx = list.findIndex((t) => t.id === configStore.activeBoxTemplateId);
+            const prevIdx = (idx - 1 + list.length) % list.length;
+            const prevId = list[prevIdx].id;
+            configStore.loadBoxTemplate(prevId);
+            const url = new URL(window.location.href);
+            url.searchParams.set('template', prevId);
+            window.history.replaceState({}, '', url.toString());
+          }}
+          title="Previous Box Template"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: 'var(--color-text-muted)',
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', minWidth: '34px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+          {Math.max(1, configStore.boxTemplates.findIndex((t) => t.id === configStore.activeBoxTemplateId) + 1)}/{configStore.boxTemplates.length}
+        </span>
+        <button
+          onClick={() => {
+            const list = configStore.boxTemplates;
+            if (!list.length) return;
+            const idx = list.findIndex((t) => t.id === configStore.activeBoxTemplateId);
+            const nextIdx = (idx + 1) % list.length;
+            const nextId = list[nextIdx].id;
+            configStore.loadBoxTemplate(nextId);
+            const url = new URL(window.location.href);
+            url.searchParams.set('template', nextId);
+            window.history.replaceState({}, '', url.toString());
+          }}
+          title="Next Box Template"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: 'var(--color-text-muted)',
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
 
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
