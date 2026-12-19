@@ -546,7 +546,6 @@
         <a class="nav-link" href="#app-viewer"><span class="nav-dot"></span>3D Viewer</a>
         <a class="nav-link" href="#app-sportswear"><span class="nav-dot"></span>Sportswear</a>
         <a class="nav-link" href="#app-eyewear"><span class="nav-dot"></span>Eyewear Tryon</a>
-        <a class="nav-link" href="#app-face"><span class="nav-dot"></span>Face Mocap</a>
         <a class="nav-link" href="#app-jewelry"><span class="nav-dot"></span>Jewelry</a>
         <a class="nav-link" href="#app-box"><span class="nav-dot"></span>Box Configurator</a>
         <a class="nav-link" href="#app-360tour"><span class="nav-dot"></span>360 Virtual Tour</a>
@@ -615,9 +614,6 @@ pnpm dev</code></pre>
           <li style="margin-bottom: 8px;"><img src="../logos/eyewear.png" alt="logo"
               style="height: 1.2em; vertical-align: middle; margin-right: 8px;"><code>/apps/eyewear-tryon/</code> —
             Eyewear Try-on</li>
-          <li style="margin-bottom: 8px;"><img src="../logos/facemocap.png" alt="logo"
-              style="height: 1.2em; vertical-align: middle; margin-right: 8px;"><code>/apps/face-mocap/</code> — Face
-            Motion Capture</li>
           <li style="margin-bottom: 8px;"><img src="../logos/jewel.png" alt="logo"
               style="height: 1.2em; vertical-align: middle; margin-right: 8px;"><code>/apps/jewelry-configurator/</code>
             — Jewelry Configurator</li>
@@ -656,7 +652,6 @@ pnpm serve
             workspace)</span>
           │ ├── <span class="dir">box-configurator/</span>
           │ ├── <span class="dir">eyewear-tryon/</span>
-          │ ├── <span class="dir">face-mocap/</span>
           │ ├── <span class="dir">jewelry-configurator/</span>
           │ ├── <span class="dir">sportswear-configurator/</span>
           │ └── <span class="dir">viewer/</span>
@@ -1117,22 +1112,6 @@ viewerStore.<span class="fn">setActiveModelName</span>(<span class="str">'My Mod
         </ul>
       </section>
 
-      <section id="app-face" class="section">
-        <h3><img src="../logos/facemocap.png" alt="logo"
-            style="height: 1.2em; vertical-align: middle; margin-right: 8px;">Face Motion Capture
-          (<code>apps/face-mocap</code>)</h3>
-        <span class="card-tag tag-app" style="margin-bottom: 0.75rem; display: inline-block;">Unreal/Unity
-          LiveLink</span>
-        <p>
-          Full-face motion capture streaming blend shapes to Unreal Engine or Unity via a WebSocket LiveLink protocol.
-          Tracks 52 ARKit-compatible blend shapes. Supports raccoon and glasses avatar modes for local preview.
-          Blend shapes are displayed in real time in the UI panel.
-        </p>
-        <h4>LiveLink</h4>
-        <p>Enter your Unreal/Unity LiveLink server address (e.g. <code>192.168.1.100:11111</code>) in the panel
-          and click Connect. Blend shape data is streamed over WebSocket.</p>
-      </section>
-
       <section id="app-jewelry" class="section">
         <h3><img src="../logos/jewel.png" alt="logo"
             style="height: 1.2em; vertical-align: middle; margin-right: 8px;">Jewelry Configurator
@@ -1228,7 +1207,6 @@ viewerStore.<span class="fn">setActiveModelName</span>(<span class="str">'My Mod
           │ └── <span class="file">index.html</span> <span class="note">← App entry (references ../assets/)</span>
           ├── <span class="dir">sportswear-configurator/</span>
           ├── <span class="dir">eyewear-tryon/</span>
-          ├── <span class="dir">face-mocap/</span>
           ├── <span class="dir">jewelry-configurator/</span>
           ├── <span class="dir">box-configurator/</span>
           ├── <span class="dir">360tour/</span>

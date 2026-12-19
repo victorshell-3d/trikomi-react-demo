@@ -21,12 +21,11 @@ The purpose of this public demonstration suite is to provide software architects
 
 ## 📦 Monorepo Application Architecture
 
-This workspace is organized as a unified `pnpm` monorepo containing 8 production-grade applications:
+This workspace is organized as a unified `pnpm` monorepo containing 7 production-grade applications:
 
 | Application | Description | Technology Stack |
 | :--- | :--- | :--- |
 | **[`apps/sportswear-configurator`](https://victorshell-3d.github.io/trikomi-react-demo/sportswear-configurator/index.html)** | Interactive 3D athletic apparel customizer with real-time vector logo positioning, text projection, dynamic color swatches, and fabric texture compositing. | React, MobX, `@trikomi/core/sportswear` |
-| **[`apps/face-mocap`](https://victorshell-3d.github.io/trikomi-react-demo/face-mocap/index.html)** | Real-time browser-based webcam facial tracking and AR accessory overlay engine powered by MediaPipe. Features aspect-ratio matching and unmirrored UI text overlays. | React, MediaPipe, `@trikomi/core/face-mocap` |
 | **[`apps/jewelry-configurator`](https://victorshell-3d.github.io/trikomi-react-demo/jewelry-configurator/index.html)** | Luxury e-commerce Studio for diamond rings featuring ray-traced internal refraction, dispersion shaders, gemstone finishes, and real-time PDP price calculation. | React, `@trikomi/core/jewelry` |
 | **[`apps/box-configurator`](https://victorshell-3d.github.io/trikomi-react-demo/box-configurator/index.html)** | Interactive 3D packaging and die-cut box configurator with dynamic dimension controls, folding animations, and custom print export. | React, Konva 2D, `@trikomi/core/box` |
 | **[`apps/360tour`](https://victorshell-3d.github.io/trikomi-react-demo/360tour/index.html)** | Virtual tour creator and interactive panorama viewer supporting hot-spot navigation, floor plans, and spatial audio. | React, `@trikomi/core/tour` |
@@ -45,7 +44,6 @@ trikomi-demo/
 │   ├── 8theye/                  # 8thWall WebAR eyewear try-on app
 │   ├── box-configurator/        # 3D packaging and die-cut configurator
 │   ├── eyewear-tryon/           # Named eyewear preview and try-on studio
-│   ├── face-mocap/              # Real-time AR webcam facial tracking
 │   ├── jewelry-configurator/    # Luxury ring & diamond dispersion studio
 │   ├── sportswear-configurator/ # 3D sportswear customizer & logo placement
 │   └── viewer/                  # Multi-model 3D inspection studio
