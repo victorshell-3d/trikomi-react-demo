@@ -5296,104 +5296,112 @@
       "name": "Window Box",
       "description": "Tuck box with a rectangular window cut in the front panel so the product shows through. Used for food, toys and cosmetics.",
       "rootNode": {
-        "id": "wb-back",
-        "name": "wb-back",
+        "id": "wb-bottom",
+        "name": "wb-bottom",
         "type": "panel",
-        "extent": 2,
-        "crossExtent": 1.5,
-        "rotation": [
-          0,
-          0,
-          0
-        ],
+        "extent": 1,
         "foldedAngle": 0,
         "unfoldedAngle": 0,
+        "animStart": 0.5,
+        "animEnd": 1,
         "color": "#0b0c12",
         "attachments": {
           "top": {
-            "id": "wb-top",
-            "name": "wb-top",
+            "id": "wb-tuck-b",
+            "name": "wb-tuck-b",
+            "type": "flap",
+            "extent": 0.5,
+            "foldedAngle": -93,
+            "unfoldedAngle": 0,
+            "animStart": 0.5,
+            "animEnd": 0.64,
+            "color": "#0b0c12",
+            "shapeTemplateId": "temp-tuck",
+            "flipped": false,
+            "attachments": {}
+          },
+          "bottom": {
+            "id": "wb-back",
+            "name": "wb-back",
             "type": "panel",
-            "extent": 1,
+            "extent": 2,
             "foldedAngle": -90,
             "unfoldedAngle": 0,
-            "animStart": 0.15,
-            "animEnd": 0.5,
             "color": "#0b0c12",
             "attachments": {
               "top": {
-                "id": "wb-tuck-t",
-                "name": "wb-tuck-t",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
+                "id": "wb-top",
+                "name": "wb-top",
+                "type": "panel",
+                "extent": 1,
+                "foldedAngle": -90,
                 "unfoldedAngle": 0,
-                "animStart": 0,
-                "animEnd": 0.25,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-tuck",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "left": {
-            "id": "wb-left",
-            "name": "wb-left",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.74,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
-              "left": {
-                "id": "wb-flap-bl",
-                "name": "wb-flap-bl",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.76,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "wb-flap-tl",
-                "name": "wb-flap-tl",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
+                "animStart": 0.15,
                 "animEnd": 0.5,
                 "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              }
-            }
-          },
-          "right": {
-            "id": "wb-right",
-            "name": "wb-right",
-            "type": "panel",
-            "extent": 1,
-            "foldedAngle": -90,
-            "unfoldedAngle": 0,
-            "animStart": 0.74,
-            "animEnd": 1,
-            "color": "#0b0c12",
-            "attachments": {
-              "top": {
-                "id": "wb-front",
-                "name": "wb-front",
+                "attachments": {
+                  "top": {
+                    "id": "wb-tuck-t",
+                    "name": "wb-tuck-t",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0,
+                    "animEnd": 0.25,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-tuck",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              },
+              "left": {
+                "id": "wb-left",
+                "name": "wb-left",
                 "type": "panel",
-                "extent": 1.5,
+                "extent": 1,
+                "foldedAngle": -90,
+                "unfoldedAngle": 0,
+                "animStart": 0.74,
+                "animEnd": 1,
+                "color": "#0b0c12",
+                "attachments": {
+                  "left": {
+                    "id": "wb-flap-bl",
+                    "name": "wb-flap-bl",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.76,
+                    "animEnd": 1,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  },
+                  "right": {
+                    "id": "wb-flap-tl",
+                    "name": "wb-flap-tl",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
+                  }
+                }
+              },
+              "right": {
+                "id": "wb-right",
+                "name": "wb-right",
+                "type": "panel",
+                "extent": 1,
                 "foldedAngle": -90,
                 "unfoldedAngle": 0,
                 "animStart": 0.74,
@@ -5401,92 +5409,84 @@
                 "color": "#0b0c12",
                 "attachments": {
                   "top": {
-                    "id": "wb-gum",
-                    "name": "wb-gum",
-                    "type": "flap",
-                    "extent": 0.3,
-                    "foldedAngle": -93,
+                    "id": "wb-front",
+                    "name": "wb-front",
+                    "type": "panel",
+                    "extent": 1.5,
+                    "foldedAngle": -90,
                     "unfoldedAngle": 0,
                     "animStart": 0.74,
                     "animEnd": 1,
                     "color": "#0b0c12",
-                    "shapeTemplateId": "temp-gum",
+                    "attachments": {
+                      "top": {
+                        "id": "wb-gum",
+                        "name": "wb-gum",
+                        "type": "flap",
+                        "extent": 0.3,
+                        "foldedAngle": -93,
+                        "unfoldedAngle": 0,
+                        "animStart": 0.74,
+                        "animEnd": 1,
+                        "color": "#0b0c12",
+                        "shapeTemplateId": "temp-gum",
+                        "flipped": false,
+                        "attachments": {}
+                      }
+                    },
+                    "holes": [
+                      {
+                        "id": "wb-window",
+                        "type": "rectangle",
+                        "x": 0,
+                        "y": 0,
+                        "width": 0.9,
+                        "height": 0.9,
+                        "radius": 0.08
+                      }
+                    ]
+                  },
+                  "left": {
+                    "id": "wb-flap-tr",
+                    "name": "wb-flap-tr",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
+                    "unfoldedAngle": 0,
+                    "animStart": 0.25,
+                    "animEnd": 0.5,
+                    "color": "#0b0c12",
+                    "shapeTemplateId": "temp-sideflap",
                     "flipped": false,
                     "attachments": {}
                   },
                   "right": {
-                    "id": "wb-bottom",
-                    "name": "wb-bottom",
-                    "type": "panel",
-                    "extent": 1,
-                    "foldedAngle": -90,
+                    "id": "wb-flap-br",
+                    "name": "wb-flap-br",
+                    "type": "flap",
+                    "extent": 0.5,
+                    "foldedAngle": -93,
                     "unfoldedAngle": 0,
-                    "animStart": 0.56,
-                    "animEnd": 0.74,
+                    "animStart": 0.76,
+                    "animEnd": 1,
                     "color": "#0b0c12",
-                    "attachments": {
-                      "top": {
-                        "id": "wb-tuck-b",
-                        "name": "wb-tuck-b",
-                        "type": "flap",
-                        "extent": 0.5,
-                        "foldedAngle": -93,
-                        "unfoldedAngle": 0,
-                        "animStart": 0.5,
-                        "animEnd": 0.64,
-                        "color": "#0b0c12",
-                        "shapeTemplateId": "temp-tuck",
-                        "flipped": false,
-                        "attachments": {}
-                      }
-                    }
+                    "shapeTemplateId": "temp-sideflap",
+                    "flipped": false,
+                    "attachments": {}
                   }
-                },
-                "holes": [
-                  {
-                    "id": "wb-window",
-                    "type": "rectangle",
-                    "x": 0,
-                    "y": 0,
-                    "width": 0.9,
-                    "height": 0.9,
-                    "radius": 0.08
-                  }
-                ]
-              },
-              "left": {
-                "id": "wb-flap-tr",
-                "name": "wb-flap-tr",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.25,
-                "animEnd": 0.5,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
-              },
-              "right": {
-                "id": "wb-flap-br",
-                "name": "wb-flap-br",
-                "type": "flap",
-                "extent": 0.5,
-                "foldedAngle": -93,
-                "unfoldedAngle": 0,
-                "animStart": 0.76,
-                "animEnd": 1,
-                "color": "#0b0c12",
-                "shapeTemplateId": "temp-sideflap",
-                "flipped": false,
-                "attachments": {}
+                }
               }
-            }
+            },
+            "animStart": 0.5,
+            "animEnd": 1
           }
         },
-        "animStart": 0.5,
-        "animEnd": 1
+        "crossExtent": 1.5,
+        "rotation": [
+          90,
+          0,
+          180
+        ]
       },
       "category": "RETAIL DISPLAY",
       "designElements": [
