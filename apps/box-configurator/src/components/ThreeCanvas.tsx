@@ -116,6 +116,7 @@ const ThreeCanvasToolbar = observer(({
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
+
       {/* Recenter Camera Button */}
       <button
         onClick={handleRecenterCamera}
@@ -143,6 +144,7 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
 
       {/* Toggle Grid Button */}
       <button
@@ -289,6 +291,76 @@ const ThreeCanvasToolbar = observer(({
           <line x1="12" y1="17" x2="12" y2="21" />
         </svg>
       </button>
+
+      {/* Vertical Divider */}
+      <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
+
+      {/* Switch Box Templates (Prev / Next) */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <button
+          onClick={() => {
+            const list = configStore.boxTemplates;
+            if (!list.length) return;
+            const idx = list.findIndex((t) => t.id === configStore.activeBoxTemplateId);
+            const prevIdx = (idx - 1 + list.length) % list.length;
+            const prevId = list[prevIdx].id;
+            configStore.loadBoxTemplate(prevId);
+            const url = new URL(window.location.href);
+            url.searchParams.set('template', prevId);
+            window.history.replaceState({}, '', url.toString());
+          }}
+          title="Previous Box Template"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: 'var(--color-text-muted)',
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', minWidth: '34px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+          {Math.max(1, configStore.boxTemplates.findIndex((t) => t.id === configStore.activeBoxTemplateId) + 1)}/{configStore.boxTemplates.length}
+        </span>
+        <button
+          onClick={() => {
+            const list = configStore.boxTemplates;
+            if (!list.length) return;
+            const idx = list.findIndex((t) => t.id === configStore.activeBoxTemplateId);
+            const nextIdx = (idx + 1) % list.length;
+            const nextId = list[nextIdx].id;
+            configStore.loadBoxTemplate(nextId);
+            const url = new URL(window.location.href);
+            url.searchParams.set('template', nextId);
+            window.history.replaceState({}, '', url.toString());
+          }}
+          title="Next Box Template"
+          style={{
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: 'var(--color-text-muted)',
+            padding: '5px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none'
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
 
       {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
