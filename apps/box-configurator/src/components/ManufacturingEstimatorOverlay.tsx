@@ -23,7 +23,7 @@ export const ManufacturingEstimatorOverlay = observer(() => {
     <div
       style={{
         position: 'absolute',
-        bottom: '16px',
+        bottom: '76px',
         right: '16px',
         width: '276px',
         background: 'rgba(26, 29, 36, 0.88)',
