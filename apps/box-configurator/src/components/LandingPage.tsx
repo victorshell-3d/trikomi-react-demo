@@ -5,113 +5,317 @@ import { uiStore } from '../store/uiStore';
 export const LandingPage = observer(() => {
   if (!uiStore.landingPageOpen) return null;
 
+  const openTemplate = (tplId: string) => {
+    configStore.loadBoxTemplate(tplId);
+    uiStore.setLandingPageOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.set('template', tplId);
+    window.history.replaceState(null, '', url.toString());
+  };
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const firstId = configStore.boxTemplates[0]?.id ?? 'box-tuck-end';
+  const heroBg = `${import.meta.env.BASE_URL}images/hero-bg.webp`;
+  const stepsImg = `${import.meta.env.BASE_URL}images/how-it-works-box.jpg`;
+
   return (
-    <div className="landing-page">
-      <div className="landing-header">
-        <div className="landing-logo-badge">
-          <img
-            src={`${import.meta.env.BASE_URL}logos/box.png`}
-            style={{ height: '30px', width: 'auto', objectFit: 'contain' }}
-            alt="Trikomi Studio"
-          />
-        </div>
-        <div className="landing-eyebrow">
-          <span
-            style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              background: '#22d3ee',
-              boxShadow: '0 0 8px #22d3ee',
+    <div className="landing-page bs-page-wrapper">
+      <div className="bs-hero-backdrop">
+        <div
+          className="bs-hero-bg-layer"
+          style={{ backgroundImage: `url(${heroBg})` }}
+        />
+        <div className="bs-hero-bg-vignette" />
+      {/* Top Navigation */}
+      <header className="bs-container">
+        <nav className="bs-navbar">
+          <a
+            href="#templates"
+            className="bs-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('templates');
             }}
-          />
-          Trikomi Packaging Studio · {configStore.boxTemplates.length} Presets
-        </div>
-        <h1>Select Your Box Template</h1>
-        <p>
-          Choose a pre-engineered structural dieline to customize in real-time 2D &amp; 3D,
-          or start from a blank custom setup.
-        </p>
-      </div>
-      <div className="landing-grid">
-        {configStore.boxTemplates.map((tpl, idx) => {
-          let category = tpl.category || 'TUCK END';
-          let svgIcon = (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
+          >
+            <span className="bs-brand-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            <span>Box Studio</span>
+          </a>
+
+          <ul className="bs-nav-links">
+            <li>
+              <a
+                href="#templates"
+                className="bs-nav-link active"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('templates');
+                }}
+              >
+                Templates
+              </a>
+            </li>
+            <li>
+              <a
+                href="#features"
+                className="bs-nav-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('features');
+                }}
+              >
+                Features
+              </a>
+            </li>
+            <li>
+              <a
+                href="#how-it-works"
+                className="bs-nav-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('how-it-works');
+                }}
+              >
+                How It Works
+              </a>
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            className="bs-btn-primary"
+            onClick={() => openTemplate(firstId)}
+          >
+            Start Designing
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
             </svg>
-          );
+          </button>
+        </nav>
+      </header>
 
-          if (tpl.id === 'box-open-tray') {
-            category = 'OPEN TRAY';
-            svgIcon = (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 12L2 12M22 12L18 20H6L2 12M22 12V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v6" />
-              </svg>
-            );
-          } else if (tpl.id === 'box-mailer') {
-            category = 'MAILER BOX';
-            svgIcon = (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 8V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" />
-                <path d="M21 8l-9 6-9-6" />
-                <path d="M2 8V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4" />
-              </svg>
-            );
-          } else if (tpl.id === 'box-custom') {
-            category = 'CUSTOM SETUP';
-            svgIcon = (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
-            );
-          }
-
-          return (
-            <div
-              key={tpl.id}
-              className="landing-card"
-              onClick={() => {
-                configStore.loadBoxTemplate(tpl.id);
-                uiStore.setLandingPageOpen(false);
-                const url = new URL(window.location.href);
-                url.searchParams.set('template', tpl.id);
-                window.history.replaceState(null, '', url.toString());
-              }}
-            >
-              <div className="landing-card-preview">
-                <span className="landing-card-index">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <img
-                  src={`${import.meta.env.BASE_URL}thumbnails/${tpl.id}.webp`}
-                  alt={tpl.name}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
-                    if (fallback) fallback.style.display = 'block';
-                  }}
-                />
-                <span style={{ display: 'none' }}>{svgIcon}</span>
-              </div>
-              <div className="landing-card-content">
-                <div className="landing-card-category">{category}</div>
-                <div className="landing-card-title">{tpl.name}</div>
-                <div className="landing-card-desc">{tpl.description}</div>
-              </div>
-              <button className="primary-btn landing-card-btn">
-                Select Design
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <div className="bs-container">
+        {/* Hero Section */}
+        <section className="bs-hero">
+          <div className="bs-hero-content">
+            <span className="bs-eyebrow">3D Packaging Configurator</span>
+            <h1 className="bs-hero-title">
+              Design Your<br />
+              <span className="bs-hero-title-accent">Perfect</span> Box
+            </h1>
+            <p className="bs-hero-subtitle">
+              Explore {configStore.boxTemplates.length} pre-engineered box templates, customize in real-time 2D &amp; 3D, and download production-ready designs.
+            </p>
+            <div className="bs-hero-actions">
+              <button
+                type="button"
+                className="bs-btn-primary bs-btn-primary-lg"
+                onClick={() => scrollToSection('templates')}
+              >
+                Start Customizing
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
                 </svg>
               </button>
+              <button
+                type="button"
+                className="bs-btn-ghost"
+                onClick={() => openTemplate('box-mailer')}
+              >
+                <span className="bs-play-circle">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#ffffff">
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                  </svg>
+                </span>
+                <span>Open Live 3D</span>
+              </button>
             </div>
-          );
-        })}
+          </div>
+
+        </section>
       </div>
+      </div>
+
+      <main className="bs-container">
+        {/* Templates Gallery Section */}
+        <section id="templates" className="bs-templates-section">
+          <div className="bs-section-header-center">
+            <span className="bs-eyebrow">Premium Templates</span>
+            <h2 className="bs-section-title">Choose a Box Style</h2>
+            <p className="bs-section-subtitle">
+              Start with a ready-made template and make it yours.
+            </p>
+          </div>
+
+          <div className="bs-templates-grid">
+            {configStore.boxTemplates.map((tpl, idx) => (
+              <article
+                key={tpl.id}
+                className="bs-template-card"
+                onClick={() => openTemplate(tpl.id)}
+              >
+                <div className="bs-card-stage">
+                  <span className="bs-card-index">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <img
+                    src={`${import.meta.env.BASE_URL}thumbnails/${tpl.id}.webp`}
+                    alt={tpl.name}
+                    className="bs-card-img"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="bs-card-footer">
+                  <div className="bs-card-meta">
+                    <h3 className="bs-card-title">{tpl.name}</h3>
+                    <p className="bs-card-desc">
+                      {tpl.description || 'Customizable 3D structural dieline'}
+                    </p>
+                  </div>
+                  <span className="bs-card-arrow-btn" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Feature Strip Bar */}
+        <section id="features" className="bs-features-strip">
+          <div className="bs-feature-item">
+            <div className="bs-feature-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+            <div className="bs-feature-text">
+              <h4>Real-Time 3D</h4>
+              <p>Instant fold &amp; light preview</p>
+            </div>
+          </div>
+
+          <div className="bs-feature-item">
+            <div className="bs-feature-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </div>
+            <div className="bs-feature-text">
+              <h4>Custom Dielines</h4>
+              <p>Editable panels &amp; shapes</p>
+            </div>
+          </div>
+
+          <div className="bs-feature-item">
+            <div className="bs-feature-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </div>
+            <div className="bs-feature-text">
+              <h4>Print-Ready Export</h4>
+              <p>SVG, PDF &amp; 3D GLB assets</p>
+            </div>
+          </div>
+
+          <div className="bs-feature-item">
+            <div className="bs-feature-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <div className="bs-feature-text">
+              <h4>Cost Estimator</h4>
+              <p>Live sheet nesting &amp; pricing</p>
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="bs-how-it-works">
+          <div>
+            <span className="bs-eyebrow">Workflow</span>
+            <h2 className="bs-steps-title">From Concept to Production</h2>
+            <div className="bs-steps-row">
+              <div className="bs-step-item">
+                <div className="bs-step-header">
+                  <span className="bs-step-badge">1</span>
+                  <span className="bs-step-heading">Pick a Template</span>
+                </div>
+                <p className="bs-step-copy">
+                  Choose from {configStore.boxTemplates.length} verified structural presets or clone your own.
+                </p>
+              </div>
+              <svg className="bs-step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+              <div className="bs-step-item">
+                <div className="bs-step-header">
+                  <span className="bs-step-badge">2</span>
+                  <span className="bs-step-heading">Customize 2D/3D</span>
+                </div>
+                <p className="bs-step-copy">
+                  Tune dimensions, materials, cutouts, and artwork live with full undo/redo.
+                </p>
+              </div>
+              <svg className="bs-step-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+              <div className="bs-step-item">
+                <div className="bs-step-header">
+                  <span className="bs-step-badge">3</span>
+                  <span className="bs-step-heading">Export &amp; Ship</span>
+                </div>
+                <p className="bs-step-copy">
+                  Review cost estimates and download production-ready dielines &amp; renders.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="bs-btn-primary bs-btn-primary-lg"
+              onClick={() => openTemplate(firstId)}
+            >
+              Launch Configurator
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+          <div className="bs-steps-visual">
+            <img
+              src={stepsImg}
+              alt="Concept to Production 3D Packaging CAD"
+              className="bs-steps-img"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </div>
+        </section>
+      </main>
     </div>
   );
 });
