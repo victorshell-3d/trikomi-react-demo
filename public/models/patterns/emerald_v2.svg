@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgEmerald19" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b3b2e" />
+      <stop offset="52%" stop-color="#0b3b2e" />
+      <stop offset="100%" stop-color="#0b3b2e" />
+    </linearGradient>
+
+    <linearGradient id="goldMetallic19" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4e8c1" />
+      <stop offset="32%" stop-color="#f4e8c1" />
+      <stop offset="68%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#8a6d1c" />
+    </linearGradient>
+
+    <linearGradient id="goldVert19" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4e8c1" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#8a6d1c" />
+    </linearGradient>
+
+    <linearGradient id="spruceGlow19" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0b3b2e" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#0b3b2e" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#0b3b2e" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="hexFadeMask19" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#f4e8c1" stop-opacity="1" />
+      <stop offset="55%" stop-color="#f4e8c1" stop-opacity="0.55" />
+      <stop offset="92%" stop-color="#f4e8c1" stop-opacity="0" />
+    </linearGradient>
+
+    <mask id="hexFade19">
+      <rect x="0" y="220" width="540" height="460" fill="url(#hexFadeMask19)" />
+    </mask>
+
+    
+    <pattern id="hexLattice19" width="44" height="76" patternUnits="userSpaceOnUse">
+      <path d="M22,0 L44,12.5 L44,38 L22,50.5 L0,38 L0,12.5 Z" fill="none" stroke="#d4af37" stroke-width="1.4" opacity="0.34" />
+      <path d="M22,50.5 L22,76" fill="none" stroke="#d4af37" stroke-width="1.4" opacity="0.34" />
+      <path d="M0,38 L0,76 M44,38 L44,76" fill="none" stroke="#0b3b2e" stroke-width="1.2" opacity="0.55" />
+    </pattern>
+
+    
+    <pattern id="pinstripe19" width="18" height="18" patternUnits="userSpaceOnUse">
+      <line x1="9" y1="0" x2="9" y2="18" stroke="#f4e8c1" stroke-width="0.6" opacity="0.08" />
+    </pattern>
+
+    
+    <g id="torsoEmerald19">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgEmerald19)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#pinstripe19)" />
+      <rect x="0" y="280" width="540" height="400" fill="url(#spruceGlow19)" />
+
+      
+      <rect x="0" y="220" width="540" height="460" fill="url(#hexLattice19)" mask="url(#hexFade19)" />
+
+      
+      <polygon points="0,0 132,0 540,515 540,635 0,98" fill="#0b3b2e" opacity="0.88" />
+      
+      <polygon points="132,0 144,0 540,500 540,515" fill="url(#goldMetallic19)" />
+      <polygon points="154,0 160,0 540,480 540,488" fill="#f4e8c1" opacity="0.82" />
+      <polygon points="0,98 540,635 540,649 0,114" fill="url(#goldMetallic19)" />
+      <polygon points="0,124 540,656 540,662 0,130" fill="#f4e8c1" opacity="0.65" />
+
+      
+      <rect x="0" y="0" width="12" height="680" fill="url(#goldVert19)" opacity="0.85" />
+      <rect x="528" y="0" width="12" height="680" fill="url(#goldVert19)" opacity="0.85" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="url(#goldMetallic19)" />
+      <rect x="0" y="664" width="540" height="6" fill="#0b3b2e" />
+      <rect x="0" y="670" width="540" height="10" fill="#0b3b2e" />
+    </g>
+
+    
+    <g id="sleeveEmerald19">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgEmerald19)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#pinstripe19)" />
+
+      
+      <rect x="0" y="125" width="500" height="130" fill="url(#hexLattice19)" opacity="0.65" />
+
+      
+      <polygon points="0,115 500,195 500,235 0,155" fill="#0b3b2e" opacity="0.9" />
+      <line x1="0" y1="115" x2="500" y2="195" stroke="url(#goldMetallic19)" stroke-width="6" />
+      <line x1="0" y1="155" x2="500" y2="235" stroke="#f4e8c1" stroke-width="2.5" opacity="0.85" />
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="url(#goldMetallic19)" />
+      <rect x="0" y="265" width="500" height="6" fill="#0b3b2e" />
+      <rect x="0" y="271" width="500" height="10" fill="#f4e8c1" />
+      <rect x="0" y="281" width="500" height="19" fill="#0b3b2e" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="255"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveEmerald19" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveEmerald19" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveEmerald19" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveEmerald19" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#0b3b2e" />
+    <rect x="0" y="22" width="1700" height="14" fill="#0b3b2e" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#goldMetallic19)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#f4e8c1" />
+    <rect x="0" y="68" width="1700" height="22" fill="#0b3b2e" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#0b3b2e"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoEmerald19" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoEmerald19" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.59964)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.74657)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.59964)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.74657)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>

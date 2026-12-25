@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trikomi Procedural Jewelry Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #231f2a 0%, #110f16 65%, #09080c 100%);
+      color: #f3eee4;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .panel {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 280px;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(20, 17, 25, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 10;
+    }
+    .brand h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #e6c675;
+      line-height: 1.1;
+    }
+    .brand p {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(243, 238, 228, 0.55);
+      margin-top: 4px;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(230, 198, 117, 0.78);
+      margin-bottom: 8px;
+    }
+    .piece-list {
+      display: grid;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .piece-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      color: #f3eee4;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .piece-btn:hover {
+      background: rgba(230, 198, 117, 0.08);
+      border-color: rgba(230, 198, 117, 0.35);
+    }
+    .piece-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.06));
+      border-color: rgba(212, 175, 55, 0.72);
+    }
+    .piece-title { font-size: 13px; font-weight: 600; }
+    .piece-sub { font-size: 11px; color: rgba(243, 238, 228, 0.55); margin-top: 2px; }
+
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active {
+      border-color: #f5d87e;
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.4);
+    }
+
+    .audit {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(20, 17, 25, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(243, 238, 228, 0.78);
+      z-index: 10;
+      min-width: 210px;
+    }
+    .audit strong { color: #e6c675; font-weight: 600; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(243, 238, 228, 0.8);
+    }
+    .toggle-row input { accent-color: #d4af37; cursor: pointer; }
+    .back-link {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(20, 17, 25, 0.76);
+      color: #e6c675;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      z-index: 10;
+    }
+    .back-link:hover { background: rgba(212, 175, 55, 0.16); }
+  </style>
+</head>
+
+<body>
+  <script>
+    window.trikomi_config = {
+      apiKey: 'vk_live_5ebtdzpw7zradamp',
+      fallbackJwt: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJraWQiOiJ2a19saXZlXzVlYnRkenB3N3pyYWRhbXAiLCJkIjpbImdpdGh1Yi5pbyIsImxvY2FsaG9zdCIsIjEyNy4wLjAuMSJdLCJwbHVnaW5zIjpbIjNEIFZpZXdlciIsIkpld2VscnkgQ29uZmlndXJhdG9yIiwiU3BvcnRzd2VhciBDb25maWd1cmF0b3IiLCJCb3ggUGFja2FnaW5nIENvbmZpZ3VyYXRvciIsIkZhY2UgTW90aW9uIENhcHR1cmUiLCJFeWV3ZWFyIFZpcnR1YWwgVHJ5LU9uIiwiMzYwXHUwMGIwIFZpcnR1YWwgVG91ciIsIlZpcnR1YWwgM0QgRXhoaWJpdGlvbiJdLCJmZWF0dXJlcyI6WyJWU1QwMDIiLCJWU1QwMDMiLCJWU1QwMDUiLCJWU1QwMDYiLCJWU1QwMDgiLCJWU1QxMDMiLCJWU1QxMDciLCJWU1Q0MDYiLCJWU1Q5MDEiLCJWU1QwMDEiLCJWU1QwMDQiLCJWU1QyMDEiLCJWU1QxMDQiLCJWU1QxMDYiLCJWU1QyMDIiLCJWU1QyMDMiLCJWU1QyMDQiLCJWU1QzMDEiLCJWU1QzMDIiLCJWU1QzMDMiLCJWU1QzMDQiLCJWU1QzMDUiLCJWU1QzMDYiLCJWU1Q0MDEiLCJWU1Q0MDIiLCJWU1Q0MDMiLCJWU1Q0MDQiLCJWU1Q0MDUiLCJWU1Q1MDEiLCJWU1Q1MDIiLCJWU1Q1MDMiLCJWU1Q1MDgiLCJWU1Q1MTIiLCJWU1QyMDUiLCJWU1QyMDYiXSwiZSI6MjEwNjcwMjk3ODAwMCwidSI6MSwiYiI6ZmFsc2V9.bRx_5fh6oprn8EuZ2oh5i2mkmfjnprIf_cZPHRMRZt9TCeWLubEWFuMZT16YYxBImcV7EnFl7ByoDAXEXTkk9w'
+    };
+  </script>
+  <div id="app"></div>
+
+  <aside class="panel">
+    <div class="brand">
+      <h1>Trikomi Builder</h1>
+      <p>Procedural Jewelry Showcase</p>
+    </div>
+
+    <div>
+      <div class="section-label">Pieces</div>
+      <div id="piece-list" class="piece-list"></div>
+    </div>
+
+    <div>
+      <div class="section-label">Metal Finish</div>
+      <div id="metal-swatches" class="swatch-row"></div>
+    </div>
+
+    <div>
+      <div class="section-label">Center Gemstone</div>
+      <div id="gem-swatches" class="swatch-row"></div>
+    </div>
+
+    <div class="toggle-row">
+      <label for="auto-rotate">Auto-Rotate</label>
+      <input id="auto-rotate" type="checkbox" checked />
+    </div>
+
+    <div class="toggle-row">
+      <label for="metal-wireframe">Metal Wireframe</label>
+      <input id="metal-wireframe" type="checkbox" />
+    </div>
+
+    <div class="toggle-row">
+      <label for="metal-double-sided">Metal Double-Sided</label>
+      <input id="metal-double-sided" type="checkbox" />
+    </div>
+  </aside>
+
+  <a class="back-link" href="./index.html">Configurator</a>
+
+  <div id="audit" class="audit">Initializing WebGPU renderer...</div>
+
+  <script type="module" src="./src/builder.ts"></script>
+</body>
+
+</html>

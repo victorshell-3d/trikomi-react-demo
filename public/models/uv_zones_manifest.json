@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "top": {
+    "zones": {
+      "FRONT_TORSO": {
+        "id": "FRONT_TORSO",
+        "label": "Front Body",
+        "uMin": 0.01,
+        "uMax": 0.44,
+        "vMin": 0.54,
+        "vMax": 0.99,
+        "color": "#38bdf8"
+      },
+      "BACK_TORSO": {
+        "id": "BACK_TORSO",
+        "label": "Back Body",
+        "uMin": 0.45,
+        "uMax": 0.88,
+        "vMin": 0.54,
+        "vMax": 0.99,
+        "color": "#818cf8"
+      },
+      "TRIMS": {
+        "id": "TRIMS",
+        "label": "Trims / Laces",
+        "uMin": 0.89,
+        "uMax": 0.99,
+        "vMin": 0.48,
+        "vMax": 0.99,
+        "color": "#94a3b8"
+      },
+      "WAISTBAND": {
+        "id": "WAISTBAND",
+        "label": "Waistband",
+        "uMin": 0.01,
+        "uMax": 0.88,
+        "vMin": 0.48,
+        "vMax": 0.54,
+        "color": "#c084fc"
+      },
+      "SLEEVE_LEFT": {
+        "id": "SLEEVE_LEFT",
+        "label": "Left Sleeve",
+        "uMin": 0.01,
+        "uMax": 0.27,
+        "vMin": 0.01,
+        "vMax": 0.47,
+        "color": "#34d399"
+      },
+      "CUFF_LEFT": {
+        "id": "CUFF_LEFT",
+        "label": "Left Cuff",
+        "uMin": 0.01,
+        "uMax": 0.27,
+        "vMin": 0.01,
+        "vMax": 0.07,
+        "color": "#10b981"
+      },
+      "SLEEVE_RIGHT": {
+        "id": "SLEEVE_RIGHT",
+        "label": "Right Sleeve",
+        "uMin": 0.28,
+        "uMax": 0.54,
+        "vMin": 0.01,
+        "vMax": 0.47,
+        "color": "#f472b6"
+      },
+      "CUFF_RIGHT": {
+        "id": "CUFF_RIGHT",
+        "label": "Right Cuff",
+        "uMin": 0.28,
+        "uMax": 0.54,
+        "vMin": 0.01,
+        "vMax": 0.07,
+        "color": "#fb7185"
+      },
+      "COLLAR_NECK": {
+        "id": "COLLAR_NECK",
+        "label": "Collar / Hood",
+        "uMin": 0.55,
+        "uMax": 0.99,
+        "vMin": 0.01,
+        "vMax": 0.47,
+        "color": "#fbbf24"
+      }
+    },
+    "meshZoneMap": {
+      "默认纽扣": "TRIMS",
+      "默认纽扣 1": "TRIMS",
+      "默认纽扣 2": "TRIMS",
+      "backbody setin_2_front": "BACK_TORSO",
+      "collar round_front": "COLLAR_NECK",
+      "collar vneck_2_front": "COLLAR_NECK",
+      "front body raglan round polo_1  hem_2_2_front": "FRONT_TORSO",
+      "frontbodymiddle_front": "FRONT_TORSO",
+      "frontbodymiddlehem_front": "FRONT_TORSO",
+      "left_sleeve half raglan p1 half_1 + hem_front": "SLEEVE_LEFT",
+      "right_sleeve raglan p1 half_1 hem_front": "SLEEVE_RIGHT",
+      "hoody packet_front": "FRONT_TORSO",
+      "left_sleeve half raglan p1 half_2_front": "SLEEVE_LEFT",
+      "leftlongsleevep1 setin half_1_front": "SLEEVE_LEFT",
+      "leftlongsleevep2_front": "SLEEVE_LEFT",
+      "leftlongsleevep3_front": "SLEEVE_LEFT",
+      "polo_front": "FRONT_TORSO",
+      "right_sleeve raglan p1 half_2_front": "SLEEVE_RIGHT",
+      "right_sleevelongp1 setin half_1_front": "SLEEVE_RIGHT",
+      "right_sleevelongp2_front": "SLEEVE_RIGHT",
+      "right_sleevelongp3_front": "SLEEVE_RIGHT",
+      "round_front": "FRONT_TORSO",
+      "setin polo front body_1_2_front": "FRONT_TORSO",
+      "vneck_front": "FRONT_TORSO",
+      "backbodybottom hem_front": "WAISTBAND",
+      "frontbodybottomhem_front": "WAISTBAND",
+      "leftlongsleevehem_front": "SLEEVE_LEFT",
+      "right long sleeve hem_front": "SLEEVE_RIGHT",
+      "backbodymiddle_front": "BACK_TORSO",
+      "backbodymiddlehem_front": "BACK_TORSO",
+      "polo buttons_front": "FRONT_TORSO",
+      "raglan back body hem_2_2_front": "BACK_TORSO",
+      "bball_back_1_1_1_front": "COLLAR_NECK",
+      "bball_back_1_1_2_front": "BACK_TORSO",
+      "bball_back_1_2_front": "WAISTBAND",
+      "bball_back_2_front": "SLEEVE_LEFT",
+      "bball_back_L_2_front": "SLEEVE_RIGHT",
+      "bball_front_1_1_1_front": "COLLAR_NECK",
+      "bball_front_1_1_2_front": "FRONT_TORSO",
+      "bball_front_1_2_front": "WAISTBAND",
+      "bball_front_2_front": "SLEEVE_RIGHT",
+      "bball_front_L_2_front": "SLEEVE_LEFT",
+      "collar jacket_front": "COLLAR_NECK",
+      "hoodp2_front": "COLLAR_NECK",
+      "hoodyp1_front": "COLLAR_NECK",
+      "lace_front": "TRIMS",
+      "lace(1)_front": "TRIMS",
+      "lace tip_front": "TRIMS",
+      "lace tips_front": "TRIMS",
+      "polo collar2_front": "COLLAR_NECK",
+      "polocollar1_front": "COLLAR_NECK",
+      "Trim3": "TRIMS",
+      "Trim4": "TRIMS",
+      "jacket_zipper_tape": "TRIMS",
+      "jacket_zipper_teeth": "TRIMS",
+      "jacket_zipper_slider": "TRIMS",
+      "hoody_jacket_zipper_tape": "TRIMS",
+      "hoody_jacket_zipper_teeth": "TRIMS",
+      "hoody_jacket_zipper_slider": "TRIMS"
+    }
+  },
+  "bottom": {
+    "zones": {
+      "WAISTBAND": {
+        "id": "WAISTBAND",
+        "label": "Waistband",
+        "uMin": 0.01,
+        "uMax": 0.99,
+        "vMin": 0.9,
+        "vMax": 0.99,
+        "color": "#c084fc"
+      },
+      "LEG_BACK_LEFT": {
+        "id": "LEG_BACK_LEFT",
+        "label": "Back Left",
+        "uMin": 0.01,
+        "uMax": 0.25,
+        "vMin": 0.14,
+        "vMax": 0.89,
+        "color": "#818cf8"
+      },
+      "LEG_FRONT_LEFT": {
+        "id": "LEG_FRONT_LEFT",
+        "label": "Front Left",
+        "uMin": 0.25,
+        "uMax": 0.488,
+        "vMin": 0.14,
+        "vMax": 0.89,
+        "color": "#38bdf8"
+      },
+      "LEG_FRONT_RIGHT": {
+        "id": "LEG_FRONT_RIGHT",
+        "label": "Front Right",
+        "uMin": 0.512,
+        "uMax": 0.75,
+        "vMin": 0.14,
+        "vMax": 0.89,
+        "color": "#f472b6"
+      },
+      "LEG_BACK_RIGHT": {
+        "id": "LEG_BACK_RIGHT",
+        "label": "Back Right",
+        "uMin": 0.75,
+        "uMax": 0.99,
+        "vMin": 0.14,
+        "vMax": 0.89,
+        "color": "#fb7185"
+      },
+      "CUFF_BACK_LEFT": {
+        "id": "CUFF_BACK_LEFT",
+        "label": "BL Cuff",
+        "uMin": 0.01,
+        "uMax": 0.25,
+        "vMin": 0.04,
+        "vMax": 0.13,
+        "color": "#34d399"
+      },
+      "CUFF_FRONT_LEFT": {
+        "id": "CUFF_FRONT_LEFT",
+        "label": "FL Cuff",
+        "uMin": 0.25,
+        "uMax": 0.488,
+        "vMin": 0.04,
+        "vMax": 0.13,
+        "color": "#10b981"
+      },
+      "CUFF_FRONT_RIGHT": {
+        "id": "CUFF_FRONT_RIGHT",
+        "label": "FR Cuff",
+        "uMin": 0.512,
+        "uMax": 0.75,
+        "vMin": 0.04,
+        "vMax": 0.13,
+        "color": "#2dd4bf"
+      },
+      "CUFF_BACK_RIGHT": {
+        "id": "CUFF_BACK_RIGHT",
+        "label": "BR Cuff",
+        "uMin": 0.75,
+        "uMax": 0.99,
+        "vMin": 0.04,
+        "vMax": 0.13,
+        "color": "#fbbf24"
+      }
+    },
+    "meshZoneMap": {
+      "jogger_back_L_1_front": "LEG_BACK_LEFT",
+      "jogger_back_R_1_front": "LEG_BACK_RIGHT",
+      "jogger_front_L_1_front": "LEG_FRONT_LEFT",
+      "jogger_front_L_pocket_front": "LEG_FRONT_LEFT",
+      "jogger_front_R_1_front": "LEG_FRONT_RIGHT",
+      "jogger_front_R_pocket_front": "LEG_FRONT_RIGHT",
+      "pants_back_L_front": "LEG_BACK_LEFT",
+      "pants_back_R_front": "LEG_BACK_RIGHT",
+      "pants_front_L_front": "LEG_FRONT_LEFT",
+      "pants_front_L_pocket_front": "LEG_FRONT_LEFT",
+      "pants_front_R_front": "LEG_FRONT_RIGHT",
+      "pants_front_R_pocket_front": "LEG_FRONT_RIGHT",
+      "shorts_back_L_front": "LEG_BACK_LEFT",
+      "shorts_back_R_front": "LEG_BACK_RIGHT",
+      "shorts_front_L_front": "LEG_FRONT_LEFT",
+      "shorts_front_L_pocket_front": "LEG_FRONT_LEFT",
+      "shorts_front_R_front": "LEG_FRONT_RIGHT",
+      "shorts_front_R_pocket_front": "LEG_FRONT_RIGHT",
+      "jogger_back_L_2_front": "CUFF_BACK_LEFT",
+      "jogger_back_R_2_front": "CUFF_BACK_RIGHT",
+      "jogger_front_L_2_front": "CUFF_FRONT_LEFT",
+      "jogger_front_R_2_front": "CUFF_FRONT_RIGHT",
+      "waist_master_front": "WAISTBAND"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130">
+  <rect x="2" y="2" width="196" height="126" rx="6" fill="rgba(255,255,255,0.94)" stroke="#0f172a" stroke-width="2"/>
+  <rect x="2" y="2" width="196" height="24" rx="4" fill="#0f172a"/>
+  <text x="12" y="18" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#ffffff" letter-spacing="1">PRODUCT SPECIFICATIONS</text>
+  <g font-family="Inter, sans-serif" font-size="10" fill="#1e293b">
+    <text x="12" y="44" font-weight="700">NET WEIGHT</text><text x="188" y="44" text-anchor="end" font-weight="600">250g / 8.8 oz</text>
+    <line x1="12" y1="51" x2="188" y2="51" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="12" y="66" font-weight="700">BOARD GRADE</text><text x="188" y="66" text-anchor="end" font-weight="600">SBS 350 GSM</text>
+    <line x1="12" y1="73" x2="188" y2="73" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="12" y="88" font-weight="700">FINISH</text><text x="188" y="88" text-anchor="end" font-weight="600">MATTE + SPOT UV</text>
+    <line x1="12" y1="95" x2="188" y2="95" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="12" y="112" font-weight="700">ORIGIN</text><text x="188" y="112" text-anchor="end" font-weight="600">STUDIO CRAFTED</text>
+  </g>
+</svg>

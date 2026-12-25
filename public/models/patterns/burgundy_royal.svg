@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgBurgundy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#450f21" />
+      <stop offset="52%" stop-color="#450f21" />
+      <stop offset="100%" stop-color="#450f21" />
+    </linearGradient>
+
+    <linearGradient id="roseGoldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="48%" stop-color="#e6b79c" />
+      <stop offset="100%" stop-color="#e6b79c" />
+    </linearGradient>
+
+    <linearGradient id="roseGoldVert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#e6b79c" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+
+    <linearGradient id="wineGlowUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#881337" stop-opacity="0.82" />
+      <stop offset="55%" stop-color="#450f21" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#450f21" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="decoFlutes" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2" height="24" fill="#e6b79c" opacity="0.1" />
+      <rect x="12" y="0" width="1" height="24" fill="#881337" opacity="0.35" />
+    </pattern>
+
+    
+    <g id="torsoBurgundy">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgBurgundy)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#ddeeccoFlutes)" />
+      <rect x="0" y="340" width="540" height="340" fill="url(#wineGlowUp)" />
+
+      
+      <rect x="44" y="0" width="8" height="680" fill="url(#roseGoldVert)" opacity="0.85" />
+      <rect x="62" y="0" width="3" height="680" fill="#e6b79c" opacity="0.45" />
+      <rect x="488" y="0" width="8" height="680" fill="url(#roseGoldVert)" opacity="0.85" />
+      <rect x="475" y="0" width="3" height="680" fill="#e6b79c" opacity="0.45" />
+
+      
+      <polyline points="0,120 115,120 155,75 270,75 385,75 425,120 540,120" fill="none" stroke="url(#roseGoldGrad)" stroke-width="5" />
+      <polyline points="0,136 122,136 162,91 270,91 378,91 418,136 540,136" fill="none" stroke="#881337" stroke-width="3" />
+
+      
+      <g fill="none" stroke="url(#roseGoldGrad)" opacity="0.28">
+        <polygon points="270,130 375,265 270,400 165,265" stroke-width="3" />
+        <polygon points="270,165 348,265 270,365 192,265" stroke-width="1.5" />
+        <polygon points="270,295 375,430 270,565 165,430" stroke-width="3" />
+        <polygon points="270,330 348,430 270,530 192,430" stroke-width="1.5" />
+      </g>
+
+      
+      <line x1="270" y1="0" x2="270" y2="680" stroke="#e6b79c" stroke-width="1.5" opacity="0.22" />
+
+      
+      <path d="M0,530 L150,680 L0,680 Z" fill="#881337" opacity="0.45" />
+      <path d="M540,530 L390,680 L540,680 Z" fill="#881337" opacity="0.45" />
+      <line x1="0" y1="530" x2="150" y2="680" stroke="url(#roseGoldGrad)" stroke-width="4" />
+      <line x1="540" y1="530" x2="390" y2="680" stroke="url(#roseGoldGrad)" stroke-width="4" />
+      <line x1="0" y1="565" x2="115" y2="680" stroke="#f8fafc" stroke-width="1.5" opacity="0.65" />
+      <line x1="540" y1="565" x2="425" y2="680" stroke="#f8fafc" stroke-width="1.5" opacity="0.65" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="url(#roseGoldGrad)" />
+      <rect x="0" y="664" width="540" height="6" fill="#450f21" />
+      <rect x="0" y="670" width="540" height="10" fill="#881337" />
+    </g>
+
+    
+    <g id="sleeveBurgundy">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgBurgundy)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#ddeeccoFlutes)" />
+
+      
+      <rect x="0" y="135" width="500" height="44" fill="#881337" opacity="0.65" />
+      <line x1="0" y1="135" x2="500" y2="135" stroke="url(#roseGoldGrad)" stroke-width="4" />
+      <line x1="0" y1="179" x2="500" y2="179" stroke="url(#roseGoldGrad)" stroke-width="4" />
+
+      
+      <g fill="none" stroke="#e6b79c" stroke-width="2" opacity="0.88">
+        <polygon points="50,139 78,157 50,175 22,157" />
+        <polygon points="150,139 178,157 150,175 122,157" />
+        <polygon points="250,139 278,157 250,175 222,157" />
+        <polygon points="350,139 378,157 350,175 322,157" />
+        <polygon points="450,139 478,157 450,175 422,157" />
+      </g>
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="url(#roseGoldGrad)" />
+      <rect x="0" y="265" width="500" height="6" fill="#450f21" />
+      <rect x="0" y="271" width="500" height="10" fill="#881337" />
+      <rect x="0" y="281" width="500" height="19" fill="#450f21" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="255"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveBurgundy" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveBurgundy" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveBurgundy" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveBurgundy" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#450f21" />
+    <rect x="0" y="22" width="1700" height="14" fill="#881337" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#roseGoldGrad)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#881337" />
+    <rect x="0" y="68" width="1700" height="22" fill="#450f21" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#450f21"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoBurgundy" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoBurgundy" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.59964)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.74657)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.59964)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.74657)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>

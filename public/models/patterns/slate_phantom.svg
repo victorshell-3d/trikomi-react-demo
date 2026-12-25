@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgSlate16" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="52%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <linearGradient id="chartreuseGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="48%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#84cc16" />
+    </linearGradient>
+
+    <linearGradient id="cobaltBeam16" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <linearGradient id="cobaltFadeUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#1e293b" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="acidDots16" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="2" fill="#f8fafc" opacity="0.22" />
+    </pattern>
+
+    
+    <pattern id="trackLines16" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <line x1="0" y1="0" x2="0" y2="20" stroke="#1e293b" stroke-width="2" opacity="0.35" />
+    </pattern>
+
+    
+    <g id="torsoSlate16">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgSlate16)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#trackLines16)" />
+      <rect x="0" y="340" width="540" height="340" fill="url(#cobaltFadeUp)" />
+
+      
+      <polygon points="0,680 0,240 420,0 540,0 540,360 180,680" fill="url(#acidDots16)" />
+
+      
+      <polygon points="0,105 540,425 540,455 0,135" fill="url(#cobaltBeam16)" opacity="0.92" />
+      <polygon points="0,148 540,468 540,482 0,162" fill="url(#chartreuseGrad)" />
+      <polygon points="0,174 540,494 540,500 0,180" fill="#f8fafc" opacity="0.9" />
+
+      
+      <polygon points="0,520 540,120 540,144 0,544" fill="#1e293b" opacity="0.88" />
+      <polygon points="0,554 540,154 540,164 0,564" fill="url(#chartreuseGrad)" opacity="0.95" />
+
+      
+      <polygon points="365,0 540,0 540,145" fill="#1e293b" opacity="0.85" />
+      <line x1="365" y1="0" x2="540" y2="145" stroke="#2563eb" stroke-width="5" />
+
+      
+      <rect x="0" y="656" width="270" height="8" fill="url(#chartreuseGrad)" />
+      <rect x="270" y="656" width="270" height="8" fill="#2563eb" />
+      <rect x="0" y="664" width="540" height="6" fill="#1e293b" />
+      <rect x="0" y="670" width="540" height="10" fill="#f8fafc" opacity="0.92" />
+    </g>
+
+    
+    <g id="sleeveSlate16">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgSlate16)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#trackLines16)" />
+      <rect x="0" y="0" width="500" height="170" fill="url(#acidDots16)" opacity="0.7" />
+
+      
+      <polygon points="0,70 500,190 500,225 0,105" fill="url(#cobaltBeam16)" opacity="0.9" />
+      <polygon points="0,115 500,235 500,248 0,128" fill="url(#chartreuseGrad)" />
+      <polygon points="0,195 500,75 500,92 0,212" fill="#f8fafc" opacity="0.82" />
+
+      
+      <rect x="0" y="255" width="250" height="10" fill="url(#chartreuseGrad)" />
+      <rect x="250" y="255" width="250" height="10" fill="#2563eb" />
+      <rect x="0" y="265" width="500" height="6" fill="#1e293b" />
+      <rect x="0" y="271" width="500" height="10" fill="#f8fafc" />
+      <rect x="0" y="281" width="500" height="19" fill="#1e293b" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="265"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="265" width="500" height="35"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveSlate16" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveSlate16" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveSlate16" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveSlate16" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#1e293b" />
+    <rect x="0" y="22" width="1700" height="14" fill="#2563eb" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#chartreuseGrad)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#f8fafc" />
+    <rect x="0" y="68" width="1700" height="22" fill="#1e293b" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#1e293b"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoSlate16" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoSlate16" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.53927)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.68066)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.53927)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.68066)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1618.1) scale(0.90112, 1.17029)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1608.0) scale(0.54804, 1.37102)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1618.1) scale(0.90112, 1.17029)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1608.0) scale(0.54804, 1.37102)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>

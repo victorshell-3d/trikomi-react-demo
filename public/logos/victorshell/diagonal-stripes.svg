@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="electricBlue" x1="0.2" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="royalPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4338ca"/>
+      <stop offset="55%" stop-color="#3730a3"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="deepPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1038"/>
+      <stop offset="60%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+  </defs>
+  <!-- Deep dark purple diagonal band (lower-mid) -->
+  <polygon points="0,38 0,104 186,240 240,240 240,185" fill="url(#deepPurple)"/>
+  <!-- Wide royal purple diagonal band (upper-mid) -->
+  <polygon points="0,0 74,0 240,122 240,206 0,38" fill="url(#royalPurple)"/>
+  <!-- Electric blue diagonal accent (top-right) -->
+  <polygon points="74,0 240,0 240,122" fill="url(#electricBlue)"/>
+</svg>

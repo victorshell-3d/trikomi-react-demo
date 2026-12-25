@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgCarbon20" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171b22" />
+      <stop offset="52%" stop-color="#171b22" />
+      <stop offset="100%" stop-color="#171b22" />
+    </linearGradient>
+
+    <linearGradient id="coralArc20" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff5e5b" />
+      <stop offset="48%" stop-color="#ff5e5b" />
+      <stop offset="100%" stop-color="#ff5e5b" />
+    </linearGradient>
+
+    <linearGradient id="cyanArc20" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="48%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#00e5ff" />
+    </linearGradient>
+
+    <linearGradient id="titaniumFade20" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171b22" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#171b22" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="carbonWeave20" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect x="0" y="0" width="6" height="6" fill="#171b22" opacity="0.45" />
+      <rect x="6" y="6" width="6" height="6" fill="#171b22" opacity="0.45" />
+    </pattern>
+
+    
+    <g id="torsoCarbon20">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgCarbon20)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#carbonWeave20)" />
+      <rect x="0" y="0" width="540" height="240" fill="url(#titaniumFade20)" />
+
+      
+      <g opacity="0.88">
+        <polygon points="0,420 540,210 540,248 0,458" fill="#171b22" />
+        <polygon points="0,470 540,260 540,290 0,500" fill="#171b22" />
+        <polygon points="0,512 540,302 540,324 0,534" fill="url(#coralArc20)" />
+        <polygon points="0,546 540,336 540,352 0,562" fill="#e2e8f0" opacity="0.9" />
+        <polygon points="0,574 540,364 540,376 0,586" fill="url(#cyanArc20)" />
+        <polygon points="0,598 540,388 540,396 0,606" fill="#171b22" />
+        <polygon points="0,618 540,408 540,413 0,623" fill="#ff5e5b" opacity="0.65" />
+      </g>
+
+      
+      <path d="M-20,255 Q270,385 560,145" fill="none" stroke="url(#cyanArc20)" stroke-width="10" />
+      <path d="M-20,275 Q270,405 560,165" fill="none" stroke="#171b22" stroke-width="6" />
+      <path d="M-20,287 Q270,417 560,177" fill="none" stroke="url(#coralArc20)" stroke-width="6" />
+
+      
+      <polygon points="0,0 165,0 0,68" fill="#171b22" />
+      <polygon points="540,0 375,0 540,68" fill="#171b22" />
+      <line x1="0" y1="68" x2="165" y2="0" stroke="url(#coralArc20)" stroke-width="5" />
+      <line x1="540" y1="68" x2="375" y2="0" stroke="url(#cyanArc20)" stroke-width="5" />
+
+      
+      <rect x="0" y="656" width="270" height="8" fill="url(#coralArc20)" />
+      <rect x="270" y="656" width="270" height="8" fill="url(#cyanArc20)" />
+      <rect x="0" y="664" width="540" height="6" fill="#171b22" />
+      <rect x="0" y="670" width="540" height="10" fill="#e2e8f0" />
+    </g>
+
+    
+    <g id="sleeveCarbon20">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgCarbon20)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#carbonWeave20)" />
+
+      
+      <polygon points="0,120 500,60 500,82 0,142" fill="#171b22" />
+      <polygon points="0,152 500,92 500,108 0,168" fill="url(#coralArc20)" />
+      <polygon points="0,178 500,118 500,126 0,186" fill="#e2e8f0" opacity="0.9" />
+      <polygon points="0,196 500,136 500,148 0,208" fill="url(#cyanArc20)" />
+
+      
+      <path d="M-10,65 Q250,15 510,65" fill="none" stroke="#e2e8f0" stroke-width="2.5" opacity="0.35" />
+
+      
+      <rect x="0" y="255" width="250" height="10" fill="url(#coralArc20)" />
+      <rect x="250" y="255" width="250" height="10" fill="url(#cyanArc20)" />
+      <rect x="0" y="265" width="500" height="6" fill="#171b22" />
+      <rect x="0" y="271" width="500" height="10" fill="#e2e8f0" />
+      <rect x="0" y="281" width="500" height="19" fill="#171b22" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="265"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="265" width="500" height="35"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveCarbon20" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveCarbon20" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveCarbon20" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveCarbon20" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#171b22" />
+    <rect x="0" y="22" width="850" height="14" fill="url(#coralArc20)" />
+    <rect x="850" y="22" width="850" height="14" fill="url(#cyanArc20)" />
+    <rect x="0" y="36" width="1700" height="18" fill="#e2e8f0" />
+    <rect x="0" y="54" width="1700" height="14" fill="#171b22" />
+    <rect x="0" y="68" width="1700" height="22" fill="#171b22" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#171b22"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoCarbon20" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoCarbon20" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.53927)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.68066)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.53927)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.68066)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1618.1) scale(0.90112, 1.17029)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1608.0) scale(0.54804, 1.37102)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1618.1) scale(0.90112, 1.17029)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1608.0) scale(0.54804, 1.37102)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>

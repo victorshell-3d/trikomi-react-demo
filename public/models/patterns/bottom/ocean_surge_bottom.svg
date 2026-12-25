@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgOcean" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#073240" />
+      <stop offset="52%" stop-color="#073240" />
+      <stop offset="100%" stop-color="#073240" />
+    </linearGradient>
+
+    <linearGradient id="tealRibbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="50%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#073240" stop-opacity="0.25" />
+    </linearGradient>
+
+    <linearGradient id="voltDiag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ccff00" />
+      <stop offset="55%" stop-color="#ccff00" />
+      <stop offset="100%" stop-color="#ccff00" />
+    </linearGradient>
+
+    <linearGradient id="oceanGlowUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.65" />
+      <stop offset="55%" stop-color="#073240" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#073240" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="waveHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#2dd4bf" stroke-width="1.5" opacity="0.22" />
+    </pattern>
+
+    
+    <g id="torsoOcean">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgOcean)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#waveHatch)" />
+      <rect x="0" y="380" width="540" height="300" fill="url(#oceanGlowUp)" />
+
+      
+      <g fill="none" stroke="#2dd4bf" opacity="0.18">
+        <circle cx="-40" cy="340" r="190" stroke-width="2" />
+        <circle cx="-40" cy="340" r="265" stroke-width="1.5" stroke-dasharray="18 12" />
+        <circle cx="-40" cy="340" r="340" stroke-width="2.5" stroke-dasharray="32 16" />
+        <circle cx="-40" cy="340" r="415" stroke-width="1.2" />
+      </g>
+
+      
+      <path d="M-20,510 C150,360 320,250 560,115 L560,210 C330,340 165,455 -20,605 Z" fill="url(#tealRibbon)" opacity="0.88" />
+      <path d="M-20,510 C150,360 320,250 560,115" fill="none" stroke="url(#voltDiag)" stroke-width="7" />
+      <path d="M-20,605 C165,455 330,340 560,210" fill="none" stroke="#f8fafc" stroke-width="3" opacity="0.9" />
+
+      
+      <path d="M-20,645 C180,500 355,390 560,275 L560,335 C365,450 190,565 -20,695 Z" fill="#2dd4bf" opacity="0.52" />
+      <path d="M-20,645 C180,500 355,390 560,275" fill="none" stroke="#2dd4bf" stroke-width="3" opacity="0.85" />
+
+      
+      <polygon points="315,0 365,0 540,145 540,185" fill="#2dd4bf" opacity="0.72" />
+      <polygon points="390,0 415,0 540,102 540,124" fill="url(#voltDiag)" />
+      <polygon points="455,0 470,0 540,58 540,70" fill="#f8fafc" opacity="0.92" />
+
+      
+      <polygon points="365,680 540,535 540,680" fill="#073240" opacity="0.9" />
+      <line x1="365" y1="680" x2="540" y2="535" stroke="url(#voltDiag)" stroke-width="6" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="url(#voltDiag)" />
+      <rect x="0" y="664" width="540" height="6" fill="#073240" />
+      <rect x="0" y="670" width="540" height="10" fill="#2dd4bf" />
+    </g>
+
+    
+    <g id="sleeveOcean">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgOcean)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#waveHatch)" />
+
+      
+      <circle cx="250" cy="255" r="145" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="18 10" opacity="0.32" />
+
+      
+      <path d="M-10,195 C160,110 340,175 510,95 L510,175 C340,255 160,190 -10,255 Z" fill="url(#tealRibbon)" opacity="0.9" />
+      <path d="M-10,195 C160,110 340,175 510,95" fill="none" stroke="url(#voltDiag)" stroke-width="7" />
+      <path d="M-10,165 C160,80 340,145 510,65" fill="none" stroke="#f8fafc" stroke-width="2.5" opacity="0.85" />
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="url(#voltDiag)" />
+      <rect x="0" y="265" width="500" height="6" fill="#073240" />
+      <rect x="0" y="271" width="500" height="10" fill="#2dd4bf" />
+      <rect x="0" y="281" width="500" height="19" fill="#073240" />
+    </g>
+  
+    <clipPath id="clipLegArt"><rect x="0" y="0" width="540" height="640"/></clipPath>
+    <clipPath id="clipWaistBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <clipPath id="clipAnkleCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <g id="__legArt" clip-path="url(#clipLegArt)">
+    <use href="#torsoOcean" transform="translate(540, 0) scale(-1, 1)" />
+  </g>
+    <g id="__waistArt" clip-path="url(#clipWaistBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#073240" />
+    <rect x="0" y="22" width="1700" height="14" fill="#2dd4bf" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#voltDiag)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#f8fafc" />
+    <rect x="0" y="68" width="1700" height="22" fill="#073240" />
+  </g>
+    <g id="__cuffArt" clip-path="url(#clipAnkleCuff)">
+    <use href="#sleeveOcean" />
+  </g>
+  </defs>
+
+  <!-- Base coat matching kit primary color -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#073240"/>
+
+  <!-- 4 LEG PANELS (mirrored pairs so side stripes meet cleanly on outer seams) -->
+  <g transform="translate(59.8, 245.4) scale(0.83740, 2.01871)"><use href="#__legArt"/></g>
+  <g transform="translate(928.0, 245.8) scale(-0.77044, 1.99271)"><use href="#__legArt"/></g>
+  <g transform="translate(1119.9, 245.8) scale(0.77051, 1.99443)"><use href="#__legArt"/></g>
+  <g transform="translate(1987.6, 245.2) scale(-0.83624, 2.01903)"><use href="#__legArt"/></g>
+
+  <!-- WAISTBAND (full matching stripe band) -->
+  <g transform="translate(398.5, 27.9) scale(0.73584, 0.77067)"><use href="#__waistArt"/></g>
+
+  <!-- JOGGER ANKLE CUFFS (matching kit cuff stripes) -->
+  <g transform="translate(274.8, 1423.9) scale(0.89441, 1.43240)"><use href="#__cuffArt"/></g>
+  <g transform="translate(1326.0, 1424.0) scale(0.89536, 1.43186)"><use href="#__cuffArt"/></g>
+</svg>

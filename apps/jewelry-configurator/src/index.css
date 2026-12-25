@@ -1,0 +1,1069 @@
+/* =========================================================================
+   1. DESIGN TOKENS — HAUTE-JOAILLERIE ATELIER PALETTE (Aether 01 Mockup)
+   ========================================================================= */
+:root {
+  --bg-core: #0c0b10;
+  --bg-edge: #050507;
+
+  --ambient-tint: rgba(200, 182, 255, 0.14);
+  --ambient-horizon: rgba(200, 182, 255, 0.22);
+  --light-intensity: 0.85;
+  --fire-dispersion: 0.72;
+  --polish-gloss: 0.90;
+
+  --glass-surface: rgba(14, 13, 18, 0.56);
+  --glass-surface-elevated: rgba(18, 17, 24, 0.68);
+  --glass-blur: blur(24px) saturate(135%);
+
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-top: rgba(255, 255, 255, 0.28);
+  --hairline-left: rgba(255, 255, 255, 0.21);
+  --hairline-inspector-top: rgba(244, 241, 234, 0.38);
+  --hairline-inspector-left: rgba(200, 182, 255, 0.28);
+
+  --text-ivory: #f4f1ea;
+  --text-silver: #85828e;
+  --text-dim: #57545f;
+  --accent-amethyst: #c8b6ff;
+  --accent-amethyst-soft: rgba(200, 182, 255, 0.16);
+  --accent-amethyst-glow: rgba(200, 182, 255, 0.34);
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-ui: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-mood="gallery"] {
+  --bg-core: #141418;
+  --bg-edge: #070709;
+}
+
+body[data-mood="nocturne"] {
+  --bg-core: #0a0812;
+  --bg-edge: #030305;
+}
+
+/* =========================================================================
+   2. RESET & BASE CANVAS
+   ========================================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-edge);
+  color: var(--text-ivory);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+}
+
+/* =========================================================================
+   3. ATMOSPHERIC OBSIDIAN 3D VIEWPORT STAGE
+   ========================================================================= */
+.studio-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 64% 58% at 50% 34%,
+      rgba(26, 24, 34, calc(var(--light-intensity) * 0.92)) 0%,
+      var(--bg-core) 48%,
+      var(--bg-edge) 100%
+    );
+  transition: background 0.7s var(--ease-atelier);
+}
+
+#three-viewport-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.stage-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 58vw;
+  height: 46vh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, var(--ambient-tint) 0%, transparent 68%);
+  opacity: var(--light-intensity);
+  pointer-events: none;
+  transition: background 0.8s var(--ease-atelier), opacity 0.25s linear;
+}
+
+.stage-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28vh;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 32% at 50% 0%, var(--ambient-horizon) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(12, 11, 16, 0.28) 0%, rgba(5, 5, 7, 0.92) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+  opacity: calc(0.45 + var(--light-intensity) * 0.55);
+  transition: background 0.8s var(--ease-atelier), opacity 0.25s linear;
+}
+
+.stage-horizon::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 35%,
+    var(--ambient-horizon) 50%,
+    rgba(255, 255, 255, 0.14) 65%,
+    transparent 100%
+  );
+}
+
+.stage-wireframe-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    linear-gradient(to right, rgba(200, 182, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 182, 255, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 18%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 18%, transparent 80%);
+  transition: opacity 0.45s var(--ease-atelier);
+}
+
+body.wireframe-on .stage-wireframe-grid {
+  opacity: 1;
+}
+
+.reg-tick {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  border-color: rgba(244, 241, 234, 0.16);
+  border-style: solid;
+  transition: opacity 0.35s var(--ease-atelier);
+}
+.reg-tick--tl { top: 82px; left: 96px; border-width: 1px 0 0 1px; }
+.reg-tick--tr { top: 82px; right: 342px; border-width: 1px 1px 0 0; }
+.reg-tick--bl { bottom: 118px; left: 96px; border-width: 0 0 1px 1px; }
+.reg-tick--br { bottom: 118px; right: 342px; border-width: 0 1px 1px 0; }
+
+/* =========================================================================
+   4. GLASS SURFACE PRIMITIVE
+   ========================================================================= */
+.atelier-glass {
+  background: var(--glass-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--hairline);
+  border-top-color: var(--hairline-top);
+  border-left-color: var(--hairline-left);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px rgba(0, 0, 0, 0.56);
+}
+
+/* =========================================================================
+   5. HUD OVERLAY SHELL
+   ========================================================================= */
+.hud {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 24px 32px 26px;
+  pointer-events: none;
+}
+
+.hud-interactive {
+  pointer-events: auto;
+}
+
+/* =========================================================================
+   6. TOP NAVIGATION BAR
+   ========================================================================= */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  flex-shrink: 0;
+  transition: opacity 0.35s var(--ease-atelier);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  transition: transform 0.35s var(--ease-atelier);
+}
+
+.brand:hover .brand-mark {
+  transform: scale(1.08);
+}
+
+.brand-wordmark {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.48em;
+  color: var(--text-ivory);
+}
+
+.model-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  gap: 14px;
+}
+
+.model-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-ivory);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.model-select-btn:hover {
+  color: var(--accent-amethyst);
+}
+
+.model-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-amethyst);
+  box-shadow: 0 0 8px var(--accent-amethyst-glow);
+}
+
+.pill-divider {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.history-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.history-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-ivory);
+  opacity: 0.94;
+  transition: background 0.2s ease, opacity 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.history-btn:hover:not(:disabled) {
+  background: rgba(200, 182, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(200, 182, 255, 0.32);
+  opacity: 1;
+  color: #ffffff;
+}
+
+.history-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-ivory);
+  opacity: 0.82;
+  transition: transform 0.25s var(--ease-atelier), border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+
+.icon-circle-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  opacity: 1;
+}
+
+.btn-save {
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #0e0c14;
+  background: linear-gradient(135deg, #faf7f2 0%, #ede6fb 52%, #d4c6fa 100%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(96, 74, 152, 0.18),
+    0 8px 26px rgba(0, 0, 0, 0.38),
+    0 0 24px rgba(200, 182, 255, 0.24);
+  transition: transform 0.25s var(--ease-atelier), box-shadow 0.25s ease, filter 0.25s ease;
+  white-space: nowrap;
+}
+
+.btn-save:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.42),
+    0 0 30px rgba(200, 182, 255, 0.38);
+}
+
+.btn-save:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* =========================================================================
+   7. MIDDLE WORKSPACE (Left Tool Rail & Right Inspector Panel)
+   ========================================================================= */
+.middle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-height: 0;
+  margin: 12px 0;
+  transition: opacity 0.35s var(--ease-atelier);
+}
+
+.tool-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 7px;
+  border-radius: 999px;
+  gap: 10px;
+}
+
+.tool-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-silver);
+  transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tool-btn:hover {
+  color: var(--text-ivory);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tool-btn.active {
+  color: var(--text-ivory);
+  background: var(--accent-amethyst-soft);
+  box-shadow:
+    inset 0 0 0 1px rgba(200, 182, 255, 0.48),
+    0 0 18px var(--accent-amethyst-glow);
+}
+
+.tool-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 52px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(14, 13, 18, 0.92);
+  border: 1px solid var(--hairline);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-ivory);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-atelier);
+}
+
+.tool-btn:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.inspector {
+  position: relative;
+  width: 288px;
+  padding: 22px 22px 20px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 182, 255, 0.25) transparent;
+  border-top-color: var(--hairline-inspector-top);
+  border-left-color: var(--hairline-inspector-left);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 72px rgba(0, 0, 0, 0.62);
+}
+
+.inspector::-webkit-scrollbar {
+  display: none;
+}
+
+.inspector::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 22px;
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-amethyst), transparent);
+  opacity: 0.65;
+}
+
+.inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.inspector-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: var(--text-ivory);
+  text-transform: uppercase;
+}
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--text-silver);
+  transition: color 0.2s ease, transform 0.35s var(--ease-atelier), background 0.2s ease;
+}
+
+.reset-btn:hover {
+  color: var(--text-ivory);
+  background: rgba(255, 255, 255, 0.06);
+  transform: rotate(-45deg);
+}
+
+.control-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.section-label {
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text-silver);
+}
+
+.section-value {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-ivory);
+}
+
+/* =========================================================================
+   8. STUDIO-LIT METALLIC SPHERE SWATCHES
+   ========================================================================= */
+.metal-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+
+.metal-swatch {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  transition: transform 0.3s var(--ease-atelier), box-shadow 0.3s ease;
+}
+
+.metal-swatch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 32% 20% at 34% 20%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.25) 48%, transparent 72%),
+    radial-gradient(ellipse 46% 18% at 52% 84%, rgba(255, 255, 255, 0.32) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.metal-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.72),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.metal-swatch:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.metal-swatch.active {
+  box-shadow:
+    0 0 0 3px rgba(10, 9, 14, 0.95),
+    0 0 0 4px rgba(200, 182, 255, 0.88),
+    0 0 20px rgba(200, 182, 255, 0.28);
+}
+
+.metal--platinum {
+  background:
+    linear-gradient(172deg, #f7f8fc 0%, #c8cdd8 22%, #686e7d 38%, #14151b 47%, #1c1d24 54%, #7e8494 65%, #e6eaf2 82%, #8c92a2 100%);
+}
+
+.metal--yellow {
+  background:
+    linear-gradient(172deg, #fff6d1 0%, #e6c675 23%, #9e782d 39%, #2b1d07 48%, #3c290b 55%, #b88f42 67%, #f5dfa2 83%, #9a742b 100%);
+}
+
+.metal--rose {
+  background:
+    linear-gradient(172deg, #fff0e8 0%, #e0ae9c 23%, #996654 39%, #2a1812 48%, #3c231a 55%, #b5806e 67%, #f2cfc2 83%, #996756 100%);
+}
+
+/* =========================================================================
+   9. STEP-CUT EMERALD GEMSTONE SWATCHES
+   ========================================================================= */
+.gem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.gem-swatch {
+  position: relative;
+  height: 58px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.25s var(--ease-atelier), border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gem-swatch:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.gem-swatch.active {
+  background: rgba(200, 182, 255, 0.09);
+  border-color: rgba(200, 182, 255, 0.72);
+  box-shadow: 0 0 18px rgba(200, 182, 255, 0.2), inset 0 0 10px rgba(200, 182, 255, 0.12);
+}
+
+.emerald-cut {
+  position: relative;
+  width: 30px;
+  height: 40px;
+  clip-path: polygon(22% 0%, 78% 0%, 100% 18%, 100% 82%, 78% 100%, 22% 100%, 0% 82%, 0% 18%);
+  background: linear-gradient(155deg, var(--g-hi) 0%, var(--g-mid) 36%, var(--g-deep) 68%, var(--g-edge) 100%);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+.emerald-cut::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(20% 0%, 80% 0%, 100% 16%, 100% 84%, 80% 100%, 20% 100%, 0% 84%, 0% 16%);
+  background: linear-gradient(180deg, var(--g-edge) 0%, var(--g-mid) 28%, var(--g-hi) 52%, var(--g-deep) 82%, var(--g-edge) 100%);
+}
+
+.emerald-cut::after {
+  content: "";
+  position: absolute;
+  inset: 7px 6px;
+  clip-path: polygon(18% 0%, 82% 0%, 100% 14%, 100% 86%, 82% 100%, 18% 100%, 0% 86%, 0% 14%);
+  background:
+    linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.72) 44%, transparent 56%),
+    linear-gradient(180deg, var(--g-hi) 0%, var(--g-mid) 50%, var(--g-deep) 100%);
+  opacity: 0.92;
+}
+
+.gem--lavender { --g-hi: #efe5ff; --g-mid: #a782e8; --g-deep: #4e2d8a; --g-edge: #2c1754; }
+.gem--diamond  { --g-hi: #ffffff; --g-mid: #cfd6e3; --g-deep: #5e6678; --g-edge: #2a2f3b; }
+.gem--emerald  { --g-hi: #b5f7d6; --g-mid: #32a871; --g-deep: #0f4d30; --g-edge: #072919; }
+.gem--sapphire { --g-hi: #bcd9ff; --g-mid: #3470db; --g-deep: #133175; --g-edge: #09183b; }
+
+.hairline-sep {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+/* =========================================================================
+   10. FINE TUNE ACCORDION & ULTRA-THIN SLIDERS
+   ========================================================================= */
+.accordion-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-silver);
+  transition: color 0.2s ease;
+}
+
+.accordion-btn:hover {
+  color: var(--text-ivory);
+}
+
+.accordion-btn svg {
+  transition: transform 0.3s var(--ease-atelier);
+}
+
+.accordion-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--ease-atelier);
+}
+
+.accordion-body.open {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 0;
+  transition: padding-top 0.34s var(--ease-atelier);
+}
+
+.accordion-body.open .accordion-inner {
+  padding-top: 16px;
+}
+
+.slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slider-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.slider-meta span:first-child {
+  color: var(--text-silver);
+}
+
+.slider-meta span:last-child {
+  color: var(--text-ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].atelier-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].atelier-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-ivory);
+  border: 1.5px solid var(--accent-amethyst);
+  box-shadow: 0 0 10px var(--accent-amethyst-glow);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].atelier-range::-webkit-slider-thumb:hover {
+  transform: scale(1.28);
+}
+
+/* =========================================================================
+   11. BOTTOM BAR (Editorial Title | Specimen Dock | Utility Cluster)
+   ========================================================================= */
+.bottom-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 210px;
+  transition: opacity 0.35s var(--ease-atelier);
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  color: var(--text-silver);
+  text-transform: uppercase;
+}
+
+.hero-name {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: 0.03em;
+  color: var(--text-ivory);
+}
+
+.hero-spec {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--text-silver);
+}
+
+.specimen-dock {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 14px;
+  gap: 6px;
+  max-width: min(56vw, 620px);
+  transition: opacity 0.35s var(--ease-atelier);
+}
+
+.dock-arrow {
+  width: 28px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-silver);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.dock-arrow:hover {
+  color: var(--text-ivory);
+  transform: scale(1.1);
+}
+
+.specimen-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  min-width: 0;
+  padding: 0 4px;
+  mask-image: linear-gradient(to right, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.specimen-list::-webkit-scrollbar {
+  display: none;
+}
+
+.specimen-tab {
+  position: relative;
+  min-width: 84px;
+  flex-shrink: 0;
+  padding: 9px 14px 10px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.specimen-tab:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.specimen-tab.active {
+  background: rgba(200, 182, 255, 0.08);
+  border-color: rgba(200, 182, 255, 0.26);
+}
+
+.specimen-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 0;
+  height: 1.5px;
+  background: var(--accent-amethyst);
+  box-shadow: 0 0 8px var(--accent-amethyst-glow);
+  transform: translateX(-50%);
+  transition: width 0.28s var(--ease-atelier);
+}
+
+.specimen-tab.active::after {
+  width: 24px;
+}
+
+.specimen-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s var(--ease-atelier);
+}
+
+.specimen-tab:hover .specimen-thumb,
+.specimen-tab.active .specimen-thumb {
+  transform: scale(1.08);
+}
+
+.specimen-num {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+  transition: color 0.25s ease;
+}
+
+.specimen-tab.active .specimen-num {
+  color: var(--accent-amethyst);
+}
+
+.specimen-label {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--text-silver);
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.specimen-tab.active .specimen-label {
+  color: var(--text-ivory);
+}
+
+.utility-cluster {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.utility-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-silver);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.utility-btn:hover {
+  color: var(--text-ivory);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.utility-btn.active {
+  color: var(--accent-amethyst);
+  border-color: rgba(200, 182, 255, 0.55);
+  background: var(--accent-amethyst-soft);
+}
+
+body.ui-hidden .top-bar,
+body.ui-hidden .middle-row,
+body.ui-hidden .hero-title,
+body.ui-hidden .specimen-dock,
+body.ui-hidden .reg-tick {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   12. MINIMAL TOP-CENTER TOAST NOTIFICATION
+   ========================================================================= */
+.toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 40;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+  transform: translate(-50%, -10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-atelier), transform 0.28s var(--ease-atelier);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* =========================================================================
+   13. RESPONSIVE SAFEGUARDS
+   ========================================================================= */
+@media (max-width: 1024px) {
+  .hud { padding: 18px 20px 20px; }
+  .inspector { width: 262px; }
+  .hero-name { font-size: 38px; }
+  .utility-cluster { min-width: auto; }
+  .reg-tick { display: none; }
+}
+
+@media (max-width: 780px) {
+  .hud {
+    padding: 16px 16px 18px;
+  }
+  .stage-horizon {
+    height: 22vh;
+  }
+  .brand-wordmark,
+  .model-pill,
+  .tool-rail,
+  .hero-spec,
+  .utility-cluster {
+    display: none;
+  }
+  .inspector {
+    display: none;
+  }
+  .bottom-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-title {
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+    gap: 5px;
+  }
+  .hero-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+  }
+  .hero-name {
+    font-size: 34px;
+  }
+  .specimen-dock {
+    width: 100%;
+    max-width: 100%;
+    padding: 6px;
+    gap: 4px;
+  }
+  .dock-arrow {
+    width: 24px;
+  }
+  .specimen-tab {
+    min-width: 74px;
+    padding: 8px 10px 9px;
+  }
+}

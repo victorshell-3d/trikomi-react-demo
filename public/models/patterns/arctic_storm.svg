@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgArctic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+
+    <linearGradient id="cobaltSweep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="45%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <linearGradient id="slateFadeUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.96" />
+      <stop offset="45%" stop-color="#1d4ed8" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="iceShard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.88" />
+      <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="iceGrain" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#1d4ed8" stroke-width="1.4" opacity="0.16" />
+    </pattern>
+
+    
+    <g id="torsoArcticV2">
+      
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgArctic)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#iceGrain)" />
+
+      
+      <g fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity="0.14">
+        <path d="M-20,160 Q140,80 280,190 T560,140" />
+        <path d="M-20,210 Q150,120 295,235 T560,185" />
+        <path d="M-20,260 Q160,165 310,280 T560,235" />
+        <path d="M-20,315 Q170,215 325,330 T560,285" />
+        <path d="M-20,375 Q180,265 340,385 T560,340" />
+        <path d="M-20,435 Q190,320 355,440 T560,395" />
+        <path d="M-20,495 Q200,375 370,495 T560,455" />
+      </g>
+
+      
+      <polygon points="220,0 540,0 540,320 430,215 470,185 335,85 375,65" fill="url(#cobaltSweep)" opacity="0.9" />
+      <polygon points="275,0 540,0 540,250 410,140 445,115" fill="#0f172a" opacity="0.82" />
+      <polygon points="315,0 355,0 540,185 540,215" fill="#38bdf8" opacity="0.92" />
+      <polygon points="385,0 405,0 540,135 540,150" fill="#ffffff" opacity="0.95" />
+
+      
+      <polygon points="0,120 145,260 95,275 0,185" fill="url(#iceShard)" />
+      <polygon points="0,205 110,315 72,325 0,255" fill="#0f172a" opacity="0.85" />
+      <polygon points="0,275 88,365 66,372 0,305" fill="#38bdf8" opacity="0.9" />
+
+      
+      <polygon points="0,475 185,680 0,680" fill="url(#slateFadeUp)" />
+      <polygon points="0,535 130,680 0,680" fill="#0f172a" />
+      <polygon points="20,515 168,680 148,680 6,522" fill="#38bdf8" />
+      <polygon points="55,480 235,680 218,680 42,488" fill="#1d4ed8" opacity="0.85" />
+
+      
+      <polygon points="355,680 540,460 540,680" fill="url(#slateFadeUp)" />
+      <polygon points="415,680 540,530 540,680" fill="#0f172a" />
+      <polygon points="375,680 540,485 540,505 394,680" fill="#38bdf8" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="#38bdf8" />
+      <rect x="0" y="664" width="540" height="6" fill="#0f172a" />
+      <rect x="0" y="670" width="540" height="10" fill="#1d4ed8" />
+    </g>
+
+    
+    <g id="sleeveArcticV2">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgArctic)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#iceGrain)" />
+
+      
+      <g fill="none" stroke="#1d4ed8" stroke-width="1.6" opacity="0.16">
+        <path d="M-10,80 Q250,15 510,80" />
+        <path d="M-10,120 Q250,55 510,120" />
+        <path d="M-10,160 Q250,95 510,160" />
+      </g>
+
+      
+      <polygon points="0,255 0,95 190,255" fill="#0f172a" />
+      <polygon points="500,255 500,95 310,255" fill="#0f172a" />
+      <polygon points="0,125 155,255 128,255 0,148" fill="#1d4ed8" />
+      <polygon points="500,125 345,255 372,255 500,148" fill="#1d4ed8" />
+      <polygon points="0,162 110,255 92,255 0,178" fill="#38bdf8" />
+      <polygon points="500,162 390,255 408,255 500,178" fill="#38bdf8" />
+
+      
+      <polygon points="250,65 290,145 250,215 210,145" fill="url(#iceShard)" opacity="0.85" />
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="#0f172a" />
+      <rect x="0" y="265" width="500" height="6" fill="#ffffff" />
+      <rect x="0" y="271" width="500" height="10" fill="#1d4ed8" />
+      <rect x="0" y="281" width="500" height="19" fill="#38bdf8" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="255"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveArcticV2" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveArcticV2" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveArcticV2" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveArcticV2" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#0f172a" />
+    <rect x="0" y="22" width="1700" height="14" fill="#1d4ed8" />
+    <rect x="0" y="36" width="1700" height="18" fill="#ffffff" />
+    <rect x="0" y="54" width="1700" height="14" fill="#38bdf8" />
+    <rect x="0" y="68" width="1700" height="22" fill="#0f172a" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#ffffff"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoArcticV2" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoArcticV2" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.59964)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.74657)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.59964)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.74657)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>

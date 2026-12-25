@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgIndigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171038" />
+      <stop offset="52%" stop-color="#171038" />
+      <stop offset="100%" stop-color="#171038" />
+    </linearGradient>
+
+    <linearGradient id="cyanNeon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="50%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+
+    <linearGradient id="magentaNeon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e11d84" />
+      <stop offset="50%" stop-color="#e11d84" />
+      <stop offset="100%" stop-color="#171038" />
+    </linearGradient>
+
+    <linearGradient id="cyberGlow" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e11d84" stop-opacity="0.32" />
+      <stop offset="50%" stop-color="#171038" stop-opacity="0" />
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.35" />
+    </linearGradient>
+
+    
+    <pattern id="cyberDots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="9" y="9" width="2" height="2" fill="#06b6d4" opacity="0.28" />
+    </pattern>
+
+    
+    <g id="torsoCyber">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgIndigo)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#cyberDots)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#cyberGlow)" />
+
+      
+      <g fill="none" stroke-linecap="square">
+        <polyline points="0,120 110,120 165,65 260,65" stroke="url(#cyanNeon)" stroke-width="6" />
+        <polyline points="0,148 122,148 177,93 310,93" stroke="#06b6d4" stroke-width="2.5" opacity="0.75" />
+        <polyline points="0,176 92,176 142,126 215,126" stroke="#f8fafc" stroke-width="1.5" opacity="0.65" />
+        <circle cx="260" cy="65" r="5" fill="#06b6d4" />
+        <circle cx="310" cy="93" r="4" fill="#06b6d4" />
+      </g>
+
+      
+      <g fill="none" stroke-linecap="square">
+        <polyline points="540,560 430,560 375,615 280,615" stroke="url(#magentaNeon)" stroke-width="6" />
+        <polyline points="540,532 418,532 363,587 230,587" stroke="#e11d84" stroke-width="2.5" opacity="0.75" />
+        <polyline points="540,504 448,504 398,554 325,554" stroke="#f8fafc" stroke-width="1.5" opacity="0.65" />
+        <circle cx="280" cy="615" r="5" fill="#e11d84" />
+        <circle cx="230" cy="587" r="4" fill="#e11d84" />
+      </g>
+
+      
+      <g transform="skewX(-24)">
+        <rect x="210" y="210" width="210" height="14" fill="url(#cyanNeon)" opacity="0.9" />
+        <rect x="275" y="232" width="180" height="8" fill="#f8fafc" opacity="0.88" />
+        <rect x="195" y="250" width="150" height="18" fill="url(#magentaNeon)" opacity="0.85" />
+        <rect x="355" y="250" width="90" height="18" fill="#06b6d4" opacity="0.65" />
+        <rect x="240" y="425" width="220" height="10" fill="url(#magentaNeon)" opacity="0.8" />
+        <rect x="295" y="445" width="140" height="6" fill="#06b6d4" opacity="0.9" />
+      </g>
+
+      
+      <rect x="0" y="260" width="10" height="160" fill="url(#magentaNeon)" />
+      <rect x="530" y="260" width="10" height="160" fill="url(#cyanNeon)" />
+
+      
+      <rect x="0" y="656" width="270" height="8" fill="url(#cyanNeon)" />
+      <rect x="270" y="656" width="270" height="8" fill="url(#magentaNeon)" />
+      <rect x="0" y="664" width="540" height="6" fill="#171038" />
+      <rect x="0" y="670" width="540" height="10" fill="#f8fafc" opacity="0.9" />
+    </g>
+
+    
+    <g id="sleeveCyber">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgIndigo)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#cyberDots)" />
+
+      
+      <rect x="40" y="75" width="190" height="12" fill="url(#cyanNeon)" opacity="0.9" />
+      <rect x="245" y="75" width="60" height="12" fill="#f8fafc" opacity="0.85" />
+      <rect x="115" y="102" width="280" height="16" fill="url(#magentaNeon)" opacity="0.88" />
+      <rect x="65" y="132" width="140" height="8" fill="#06b6d4" opacity="0.78" />
+      <rect x="220" y="132" width="215" height="8" fill="#e11d84" opacity="0.78" />
+
+      
+      <polyline points="0,200 130,200 175,255" fill="none" stroke="url(#cyanNeon)" stroke-width="5" />
+      <polyline points="500,200 370,200 325,255" fill="none" stroke="url(#magentaNeon)" stroke-width="5" />
+
+      
+      <rect x="0" y="255" width="250" height="10" fill="url(#cyanNeon)" />
+      <rect x="250" y="255" width="250" height="10" fill="url(#magentaNeon)" />
+      <rect x="0" y="265" width="500" height="6" fill="#171038" />
+      <rect x="0" y="271" width="500" height="10" fill="#f8fafc" />
+      <rect x="0" y="281" width="500" height="19" fill="#171038" />
+    </g>
+  
+    <clipPath id="clipLegArt"><rect x="0" y="0" width="540" height="640"/></clipPath>
+    <clipPath id="clipWaistBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <clipPath id="clipAnkleCuff"><rect x="0" y="265" width="500" height="35"/></clipPath>
+    <g id="__legArt" clip-path="url(#clipLegArt)">
+    <use href="#torsoCyber" transform="translate(540, 0) scale(-1, 1)" />
+  </g>
+    <g id="__waistArt" clip-path="url(#clipWaistBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#171038" />
+    <rect x="0" y="22" width="1700" height="14" fill="url(#cyanNeon)" />
+    <rect x="0" y="36" width="1700" height="18" fill="#f8fafc" />
+    <rect x="0" y="54" width="1700" height="14" fill="url(#magentaNeon)" />
+    <rect x="0" y="68" width="1700" height="22" fill="#171038" />
+  </g>
+    <g id="__cuffArt" clip-path="url(#clipAnkleCuff)">
+    <use href="#sleeveCyber" />
+  </g>
+  </defs>
+
+  <!-- Base coat matching kit primary color -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#171038"/>
+
+  <!-- 4 LEG PANELS (mirrored pairs so side stripes meet cleanly on outer seams) -->
+  <g transform="translate(59.8, 245.4) scale(0.83740, 2.01871)"><use href="#__legArt"/></g>
+  <g transform="translate(928.0, 245.8) scale(-0.77044, 1.99271)"><use href="#__legArt"/></g>
+  <g transform="translate(1119.9, 245.8) scale(0.77051, 1.99443)"><use href="#__legArt"/></g>
+  <g transform="translate(1987.6, 245.2) scale(-0.83624, 2.01903)"><use href="#__legArt"/></g>
+
+  <!-- WAISTBAND (full matching stripe band) -->
+  <g transform="translate(398.5, 27.9) scale(0.73584, 0.77067)"><use href="#__waistArt"/></g>
+
+  <!-- JOGGER ANKLE CUFFS (matching kit cuff stripes) -->
+  <g transform="translate(274.8, 1301.1) scale(0.89441, 1.84166)"><use href="#__cuffArt"/></g>
+  <g transform="translate(1326.0, 1301.3) scale(0.89536, 1.84096)"><use href="#__cuffArt"/></g>
+</svg>

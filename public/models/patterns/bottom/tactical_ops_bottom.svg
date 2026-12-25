@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgOlive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22281f" />
+      <stop offset="55%" stop-color="#22281f" />
+      <stop offset="100%" stop-color="#22281f" />
+    </linearGradient>
+
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d4b483" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#4d5d3b" />
+    </linearGradient>
+
+    <linearGradient id="sandFade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4b483" stop-opacity="0.88" />
+      <stop offset="55%" stop-color="#4d5d3b" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#22281f" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="ripstopGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22,0 L0,0 L0,22" fill="none" stroke="#d4b483" stroke-width="0.8" opacity="0.1" />
+      <rect x="0" y="0" width="2" height="2" fill="#4d5d3b" opacity="0.22" />
+    </pattern>
+
+    
+    <pattern id="cautionHatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect x="0" y="0" width="7" height="16" fill="#f59e0b" opacity="0.85" />
+    </pattern>
+
+    
+    <g id="torsoTactical">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgOlive)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#ripstopGrid)" />
+
+      
+      <polygon points="0,0 245,0 135,210 0,145" fill="#4d5d3b" opacity="0.82" />
+      <polygon points="315,0 540,0 540,185 385,115" fill="#22281f" />
+      <polygon points="165,120 390,45 435,245 190,320" fill="#22281f" opacity="0.92" />
+      <polygon points="0,245 185,175 125,435 0,480" fill="#22281f" opacity="0.78" />
+      <polygon points="340,295 540,220 540,475 375,410" fill="#4d5d3b" opacity="0.72" />
+      <polygon points="95,470 340,390 280,680 0,680" fill="#22281f" />
+      <polygon points="335,445 540,510 540,680 280,680" fill="url(#sandFade)" opacity="0.45" />
+
+      
+      <polygon points="0,175 140,122 152,148 0,205" fill="#d4b483" opacity="0.92" />
+      <polygon points="370,385 540,320 540,348 382,410" fill="#d4b483" opacity="0.85" />
+      <polygon points="120,565 295,498 302,516 128,582" fill="#d4b483" opacity="0.78" />
+
+      
+      <polygon points="0,410 210,330 222,348 0,432" fill="url(#amberGrad)" />
+      <polygon points="315,155 540,70 540,86 322,171" fill="url(#amberGrad)" />
+
+      
+      <polygon points="415,680 540,555 540,680" fill="url(#cautionHatch)" opacity="0.75" />
+      <polygon points="448,680 540,588 540,680" fill="#22281f" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="#d4b483" />
+      <rect x="0" y="664" width="540" height="6" fill="#22281f" />
+      <rect x="0" y="670" width="540" height="10" fill="#f59e0b" />
+    </g>
+
+    
+    <g id="sleeveTactical">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgOlive)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#ripstopGrid)" />
+
+      
+      <polygon points="0,0 190,0 130,255 0,255" fill="#4d5d3b" opacity="0.78" />
+      <polygon points="190,0 385,0 325,255 130,255" fill="#22281f" />
+      <polygon points="385,0 500,0 500,255 325,255" fill="#22281f" opacity="0.82" />
+
+      
+      <polygon points="0,105 500,45 500,72 0,132" fill="#d4b483" opacity="0.9" />
+      <polygon points="0,145 500,85 500,102 0,162" fill="url(#amberGrad)" />
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="url(#cautionHatch)" />
+      <rect x="0" y="265" width="500" height="6" fill="#22281f" />
+      <rect x="0" y="271" width="500" height="10" fill="#d4b483" />
+      <rect x="0" y="281" width="500" height="19" fill="#22281f" />
+    </g>
+  
+    <clipPath id="clipLegArt"><rect x="0" y="0" width="540" height="640"/></clipPath>
+    <clipPath id="clipWaistBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <clipPath id="clipAnkleCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <g id="__legArt" clip-path="url(#clipLegArt)">
+    <use href="#torsoTactical" transform="translate(540, 0) scale(-1, 1)" />
+  </g>
+    <g id="__waistArt" clip-path="url(#clipWaistBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#22281f" />
+    <rect x="0" y="22" width="1700" height="14" fill="#4d5d3b" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#amberGrad)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#d4b483" />
+    <rect x="0" y="68" width="1700" height="22" fill="#22281f" />
+  </g>
+    <g id="__cuffArt" clip-path="url(#clipAnkleCuff)">
+    <use href="#sleeveTactical" />
+  </g>
+  </defs>
+
+  <!-- Base coat matching kit primary color -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#22281f"/>
+
+  <!-- 4 LEG PANELS (mirrored pairs so side stripes meet cleanly on outer seams) -->
+  <g transform="translate(59.8, 245.4) scale(0.83740, 2.01871)"><use href="#__legArt"/></g>
+  <g transform="translate(928.0, 245.8) scale(-0.77044, 1.99271)"><use href="#__legArt"/></g>
+  <g transform="translate(1119.9, 245.8) scale(0.77051, 1.99443)"><use href="#__legArt"/></g>
+  <g transform="translate(1987.6, 245.2) scale(-0.83624, 2.01903)"><use href="#__legArt"/></g>
+
+  <!-- WAISTBAND (full matching stripe band) -->
+  <g transform="translate(398.5, 27.9) scale(0.73584, 0.77067)"><use href="#__waistArt"/></g>
+
+  <!-- JOGGER ANKLE CUFFS (matching kit cuff stripes) -->
+  <g transform="translate(274.8, 1423.9) scale(0.89441, 1.43240)"><use href="#__cuffArt"/></g>
+  <g transform="translate(1326.0, 1424.0) scale(0.89536, 1.43186)"><use href="#__cuffArt"/></g>
+</svg>

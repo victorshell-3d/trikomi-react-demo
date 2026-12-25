@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": false,
+    "paths": {
+      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
+      "@trikomi/core/eyewear": ["../../../trikomi/packages/eyewear/src/index.ts"],
+      "@trikomi/eyewear": ["../../../trikomi/packages/eyewear/src/index.ts"],
+      "@runtime-sdk/core": ["../../../trikomi-runtime/packages/core/src/index.ts"],
+      "three": ["../../node_modules/@types/three"]
+    }
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgCarbon20" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171b22" />
+      <stop offset="52%" stop-color="#171b22" />
+      <stop offset="100%" stop-color="#171b22" />
+    </linearGradient>
+
+    <linearGradient id="coralArc20" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff5e5b" />
+      <stop offset="48%" stop-color="#ff5e5b" />
+      <stop offset="100%" stop-color="#ff5e5b" />
+    </linearGradient>
+
+    <linearGradient id="cyanArc20" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="48%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#00e5ff" />
+    </linearGradient>
+
+    <linearGradient id="titaniumFade20" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#171b22" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#171b22" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="carbonWeave20" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect x="0" y="0" width="6" height="6" fill="#171b22" opacity="0.45" />
+      <rect x="6" y="6" width="6" height="6" fill="#171b22" opacity="0.45" />
+    </pattern>
+
+    
+    <g id="torsoCarbon20">
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgCarbon20)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#carbonWeave20)" />
+      <rect x="0" y="0" width="540" height="240" fill="url(#titaniumFade20)" />
+
+      
+      <g opacity="0.88">
+        <polygon points="0,420 540,210 540,248 0,458" fill="#171b22" />
+        <polygon points="0,470 540,260 540,290 0,500" fill="#171b22" />
+        <polygon points="0,512 540,302 540,324 0,534" fill="url(#coralArc20)" />
+        <polygon points="0,546 540,336 540,352 0,562" fill="#e2e8f0" opacity="0.9" />
+        <polygon points="0,574 540,364 540,376 0,586" fill="url(#cyanArc20)" />
+        <polygon points="0,598 540,388 540,396 0,606" fill="#171b22" />
+        <polygon points="0,618 540,408 540,413 0,623" fill="#ff5e5b" opacity="0.65" />
+      </g>
+
+      
+      <path d="M-20,255 Q270,385 560,145" fill="none" stroke="url(#cyanArc20)" stroke-width="10" />
+      <path d="M-20,275 Q270,405 560,165" fill="none" stroke="#171b22" stroke-width="6" />
+      <path d="M-20,287 Q270,417 560,177" fill="none" stroke="url(#coralArc20)" stroke-width="6" />
+
+      
+      <polygon points="0,0 165,0 0,68" fill="#171b22" />
+      <polygon points="540,0 375,0 540,68" fill="#171b22" />
+      <line x1="0" y1="68" x2="165" y2="0" stroke="url(#coralArc20)" stroke-width="5" />
+      <line x1="540" y1="68" x2="375" y2="0" stroke="url(#cyanArc20)" stroke-width="5" />
+
+      
+      <rect x="0" y="656" width="270" height="8" fill="url(#coralArc20)" />
+      <rect x="270" y="656" width="270" height="8" fill="url(#cyanArc20)" />
+      <rect x="0" y="664" width="540" height="6" fill="#171b22" />
+      <rect x="0" y="670" width="540" height="10" fill="#e2e8f0" />
+    </g>
+
+    
+    <g id="sleeveCarbon20">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgCarbon20)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#carbonWeave20)" />
+
+      
+      <polygon points="0,120 500,60 500,82 0,142" fill="#171b22" />
+      <polygon points="0,152 500,92 500,108 0,168" fill="url(#coralArc20)" />
+      <polygon points="0,178 500,118 500,126 0,186" fill="#e2e8f0" opacity="0.9" />
+      <polygon points="0,196 500,136 500,148 0,208" fill="url(#cyanArc20)" />
+
+      
+      <path d="M-10,65 Q250,15 510,65" fill="none" stroke="#e2e8f0" stroke-width="2.5" opacity="0.35" />
+
+      
+      <rect x="0" y="255" width="250" height="10" fill="url(#coralArc20)" />
+      <rect x="250" y="255" width="250" height="10" fill="url(#cyanArc20)" />
+      <rect x="0" y="265" width="500" height="6" fill="#171b22" />
+      <rect x="0" y="271" width="500" height="10" fill="#e2e8f0" />
+      <rect x="0" y="281" width="500" height="19" fill="#171b22" />
+    </g>
+  
+    <clipPath id="clipLegArt"><rect x="0" y="0" width="540" height="640"/></clipPath>
+    <clipPath id="clipWaistBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <clipPath id="clipAnkleCuff"><rect x="0" y="265" width="500" height="35"/></clipPath>
+    <g id="__legArt" clip-path="url(#clipLegArt)">
+    <use href="#torsoCarbon20" transform="translate(540, 0) scale(-1, 1)" />
+  </g>
+    <g id="__waistArt" clip-path="url(#clipWaistBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#171b22" />
+    <rect x="0" y="22" width="850" height="14" fill="url(#coralArc20)" />
+    <rect x="850" y="22" width="850" height="14" fill="url(#cyanArc20)" />
+    <rect x="0" y="36" width="1700" height="18" fill="#e2e8f0" />
+    <rect x="0" y="54" width="1700" height="14" fill="#171b22" />
+    <rect x="0" y="68" width="1700" height="22" fill="#171b22" />
+  </g>
+    <g id="__cuffArt" clip-path="url(#clipAnkleCuff)">
+    <use href="#sleeveCarbon20" />
+  </g>
+  </defs>
+
+  <!-- Base coat matching kit primary color -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#171b22"/>
+
+  <!-- 4 LEG PANELS (mirrored pairs so side stripes meet cleanly on outer seams) -->
+  <g transform="translate(59.8, 245.4) scale(0.83740, 2.01871)"><use href="#__legArt"/></g>
+  <g transform="translate(928.0, 245.8) scale(-0.77044, 1.99271)"><use href="#__legArt"/></g>
+  <g transform="translate(1119.9, 245.8) scale(0.77051, 1.99443)"><use href="#__legArt"/></g>
+  <g transform="translate(1987.6, 245.2) scale(-0.83624, 2.01903)"><use href="#__legArt"/></g>
+
+  <!-- WAISTBAND (full matching stripe band) -->
+  <g transform="translate(398.5, 27.9) scale(0.73584, 0.77067)"><use href="#__waistArt"/></g>
+
+  <!-- JOGGER ANKLE CUFFS (matching kit cuff stripes) -->
+  <g transform="translate(274.8, 1301.1) scale(0.89441, 1.84166)"><use href="#__cuffArt"/></g>
+  <g transform="translate(1326.0, 1301.3) scale(0.89536, 1.84096)"><use href="#__cuffArt"/></g>
+</svg>

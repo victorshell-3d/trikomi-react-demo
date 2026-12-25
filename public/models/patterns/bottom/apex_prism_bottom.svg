@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgObs18v3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141926" />
+      <stop offset="50%" stop-color="#141926" />
+      <stop offset="100%" stop-color="#141926" />
+    </linearGradient>
+
+    <linearGradient id="acidFadeUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#bfff00" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#bfff00" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#141926" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="pinkFadeUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ff1493" stop-opacity="0.92" />
+      <stop offset="45%" stop-color="#ff1493" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#141926" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="cyanPinkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#ff1493" />
+    </linearGradient>
+
+    <linearGradient id="acidCyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bfff00" />
+      <stop offset="60%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#141926" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="speedMesh18v3" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#ffffff" stroke-width="1.2" opacity="0.06" />
+    </pattern>
+
+    
+    <pattern id="neonDots18v3" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.5" fill="#bfff00" opacity="0.18" />
+    </pattern>
+
+    
+    <g id="torso18v3">
+      
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgObs18v3)" />
+      <rect x="0" y="0" width="540" height="680" fill="url(#speedMesh18v3)" />
+
+      
+      <polygon points="0,0 270,0 110,210 0,165" fill="url(#acidFadeUp)" opacity="0.28" />
+      <polygon points="540,0 270,0 430,210 540,165" fill="url(#pinkFadeUp)" opacity="0.28" />
+      <polygon points="0,0 220,0 85,175 0,140" fill="url(#neonDots18v3)" />
+      <polygon points="540,0 320,0 455,175 540,140" fill="url(#neonDots18v3)" />
+
+      
+      <polygon points="0,120 195,0 222,0 0,142" fill="#bfff00" />
+      <polygon points="540,120 345,0 318,0 540,142" fill="#ff1493" />
+      <polygon points="0,154 242,0 250,0 0,162" fill="#ffffff" opacity="0.85" />
+      <polygon points="540,154 298,0 290,0 540,162" fill="#ffffff" opacity="0.85" />
+
+      
+      <polygon points="0,330 165,680 0,680" fill="url(#acidFadeUp)" opacity="0.65" />
+      <polygon points="540,330 375,680 540,680" fill="url(#pinkFadeUp)" opacity="0.65" />
+
+      
+      <polygon points="0,375 110,680 86,680 0,425" fill="#bfff00" />
+      <polygon points="540,375 430,680 454,680 540,425" fill="#ff1493" />
+      <polygon points="0,460 72,680 58,680 0,492" fill="#ffffff" />
+      <polygon points="540,460 468,680 482,680 540,492" fill="#ffffff" />
+
+      
+      <polygon points="0,530 48,680 28,680 0,585" fill="#141926" />
+      <polygon points="540,530 492,680 512,680 540,585" fill="#141926" />
+
+      
+      <g opacity="0.22" fill="none" stroke-linejoin="miter">
+        <polyline points="110,320 270,415 430,320" stroke="#ffffff" stroke-width="3" />
+        <polyline points="135,365 270,445 405,365" stroke="#bfff00" stroke-width="4" />
+        <polyline points="160,410 270,475 380,410" stroke="#ff1493" stroke-width="4" />
+        <polyline points="185,455 270,505 355,455" stroke="#ffffff" stroke-width="3" />
+      </g>
+
+      
+      <rect x="0" y="656" width="270" height="8" fill="#bfff00" />
+      <rect x="270" y="656" width="270" height="8" fill="#ff1493" />
+      <rect x="0" y="664" width="540" height="6" fill="#141926" />
+      <rect x="0" y="670" width="540" height="10" fill="url(#cyanPinkGrad)" />
+    </g>
+
+    
+    <g id="sleeve18v3">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgObs18v3)" />
+      <rect x="0" y="0" width="500" height="255" fill="url(#speedMesh18v3)" />
+
+      
+      <polygon points="0,255 0,115 170,255" fill="url(#acidFadeUp)" opacity="0.6" />
+      <polygon points="500,255 500,115 330,255" fill="url(#pinkFadeUp)" opacity="0.6" />
+
+      <polygon points="0,130 148,255 122,255 0,152" fill="#bfff00" />
+      <polygon points="500,130 352,255 378,255 500,152" fill="#ff1493" />
+
+      <polygon points="0,175 96,255 82,255 0,188" fill="#ffffff" />
+      <polygon points="500,175 404,255 418,255 500,188" fill="#ffffff" />
+
+      
+      <polyline points="175,180 250,225 325,180" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.45" />
+
+      
+      <rect x="0" y="255" width="250" height="10" fill="#bfff00" />
+      <rect x="250" y="255" width="250" height="10" fill="#ff1493" />
+      <rect x="0" y="265" width="500" height="6" fill="#141926" />
+      <rect x="0" y="271" width="500" height="10" fill="#ffffff" />
+      <rect x="0" y="281" width="500" height="19" fill="#141926" />
+    </g>
+  
+    <clipPath id="clipLegArt"><rect x="0" y="0" width="540" height="640"/></clipPath>
+    <clipPath id="clipWaistBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <clipPath id="clipAnkleCuff"><rect x="0" y="265" width="500" height="35"/></clipPath>
+    <g id="__legArt" clip-path="url(#clipLegArt)">
+    <use href="#torso18v3" />
+  </g>
+    <g id="__waistArt" clip-path="url(#clipWaistBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#141926" />
+    <rect x="0" y="22" width="850" height="14" fill="#bfff00" />
+    <rect x="850" y="22" width="850" height="14" fill="#ff1493" />
+    <rect x="0" y="36" width="1700" height="18" fill="#ffffff" />
+    <rect x="0" y="54" width="1700" height="14" fill="#ffffff" />
+    <rect x="0" y="68" width="1700" height="22" fill="#141926" />
+  </g>
+    <g id="__cuffArt" clip-path="url(#clipAnkleCuff)">
+    <use href="#sleeve18v3" />
+  </g>
+  </defs>
+
+  <!-- Base coat matching kit primary color -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#141926"/>
+
+  <!-- 4 LEG PANELS (mirrored pairs so side stripes meet cleanly on outer seams) -->
+  <g transform="translate(59.8, 245.4) scale(0.83740, 2.01871)"><use href="#__legArt"/></g>
+  <g transform="translate(928.0, 245.8) scale(-0.77044, 1.99271)"><use href="#__legArt"/></g>
+  <g transform="translate(1119.9, 245.8) scale(0.77051, 1.99443)"><use href="#__legArt"/></g>
+  <g transform="translate(1987.6, 245.2) scale(-0.83624, 2.01903)"><use href="#__legArt"/></g>
+
+  <!-- WAISTBAND (full matching stripe band) -->
+  <g transform="translate(398.5, 27.9) scale(0.73584, 0.77067)"><use href="#__waistArt"/></g>
+
+  <!-- JOGGER ANKLE CUFFS (matching kit cuff stripes) -->
+  <g transform="translate(274.8, 1301.1) scale(0.89441, 1.84166)"><use href="#__cuffArt"/></g>
+  <g transform="translate(1326.0, 1301.3) scale(0.89536, 1.84096)"><use href="#__cuffArt"/></g>
+</svg>

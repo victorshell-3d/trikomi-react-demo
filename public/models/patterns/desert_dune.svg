@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="2048" height="2048">
+  <defs>
+
+    
+    
+    
+    
+    
+    
+
+    <linearGradient id="bgEspressoV2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#291e19" />
+      <stop offset="50%" stop-color="#291e19" />
+      <stop offset="100%" stop-color="#291e19" />
+    </linearGradient>
+
+    <linearGradient id="duneGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e6c29f" />
+      <stop offset="45%" stop-color="#e6c29f" />
+      <stop offset="100%" stop-color="#d97742" />
+    </linearGradient>
+
+    <linearGradient id="terraWaveUp" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d97742" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#7c2d12" stop-opacity="0.78" />
+      <stop offset="85%" stop-color="#291e19" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="terraWaveDown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6c29f" stop-opacity="0.88" />
+      <stop offset="38%" stop-color="#d97742" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#291e19" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <pattern id="duneHatchL" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#e6c29f" stroke-width="2" opacity="0.48" />
+    </pattern>
+
+    <pattern id="duneHatchR" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#e6c29f" stroke-width="2" opacity="0.48" />
+    </pattern>
+
+    
+    <g id="torsoDesertV2">
+      
+      <rect x="0" y="0" width="540" height="680" fill="url(#bgEspressoV2)" />
+
+      
+      <g fill="none" stroke="#e6c29f" stroke-width="1.5" opacity="0.12">
+        <path d="M-20,120 C120,40 280,220 560,110" />
+        <path d="M-20,175 C135,95 295,275 560,165" />
+        <path d="M-20,235 C150,155 310,335 560,225" />
+        <path d="M-20,295 C165,215 325,395 560,285" />
+        <path d="M-20,355 C180,275 340,455 560,345" />
+        <path d="M-20,415 C195,335 355,515 560,405" />
+      </g>
+
+      
+      <path d="M0,0 L240,0 C175,110 85,180 0,245 Z" fill="url(#terraWaveDown)" opacity="0.88" />
+      <path d="M540,0 L300,0 C365,110 455,180 540,245 Z" fill="url(#terraWaveDown)" opacity="0.88" />
+      <path d="M0,0 L165,0 C120,85 55,135 0,180 Z" fill="url(#duneHatchL)" />
+      <path d="M540,0 L375,0 C420,85 485,135 540,180 Z" fill="url(#duneHatchR)" />
+
+      
+      <path d="M185,0 C130,95 65,150 0,205" fill="none" stroke="url(#duneGold)" stroke-width="10" />
+      <path d="M355,0 C410,95 475,150 540,205" fill="none" stroke="url(#duneGold)" stroke-width="10" />
+
+      
+      <path d="M-10,480 C160,360 360,590 550,435 L550,680 L-10,680 Z" fill="url(#terraWaveUp)" />
+      <path d="M-10,545 C180,440 360,620 550,495 L550,680 L-10,680 Z" fill="#7c2d12" opacity="0.82" />
+      <path d="M-10,600 C175,525 365,650 550,565 L550,680 L-10,680 Z" fill="#291e19" opacity="0.92" />
+
+      
+      <path d="M-10,480 C160,360 360,590 550,435" fill="none" stroke="url(#duneGold)" stroke-width="8" />
+      <path d="M-10,545 C180,440 360,620 550,495" fill="none" stroke="#e6c29f" stroke-width="4" opacity="0.9" />
+
+      
+      <polygon points="0,420 135,680 0,680" fill="url(#duneHatchL)" opacity="0.55" />
+      <polygon points="540,420 405,680 540,680" fill="url(#duneHatchR)" opacity="0.55" />
+
+      
+      <rect x="0" y="656" width="540" height="8" fill="#e6c29f" />
+      <rect x="0" y="664" width="540" height="6" fill="#291e19" />
+      <rect x="0" y="670" width="540" height="10" fill="#d97742" />
+    </g>
+
+    
+    <g id="sleeveDesertV2">
+      <rect x="0" y="0" width="500" height="300" fill="url(#bgEspressoV2)" />
+
+      
+      <g fill="none" stroke="#e6c29f" stroke-width="1.4" opacity="0.14">
+        <path d="M-10,90 C150,30 350,150 510,80" />
+        <path d="M-10,130 C150,70 350,190 510,120" />
+      </g>
+
+      
+      <path d="M-10,175 C150,95 350,215 510,130 L510,255 L-10,255 Z" fill="url(#terraWaveUp)" />
+      <path d="M-10,175 C150,95 350,215 510,130" fill="none" stroke="url(#duneGold)" stroke-width="8" />
+      <polygon points="0,190 140,255 0,255" fill="url(#duneHatchL)" opacity="0.65" />
+      <polygon points="500,190 360,255 500,255" fill="url(#duneHatchR)" opacity="0.65" />
+
+      
+      <rect x="0" y="255" width="500" height="10" fill="#e6c29f" />
+      <rect x="0" y="265" width="500" height="6" fill="#291e19" />
+      <rect x="0" y="271" width="500" height="10" fill="#d97742" />
+      <rect x="0" y="281" width="500" height="19" fill="#291e19" />
+    </g>
+  
+    <clipPath id="clipFrontPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipBackPanel"><rect x="0" y="0" width="540" height="680"/></clipPath>
+    <clipPath id="clipSleeveBody"><rect x="0" y="0" width="500" height="255"/></clipPath>
+    <clipPath id="clipSleeveCuff"><rect x="0" y="255" width="500" height="45"/></clipPath>
+    <clipPath id="clipCollarBand"><rect x="0" y="0" width="1700" height="90"/></clipPath>
+    <g id="__zoneLeftSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveDesertV2" />
+  </g>
+    <g id="__zoneRightSleeveBody" clip-path="url(#clipSleeveBody)">
+    <use href="#sleeveDesertV2" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneLeftSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveDesertV2" />
+  </g>
+    <g id="__zoneRightSleeveCuff" clip-path="url(#clipSleeveCuff)">
+    <use href="#sleeveDesertV2" transform="translate(500, 0) scale(-1, 1)" />
+  </g>
+    <g id="__zoneCollarBand" clip-path="url(#clipCollarBand)">
+    <rect x="0" y="0" width="1700" height="22" fill="#291e19" />
+    <rect x="0" y="22" width="1700" height="14" fill="#7c2d12" />
+    <rect x="0" y="36" width="1700" height="18" fill="url(#duneGold)" />
+    <rect x="0" y="54" width="1700" height="14" fill="#d97742" />
+    <rect x="0" y="68" width="1700" height="22" fill="#291e19" />
+  </g>
+  </defs>
+
+  <!-- Base coat (matches kit primary color so hoods & seams never turn white) -->
+  <rect x="0" y="0" width="2048" height="2048" fill="#291e19"/>
+
+  <!-- FRONT BODY (above WAISTBAND) -->
+  <g transform="translate(148.4, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipFrontPanel)">
+    
+    <use href="#torsoDesertV2" />
+  
+  </g>
+
+  <!-- BACK BODY (above WAISTBAND) -->
+  <g transform="translate(1049.5, 88.5) scale(1.15712, 1.22519)" clip-path="url(#clipBackPanel)">
+    
+    <use href="#torsoDesertV2" transform="translate(540, 0) scale(-1, 1)" />
+  
+  </g>
+
+  <!-- WAISTBAND (jacket / hoodie / basketball bottom hems) -->
+  <g transform="translate(20.5, 942.1) scale(1.04809, 1.36533)">
+    <use href="#__zoneCollarBand"/>
+  </g>
+
+  <!-- LEFT SLEEVE (continuous long-sleeve: upper + half_1+hem, mirrored right at end of half_1+hem into p2 + p3) -->
+  <g transform="translate(67.2, 1071.2) scale(0.87821, 1.59964)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.74657)">
+    <use href="#__zoneLeftSleeveBody"/>
+  </g>
+
+  <!-- RIGHT SLEEVE (continuous long-sleeve: upper + half_1 hem, mirrored right at end of half_1 hem into p2 + p3) -->
+  <g transform="translate(620.1, 1071.2) scale(0.87823, 1.59964)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.74657)">
+    <use href="#__zoneRightSleeveBody"/>
+  </g>
+
+  <!-- CUFF_LEFT (half_1 + hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(61.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+  <g transform="translate(149.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneLeftSleeveCuff"/>
+  </g>
+
+  <!-- CUFF_RIGHT (half_1 hem slot & elastic long-sleeve cuff) -->
+  <g transform="translate(614.4, 1696.1) scale(0.90112, 0.91022)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+  <g transform="translate(702.7, 1699.4) scale(0.54804, 1.06635)">
+    <use href="#__zoneRightSleeveCuff"/>
+  </g>
+
+  <!-- COLLAR BANDS (round, vneck, jacket, polo1, polo2, bball neckbands) -->
+  <g transform="translate(1151.0, 1891.5) scale(0.32672, 0.19285)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1847.8) scale(0.33490, 0.21278)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1745.1) scale(0.33635, 0.86796)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1585.8) scale(0.33166, 0.52443)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1151.0, 1657.6) scale(0.34805, 0.69929)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1110.0) scale(0.11571, 2.05710)"><use href="#__zoneCollarBand"/></g>
+  <g transform="translate(1846.8, 1351.7) scale(0.11571, 0.77141)"><use href="#__zoneCollarBand"/></g>
+</svg>
