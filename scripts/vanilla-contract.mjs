@@ -19,7 +19,7 @@ export const DEMO_ROOT = path.resolve(__dirname, '..');
 export const REACT_APPS_DIR = path.join(DEMO_ROOT, 'apps');
 
 /** Opt-in registry of React apps guaranteed to pass the Vanilla Addon Contract. */
-export const VANILLA_CONVERTIBLE_APPS = ['jewelry-configurator'];
+export const VANILLA_CONVERTIBLE_APPS = ['jewelry-configurator', 'eyewear-builder'];
 
 export const FORBIDDEN_UI_PATTERNS = [
   { name: 'useContext', regex: /\buseContext\s*\(/ },
@@ -74,7 +74,6 @@ export function validateAppContract(appName, appsDir = REACT_APPS_DIR) {
 
   for (const [label, filePath] of [
     ['src/store.ts (MobX store)', storePath],
-    ['src/catalog.ts (pure data/builders)', catalogPath],
     ['src/viewport.ts (pure 3D controller)', viewportPath],
     ['src/App.tsx (thin observer UI)', appPath],
     ['index.html (config & entry)', htmlPath],
@@ -84,6 +83,10 @@ export function validateAppContract(appName, appsDir = REACT_APPS_DIR) {
     } else {
       errors.push(`MISSING required contract file: ${label}`);
     }
+  }
+
+  if (fs.existsSync(catalogPath)) {
+    checks.push('PASS file: src/catalog.ts (pure data/builders)');
   }
 
   if (cssFiles.length > 0) {

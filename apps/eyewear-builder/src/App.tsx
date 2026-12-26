@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { GpuProfileCanvas } from './components/GpuProfileCanvas';
 import { Eyewear3DView } from './components/Eyewear3DView';
 import { VectorCanvas } from './components/VectorCanvas';
+import { eyewearUiStore } from './store';
 import {
   eyewearStore,
   mirrorPathPoints,
@@ -15,24 +16,9 @@ import {
   getLensMaterial
 } from '@trikomi/core/eyewear';
 
-type CatalogTab = 'frames' | 'materials' | 'tune';
-type FrameCategory = 'all' | 'dual' | 'double-bridge' | 'monoshield' | 'half-rim' | 'rimless';
-type ViewMode = '2d' | 'split' | '3d' | 'studio';
-
 export const App: React.FC = observer(() => {
-  const [viewMode, setViewMode] = useState<ViewMode>('3d');
-  const [activeTab, setActiveTab] = useState<CatalogTab>('frames');
-  const [catalogOpen, setCatalogOpen] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [category, setCategory] = useState<FrameCategory>('all');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((cur) => (cur === msg ? null : cur));
-    }, 2600);
-  };
+  const { viewMode, activeTab, catalogOpen, searchQuery, category, toastMessage, filteredPresets, activePreset } = eyewearUiStore;
+  const showToast = (msg: string) => eyewearUiStore.showToast(msg);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -50,18 +36,6 @@ export const App: React.FC = observer(() => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  const filteredPresets = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return FRAME_PRESETS.filter((fp) => {
-      const mode = fp.frameMode ?? 'dual';
-      if (category !== 'all' && mode !== category) return false;
-      if (q && !fp.name.toLowerCase().includes(q) && !fp.id.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [searchQuery, category]);
-
-  const activePreset = FRAME_PRESETS.find((p) => p.id === eyewearStore.activeFrameId);
 
   return (
     <div className={`builder-shell ${viewMode === 'studio' ? 'builder-shell--studio' : ''}`}>
@@ -119,7 +93,7 @@ export const App: React.FC = observer(() => {
                 key={m.id}
                 type="button"
                 className={`view-mode-btn ${viewMode === m.id ? 'active' : ''}`}
-                onClick={() => setViewMode(m.id)}
+                onClick={() => eyewearUiStore.setViewMode(m.id)}
               >
                 {m.label}
               </button>
@@ -128,7 +102,7 @@ export const App: React.FC = observer(() => {
           <button
             type="button"
             className={`hdr-btn ${catalogOpen ? 'active' : ''}`}
-            onClick={() => setCatalogOpen((v) => !v)}
+            onClick={() => eyewearUiStore.toggleCatalog()}
           >
             {catalogOpen ? 'Hide Catalog' : 'Show Catalog'}
           </button>
@@ -178,21 +152,21 @@ export const App: React.FC = observer(() => {
               <button
                 type="button"
                 className={`catalog-tab ${activeTab === 'frames' ? 'active' : ''}`}
-                onClick={() => setActiveTab('frames')}
+                onClick={() => eyewearUiStore.setActiveTab('frames')}
               >
                 Frames ({FRAME_PRESETS.length})
               </button>
               <button
                 type="button"
                 className={`catalog-tab ${activeTab === 'materials' ? 'active' : ''}`}
-                onClick={() => setActiveTab('materials')}
+                onClick={() => eyewearUiStore.setActiveTab('materials')}
               >
                 Materials
               </button>
               <button
                 type="button"
                 className={`catalog-tab ${activeTab === 'tune' ? 'active' : ''}`}
-                onClick={() => setActiveTab('tune')}
+                onClick={() => eyewearUiStore.setActiveTab('tune')}
               >
                 Tune
               </button>
@@ -206,7 +180,7 @@ export const App: React.FC = observer(() => {
                     className="catalog-search"
                     placeholder={`Search ${FRAME_PRESETS.length} frame styles...`}
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => eyewearUiStore.setSearchQuery(e.target.value)}
                   />
                   <div className="filter-pills">
                     {(
@@ -223,7 +197,7 @@ export const App: React.FC = observer(() => {
                         key={pill.id}
                         type="button"
                         className={`filter-pill ${category === pill.id ? 'active' : ''}`}
-                        onClick={() => setCategory(pill.id)}
+                        onClick={() => eyewearUiStore.setCategory(pill.id)}
                       >
                         {pill.label}
                       </button>
