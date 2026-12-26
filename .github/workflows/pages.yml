@@ -2,7 +2,7 @@ name: Deploy Demos to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "react"]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main (Zero-React @trikomi/core/ui)
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: branch-main
+
+      - name: Checkout react (Legacy React)
+        uses: actions/checkout@v4
+        with:
+          ref: react
+          path: branch-react
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -32,20 +42,35 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
 
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-      - name: Build Demos
-        run: node build-monorepo.js
+      - name: Install & build main
+        working-directory: branch-main
+        run: |
+          pnpm install --no-frozen-lockfile
+          node build-monorepo.js
         env:
           VITE_BASE_URL: /trikomi-react-demo/
+
+      - name: Install & build react
+        working-directory: branch-react
+        run: |
+          pnpm install --no-frozen-lockfile
+          node build-monorepo.js
+        env:
+          VITE_BASE_URL: /trikomi-react-demo/react/
+
+      - name: Merge outputs
+        run: |
+          mkdir -p _site/react
+          cp -a branch-main/dist/. _site/
+          cp -a branch-react/dist/. _site/react/
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
