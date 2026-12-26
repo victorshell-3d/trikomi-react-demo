@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import {
+  VANILLA_CONVERTIBLE_APPS,
+  stripCommentsPreservingLines,
+  validateAppContract,
+} from '../scripts/vanilla-contract.mjs';
 
 const DEMO_ROOT = path.resolve(__dirname, '..');
 const TRIKOMI_PACKAGES_DIR = path.resolve(DEMO_ROOT, '../trikomi/packages');
@@ -34,7 +39,7 @@ describe('Architecture Audit', () => {
     const files = collectTsFiles(appsDir);
     const violations: string[] = [];
     for (const file of files) {
-      const content = fs.readFileSync(file, 'utf8');
+      const content = stripCommentsPreservingLines(fs.readFileSync(file, 'utf8'));
       if (/\bas\s+(any|unknown)\b/.test(content)) {
         violations.push(path.relative(DEMO_ROOT, file));
       }
@@ -290,4 +295,18 @@ describe('Architecture Audit', () => {
     }
     expect(violations).toEqual([]);
   });
+});
+
+describe('Vanilla Addon Contract (Shopify / WooCommerce)', () => {
+  it('ensures VANILLA_CONVERTIBLE_APPS registry is non-empty', () => {
+    expect(VANILLA_CONVERTIBLE_APPS.length).toBeGreaterThan(0);
+  });
+
+  for (const appName of VANILLA_CONVERTIBLE_APPS) {
+    it(`ensures ${appName} passes VanillaAddonContract (pure MobX store/viewport + observer UI)`, () => {
+      const result = validateAppContract(appName);
+      expect(result.errors, result.errors.join('\n')).toEqual([]);
+      expect(result.pass).toBe(true);
+    });
+  }
 });
