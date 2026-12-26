@@ -1,6 +1,5 @@
 /* eslint-disable */
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import fs from 'fs'
 import path from 'path'
@@ -39,6 +38,9 @@ export default defineConfig(({ command, mode }) => {
     '@trikomi/core/eyewear': path.resolve(__dirname, '../../../trikomi/packages/eyewear/src/index.ts'),
     '@trikomi/core/tour': path.resolve(__dirname, '../../../trikomi/packages/tour/src/index.ts'),
     '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
+    '@trikomi/core/ui/jsx-runtime': path.resolve(__dirname, '../../../trikomi/packages/ui/src/jsx-runtime.ts'),
+    '@trikomi/core/ui/jsx-dev-runtime': path.resolve(__dirname, '../../../trikomi/packages/ui/src/jsx-dev-runtime.ts'),
+    '@trikomi/core/ui': path.resolve(__dirname, '../../../trikomi/packages/ui/src/index.ts'),
     '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
     '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
     '@trikomi/eyewear': path.resolve(__dirname, '../../../trikomi/packages/eyewear/src/index.ts'),
@@ -50,7 +52,13 @@ export default defineConfig(({ command, mode }) => {
     publicDir: '../../public',
     build: {
       outDir: '../../dist/eyewear-tryon',
-      emptyOutDir: true
+      emptyOutDir: true,
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          widget: path.resolve(__dirname, 'widget-demo.html'),
+        },
+      },
     },
     define: {
       
@@ -62,10 +70,14 @@ export default defineConfig(({ command, mode }) => {
       alias: dynamicAlias,
       dedupe: ['three', 'mobx']
     },
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: '@trikomi/core/ui',
+    },
     optimizeDeps: useLocalSdk ? {
-      exclude: ['@trikomi/core', '@trikomi/core/eyewear', '@trikomi/core/face-mocap', '@trikomi/core/8thwall']
+      exclude: ['@trikomi/core', '@trikomi/core/eyewear', '@trikomi/core/face-mocap', '@trikomi/core/8thwall', '@trikomi/core/ui']
     } : undefined,
-    plugins: [react(), basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
+    plugins: [basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],
     server: {
       host: true, // Listen on all local IPs

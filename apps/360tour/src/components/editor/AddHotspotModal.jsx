@@ -1,215 +1,256 @@
-import { useState } from 'react';
-import { uploadApi } from '../../api/dashboardApi';
+import { createState } from '@trikomi/core/ui';
 import { useLocalImage } from '../../hooks/useLocalImage';
 import MiniSphereViewer from './MiniSphereViewer';
 import ImageSelectDialog from '../ImageSelectDialog';
 
-const AddHotspotModal = ({ isOpen, onClose, onAdd, scenes, currentSceneId, yaw, pitch, tourId }) => {
-  const [title, setTitle] = useState('');
-  const [targetSceneId, setTargetSceneId] = useState('');
-  const [targetYaw, setTargetYaw] = useState(0);
-  const [type, setType] = useState('scene');
-  const [iconUrl, setIconUrl] = useState(null);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
-  const [capturedThumbnail, setCapturedThumbnail] = useState(null);
-  const [autoThumbnail, setAutoThumbnail] = useState(true);
-  const [customThumbnail, setCustomThumbnail] = useState(null);
-  const [galleryOpen, setGalleryOpen] = useState(false);
-  const [galleryTarget, setGalleryTarget] = useState(null);
+const AddHotspotModal = (props) => {
+  const readIsOpen = () => (typeof props.isOpen === 'function' ? props.isOpen() : Boolean(props.isOpen));
+  const readScenes = () => (typeof props.scenes === 'function' ? props.scenes() : props.scenes) || [];
+  const readYaw = () => (typeof props.yaw === 'function' ? props.yaw() : props.yaw) ?? 0;
+  const readPitch = () => (typeof props.pitch === 'function' ? props.pitch() : props.pitch) ?? 0;
+  const readCurrentSceneId = () => (typeof props.currentSceneId === 'function' ? props.currentSceneId() : props.currentSceneId);
 
-  const targetScene = type === 'scene' && targetSceneId ? scenes.find(s => s.id === targetSceneId) : null;
-  const localIconUrl = useLocalImage(tourId, iconUrl);
-  const localTargetPanoramaUrl = useLocalImage(tourId, targetScene?.panorama);
+  const state = createState({
+    title: '',
+    targetSceneId: '',
+    targetYaw: 0,
+    type: 'scene',
+    iconUrl: null,
+    error: '',
+    capturedThumbnail: null,
+    autoThumbnail: true,
+    customThumbnail: null,
+    galleryOpen: false,
+    galleryTarget: null,
+  });
 
-  if (!isOpen) return null;
-
-  const availableScenes = scenes.filter(s => s.id !== currentSceneId);
-
-  const _handleUploadIcon = async (e) => {
-    const file = e.target.files[0];
-    if (!file || !tourId) return;
-    try {
-      setUploading(true);
-      setError('');
-      const url = await uploadApi.uploadAsset(tourId, file);
-      setIconUrl(url);
-    } catch (err) {
-      setError(err.message || 'Upload failed');
-    } finally {
-      setUploading(false);
+  const getIconUrl = useLocalImage(() => props.tourId, () => state.iconUrl);
+  const getTargetPanoramaUrl = useLocalImage(
+    () => props.tourId,
+    () => {
+      if (state.type !== 'scene' || !state.targetSceneId) return '';
+      const target = readScenes().find((s) => s.id === state.targetSceneId);
+      return target?.panorama || '';
     }
-  };
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim()) return;
-    if (type === 'scene' && !targetSceneId) return;
+    if (!state.title.trim()) return;
+    if (state.type === 'scene' && !state.targetSceneId) return;
 
-    const targetScene = type === 'scene' ? availableScenes.find(s => s.id === targetSceneId) : null;
+    const availableScenes = readScenes().filter((s) => s.id !== readCurrentSceneId());
+    const targetScene = state.type === 'scene' ? availableScenes.find((s) => s.id === state.targetSceneId) : null;
 
-    onAdd({
-      title: title.trim(),
-      type,
-      yaw,
-      pitch,
-      icon_url: iconUrl,
-      target_scene_id: type === 'scene' ? targetSceneId : null,
-      target_yaw: type === 'scene' ? targetYaw : undefined,
-      auto_thumbnail: type === 'scene' ? autoThumbnail : undefined,
-      thumbnail: type === 'scene' ? (autoThumbnail ? capturedThumbnail : (customThumbnail || (targetScene ? (targetScene.thumbnail || targetScene.thumbnail_url) : null))) : null
+    props.onAdd({
+      title: state.title.trim(),
+      type: state.type,
+      yaw: readYaw(),
+      pitch: readPitch(),
+      icon_url: state.iconUrl,
+      target_scene_id: state.type === 'scene' ? state.targetSceneId : null,
+      target_yaw: state.type === 'scene' ? state.targetYaw : undefined,
+      auto_thumbnail: state.type === 'scene' ? state.autoThumbnail : undefined,
+      thumbnail:
+        state.type === 'scene'
+          ? state.autoThumbnail
+            ? state.capturedThumbnail
+            : state.customThumbnail || (targetScene ? targetScene.thumbnail || targetScene.thumbnail_url : null)
+          : null,
     });
 
-    setTitle('');
-    setTargetSceneId('');
-    setType('scene');
-    setIconUrl(null);
-    setCapturedThumbnail(null);
-    setCustomThumbnail(null);
-    setAutoThumbnail(true);
-    onClose();
+    state.title = '';
+    state.targetSceneId = '';
+    state.type = 'scene';
+    state.iconUrl = null;
+    state.capturedThumbnail = null;
+    state.customThumbnail = null;
+    state.autoThumbnail = true;
+    props.onClose();
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-box modal-sm">
-        <div className="modal-head">
-          <span className="modal-head-title">Add Hotspot</span>
-          <button className="modal-close-btn" onClick={onClose}>×</button>
-        </div>
-        <div className="modal-body">
-          {error && <div className="error-bar">{error}</div>}
-          <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: 12 }}>
-            Position: {yaw.toFixed(1)}°, {pitch.toFixed(1)}°
-          </p>
+    <>
+      {() => {
+        if (!readIsOpen()) return null;
+        const availableScenes = readScenes().filter((s) => s.id !== readCurrentSceneId());
+        const yaw = readYaw();
+        const pitch = readPitch();
+        const localIconUrl = getIconUrl();
 
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: 12 }}>
-              <label className="label">Title</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="input-field" placeholder="e.g., Go to Kitchen" autoFocus />
-            </div>
+        return (
+          <div className="modal-overlay">
+            <div className="modal-box modal-sm">
+              <div className="modal-head">
+                <span className="modal-head-title">Add Hotspot</span>
+                <button className="modal-close-btn" onClick={props.onClose}>×</button>
+              </div>
+              <div className="modal-body">
+                {() => state.error && <div className="error-bar">{() => state.error}</div>}
+                <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '12px' }}>
+                  {`Position: ${yaw.toFixed(1)}°, ${pitch.toFixed(1)}°`}
+                </p>
 
-            <div style={{ marginBottom: 12 }}>
-              <label className="label">Type</label>
-              <select value={type} onChange={(e) => setType(e.target.value)} className="input-field">
-                <option value="scene">🔗 Link to Scene</option>
-                <option value="info">ℹ️ Info</option>
-                <option value="url">🌐 URL</option>
-              </select>
-            </div>
+                <form onSubmit={handleSubmit}>
+                  <div style={{ marginBottom: '12px' }}>
+                    <label className="label">Title</label>
+                    <input
+                      type="text"
+                      value={() => state.title}
+                      onInput={(e) => { state.title = e.currentTarget.value; }}
+                      className="input-field"
+                      placeholder="e.g., Go to Kitchen"
+                      autoFocus
+                    />
+                  </div>
 
-            {type === 'scene' && (
-              <div style={{ marginBottom: 12 }}>
-                <label className="label">Target Scene</label>
-                <select value={targetSceneId} onChange={(e) => setTargetSceneId(e.target.value)} className="input-field" required>
-                  <option value="">Select a scene...</option>
-                  {availableScenes.map(scene => (
-                    <option key={scene.id} value={scene.id}>{scene.name}</option>
-                  ))}
-                </select>
-                {availableScenes.length === 0 && (
-                  <p style={{ fontSize: '0.65rem', color: 'var(--color-danger)', marginTop: 4 }}>
-                    No other scenes available. Create more scenes first.
-                  </p>
-                )}
-                
-                {targetSceneId && (
-                  <div style={{ marginTop: 16 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 8 }}>
-                      <input 
-                        type="checkbox" 
-                        id="autoThumbnail" 
-                        checked={autoThumbnail} 
-                        onChange={(e) => setAutoThumbnail(e.target.checked)}
-                      />
-                      <label htmlFor="autoThumbnail" style={{ fontSize: '0.8rem', fontWeight: '500', cursor: 'pointer' }}>Auto Thumbnail (Dynamic from view direction)</label>
-                    </div>
+                  <div style={{ marginBottom: '12px' }}>
+                    <label className="label">Type</label>
+                    <select value={() => state.type} onChange={(e) => { state.type = e.currentTarget.value; }} className="input-field">
+                      <option value="scene">🔗 Link to Scene</option>
+                      <option value="info">ℹ️ Info</option>
+                      <option value="url">🌐 URL</option>
+                    </select>
+                  </div>
 
-                    {autoThumbnail ? (
-                      <>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                          <label className="label" style={{ marginBottom: 0 }}>Target View Direction</label>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{targetYaw}°</span>
-                        </div>
-                        <input 
-                          type="range" 
-                          min="-180" 
-                          max="180" 
-                          value={targetYaw} 
-                          onChange={(e) => setTargetYaw(Number(e.target.value))}
-                          className="slider"
-                          style={{ width: '100%', marginBottom: 12 }}
-                        />
-                        {(() => {
-                          return targetScene && localTargetPanoramaUrl ? <MiniSphereViewer imageUrl={localTargetPanoramaUrl} targetYaw={targetYaw} onCapture={setCapturedThumbnail} /> : null;
-                        })()}
-                      </>
-                    ) : (
-                      <div style={{ marginBottom: 12, padding: 12, background: 'var(--color-bg-sidebar)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
-                        <label className="label" style={{ marginBottom: 6 }}>Custom Thumbnail</label>
-                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 8 }}>
-                          {customThumbnail ? (
-                            <img src={customThumbnail.startsWith('http') || customThumbnail.startsWith('data:') || customThumbnail.startsWith('./') ? customThumbnail : `./images/${customThumbnail}`} alt="Custom Preview" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover' }} />
-                          ) : (
-                            <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>None</div>
-                          )}
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                            <button type="button" onClick={() => { setGalleryTarget('thumbnail'); setGalleryOpen(true); }} className="btn btn-secondary btn-sm">Select / Upload Thumbnail</button>
+                  {() => state.type === 'scene' && (
+                    <div style={{ marginBottom: '12px' }}>
+                      <label className="label">Target Scene</label>
+                      <select value={() => state.targetSceneId} onChange={(e) => { state.targetSceneId = e.currentTarget.value; }} className="input-field" required>
+                        <option value="">Select a scene...</option>
+                        {availableScenes.map((scene) => (
+                          <option value={scene.id}>{scene.name}</option>
+                        ))}
+                      </select>
+                      {availableScenes.length === 0 && (
+                        <p style={{ fontSize: '0.65rem', color: 'var(--color-danger)', marginTop: '4px' }}>
+                          No other scenes available. Create more scenes first.
+                        </p>
+                      )}
+
+                      {() => state.targetSceneId && (
+                        <div style={{ marginTop: '16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
+                            <input
+                              type="checkbox"
+                              id="autoThumbnail"
+                              checked={() => state.autoThumbnail}
+                              onChange={(e) => { state.autoThumbnail = e.currentTarget.checked; }}
+                            />
+                            <label htmlFor="autoThumbnail" style={{ fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer' }}>
+                              Auto Thumbnail (Dynamic from view direction)
+                            </label>
                           </div>
+
+                          {() => state.autoThumbnail ? (
+                            <>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                <label className="label" style={{ marginBottom: '0' }}>Target View Direction</label>
+                                <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{() => `${state.targetYaw}°`}</span>
+                              </div>
+                              <input
+                                type="range"
+                                min="-180"
+                                max="180"
+                                value={() => state.targetYaw}
+                                onInput={(e) => { state.targetYaw = Number(e.currentTarget.value); }}
+                                className="slider"
+                                style={{ width: '100%', marginBottom: '12px' }}
+                              />
+                              {() => {
+                                const panoUrl = getTargetPanoramaUrl();
+                                return panoUrl ? (
+                                  <MiniSphereViewer
+                                    imageUrl={panoUrl}
+                                    targetYaw={() => state.targetYaw}
+                                    onCapture={(url) => { state.capturedThumbnail = url; }}
+                                  />
+                                ) : null;
+                              }}
+                            </>
+                          ) : (
+                            <div style={{ marginBottom: '12px', padding: '12px', background: 'var(--color-bg-sidebar)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
+                              <label className="label" style={{ marginBottom: '6px' }}>Custom Thumbnail</label>
+                              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '8px' }}>
+                                {() => state.customThumbnail ? (
+                                  <img
+                                    src={
+                                      state.customThumbnail.startsWith('http') ||
+                                      state.customThumbnail.startsWith('data:') ||
+                                      state.customThumbnail.startsWith('./')
+                                        ? state.customThumbnail
+                                        : `./images/${state.customThumbnail}`
+                                    }
+                                    alt="Custom Preview"
+                                    style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }}
+                                  />
+                                ) : (
+                                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
+                                    None
+                                  </div>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => { state.galleryTarget = 'thumbnail'; state.galleryOpen = true; }}
+                                  className="btn btn-secondary btn-sm"
+                                >
+                                  Select / Upload Thumbnail
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+                      )}
+                    </div>
+                  )}
 
-            <div style={{ marginBottom: 12 }}>
-              <label className="label">Custom Icon (Optional)</label>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                {localIconUrl && (
-                  <div className="list-thumb" style={{ width: 32, height: 32, borderRadius: '50%' }}>
-                    <img src={localIconUrl} alt="Icon" />
+                  <div style={{ marginBottom: '12px' }}>
+                    <label className="label">Custom Icon (Optional)</label>
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                      {localIconUrl && (
+                        <div className="list-thumb" style={{ width: '32px', height: '32px', borderRadius: '50%' }}>
+                          <img src={localIconUrl} alt="Icon" />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => { state.galleryTarget = 'icon'; state.galleryOpen = true; }}
+                        className="btn btn-secondary btn-sm"
+                      >
+                        Select / Upload Icon
+                      </button>
+                    </div>
                   </div>
-                )}
-                <button 
-                  type="button" 
-                  onClick={() => { setGalleryTarget('icon'); setGalleryOpen(true); }} 
-                  className="btn btn-secondary btn-sm"
-                >
-                  Select / Upload Icon
-                </button>
+
+                  <div className="flex gap-2" style={{ marginTop: '16px' }}>
+                    <button type="button" onClick={props.onClose} className="btn btn-secondary" style={{ flex: 1 }}>Cancel</button>
+                    <button
+                      type="submit"
+                      disabled={() => state.type === 'scene' && (!state.targetSceneId || availableScenes.length === 0)}
+                      className="btn btn-primary"
+                      style={{ flex: 1 }}
+                    >
+                      Add
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
 
-            <div className="flex gap-2" style={{ marginTop: 16 }}>
-              <button type="button" onClick={onClose} className="btn btn-secondary" style={{ flex: 1 }}>Cancel</button>
-              <button
-                type="submit"
-                disabled={uploading || (type === 'scene' && (!targetSceneId || availableScenes.length === 0))}
-                className="btn btn-primary"
-                style={{ flex: 1 }}
-              >
-                {uploading ? 'Uploading...' : 'Add'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-      <ImageSelectDialog 
-        isOpen={galleryOpen} 
-        onClose={() => setGalleryOpen(false)} 
-        tourId={tourId} 
-        onImageSelect={(image) => {
-          if (galleryTarget === 'icon') {
-            setIconUrl(image.url);
-          } else if (galleryTarget === 'thumbnail') {
-            setCustomThumbnail(image.url);
-          }
-          setGalleryOpen(false);
-        }} 
-      />
-    </div>
+            <ImageSelectDialog
+              isOpen={() => state.galleryOpen}
+              onClose={() => { state.galleryOpen = false; }}
+              tourId={props.tourId}
+              onImageSelect={(image) => {
+                if (state.galleryTarget === 'icon') state.iconUrl = image.url;
+                else if (state.galleryTarget === 'thumbnail') state.customThumbnail = image.url;
+                state.galleryOpen = false;
+              }}
+            />
+          </div>
+        );
+      }}
+    </>
   );
 };
 

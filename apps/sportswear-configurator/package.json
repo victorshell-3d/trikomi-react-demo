@@ -11,21 +11,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@trikomi/core": "file:../../npm-staging/trikomi-core-1.0.6-dev.1798163293918.tgz",
+    "@trikomi/core": "file:../../npm-staging/trikomi-core-1.0.6-dev.1798277353187.tgz",
     "mobx": "^6.15.3",
-    "mobx-react-lite": "^4.1.1",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
     "three": "^0.184.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^10.3.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",

@@ -23,6 +23,9 @@ const getDynamicAlias = (useLocalSdk: boolean) => (useLocalSdk ? {
   '@trikomi/core/eyewear': path.resolve(localSdkRoot, 'eyewear/src/index.ts'),
   '@trikomi/core/tour': path.resolve(localSdkRoot, 'tour/src/index.ts'),
   '@trikomi/core/viewer': path.resolve(localSdkRoot, 'viewer/src/index.ts'),
+  '@trikomi/core/ui/jsx-runtime': path.resolve(localSdkRoot, 'ui/src/jsx-runtime.ts'),
+  '@trikomi/core/ui/jsx-dev-runtime': path.resolve(localSdkRoot, 'ui/src/jsx-dev-runtime.ts'),
+  '@trikomi/core/ui': path.resolve(localSdkRoot, 'ui/src/index.ts'),
   '@trikomi/core/box': path.resolve(localSdkRoot, 'box/src/index.ts'),
   '@trikomi/core/studio': path.resolve(localSdkRoot, 'core/src/studio/index.ts'),
   '@trikomi/core': localCoreEntry,
@@ -60,7 +63,24 @@ export default defineConfig(({ command }) => {
       alias: dynamicAlias,
       dedupe: ['three', 'mobx']
     },
-    plugins: [react(), basicSsl(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: '@trikomi/core/ui',
+    },
+    plugins: [
+      react({
+        exclude: [
+          /apps\/viewer\//,
+          /apps\/jewelry-configurator\//,
+          /apps\/eyewear-tryon\//,
+          /apps\/sportswear-configurator\//,
+          /apps\/box-configurator\//,
+          /apps\/360tour\//,
+        ],
+      }),
+      basicSsl(),
+      ...(useLocalSdk ? [serveSecurityTxtPlugin()] : []),
+    ],
     publicDir: './public',
     server: {
       host: '0.0.0.0',
@@ -74,7 +94,7 @@ export default defineConfig(({ command }) => {
     },
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],
     optimizeDeps: {
-      exclude: ['@jitl/quickjs-wasmfile-release-sync']
+      exclude: ['@jitl/quickjs-wasmfile-release-sync', '@trikomi/core', '@trikomi/core/ui']
     }
   };
 });

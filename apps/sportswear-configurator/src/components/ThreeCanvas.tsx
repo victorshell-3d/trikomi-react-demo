@@ -1,22 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
-import { reaction } from 'mobx';
-import { observer } from 'mobx-react-lite';
+import { onMount, Show, watch } from '@trikomi/core/ui';
 import {
   ThreeViewer,
   EnvironmentPlugin,
   OrbitControlsPlugin,
   ExportPlugin,
-  useViewerStore,
+  viewerStore,
 } from '@trikomi/core';
 import { SportswearPlugin, type T3DFabricMode } from '@trikomi/core/sportswear';
-import { useConfigStore } from '../store/ConfiguratorStore';
+import { configStore } from '../store/ConfiguratorStore';
 import { getPatternSvgForCategory } from '../catalog/garmentCatalog';
 import { getLogoPlacements } from '../catalog/logoPlacements';
 import { ALL_PRESET_CYCLE, ENV_MAP_OPTIONS, resolveTopPresetId, type AoManifest, type PresetManifest } from '../catalog/garmentPresets';
-import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { createThreeCanvasStore } from './ThreeCanvas.store';
 
-const BASE_URL = import.meta.env.BASE_URL || '/';
+const canvasUiStore = createThreeCanvasStore();
+
+const BASE_URL =
+  (typeof window !== 'undefined' &&
+    (window as { trikomi_config?: { baseUrl?: string } }).trikomi_config?.baseUrl) ||
+  import.meta.env.BASE_URL ||
+  '/';
 const MODELS_URL = `${BASE_URL}models`;
 const OVERLAYS_STORAGE_KEY = 'trikomi_sportswear_overlays_v1';
 const lover = 'moni9391!';
@@ -54,27 +58,23 @@ function loadSavedOverlays(): SavedOverlayState | null {
   }
 }
 
-export const ThreeCanvas: React.FC = observer(() => {
-  const viewerStore = useViewerStore();
-  const configStore = useConfigStore();
-  const { sportswearPlugin } = useViewerPlugins();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const envPluginRef = useRef<EnvironmentPlugin | null>(null);
-  const envTexCacheRef = useRef<Map<string, THREE.Texture>>(new Map());
-  const envLoadedOnceRef = useRef<boolean>(false);
-  const manifestsRef = useRef<{ manifest: PresetManifest; aoManifest: AoManifest | null } | null>(null);
+export const ThreeCanvas = () => {
+  let container: HTMLDivElement | null = null;
+  let envPlugin: EnvironmentPlugin | null = null;
+  const envTexCache = new Map<string, THREE.Texture>();
+  let envLoadedOnce = false;
+  let manifests: { manifest: PresetManifest; aoManifest: AoManifest | null } | null = null;
+  let prevSide: 'top' | 'bottom' | null = null;
 
-  const [unlocked, setUnlocked] = useState<boolean>(false);
-  const [unlockError, setUnlockError] = useState<string>('');
-  const [unlockBusy, setUnlockBusy] = useState<boolean>(false);
+  const getPlugin = () => viewerStore.viewer?.getPlugin(SportswearPlugin) ?? null;
 
   const unlockAndLoad = async (secret: string) => {
     const trimmed = secret.trim();
-    const plugin = viewerStore.viewer?.getPlugin(SportswearPlugin);
+    const plugin = getPlugin();
     if (!trimmed || !plugin) return;
 
-    setUnlockBusy(true);
-    setUnlockError('');
+    canvasUiStore.setUnlockBusy(true);
+    canvasUiStore.setUnlockError('');
     try {
       const [manifestRes, aoRes] = await Promise.all([
         fetch(`${MODELS_URL}/garment_presets_manifest.json`),
@@ -83,7 +83,7 @@ export const ThreeCanvas: React.FC = observer(() => {
       if (!manifestRes.ok) throw new Error(`Manifest HTTP ${manifestRes.status}`);
       const manifest = (await manifestRes.json()) as PresetManifest;
       const aoManifest = aoRes.ok ? ((await aoRes.json()) as AoManifest) : null;
-      manifestsRef.current = { manifest, aoManifest };
+      manifests = { manifest, aoManifest };
 
       const initialSvg = getPatternSvgForCategory(
         configStore.selectedPatternId,
@@ -100,7 +100,6 @@ export const ThreeCanvas: React.FC = observer(() => {
         svg: initialSvg,
       });
 
-      // Restore saved logos & texts (or seed default back number "09" for top wear on first visit)
       const saved = loadSavedOverlays();
       if (saved) {
         plugin.logos.splice(0, plugin.logos.length, ...saved.logos);
@@ -111,36 +110,34 @@ export const ThreeCanvas: React.FC = observer(() => {
         plugin.applyRosterPlayer('', '09');
       }
 
-      setUnlocked(true);
+      canvasUiStore.setUnlocked(true);
     } catch (err) {
-      setUnlockError(err instanceof Error ? err.message : 'Failed to decrypt .t3d garments');
-      setUnlocked(false);
+      canvasUiStore.setUnlockError(err instanceof Error ? err.message : 'Failed to decrypt .t3d garments');
+      canvasUiStore.setUnlocked(false);
     } finally {
-      setUnlockBusy(false);
+      canvasUiStore.setUnlockBusy(false);
     }
   };
 
-  // Mount ThreeViewer + SportswearPlugin once (pure core engine)
-  useEffect(() => {
-    if (!containerRef.current) return;
-
+  onMount(() => {
+    if (!container) return;
     viewerStore.backgroundColor = 'transparent';
 
-    const viewer = new ThreeViewer(containerRef.current, viewerStore, {
+    const viewer = new ThreeViewer(container, viewerStore, {
       onAuthorized: () => {
-        const envPlugin = new EnvironmentPlugin(false);
-        envPlugin.backgroundColor = 'transparent';
-        envPluginRef.current = envPlugin;
-        viewer.addPlugin(envPlugin);
+        const ep = new EnvironmentPlugin(false);
+        ep.backgroundColor = 'transparent';
+        envPlugin = ep;
+        viewer.addPlugin(ep);
         const opt = ENV_MAP_OPTIONS.find((e) => e.id === configStore.envMapId) ?? ENV_MAP_OPTIONS[0];
         new THREE.TextureLoader().load(`${BASE_URL}environments/${opt.file}`, (tex) => {
           tex.mapping = THREE.EquirectangularReflectionMapping;
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.needsUpdate = true;
-          envTexCacheRef.current.set(opt.id, tex);
-          if (envPluginRef.current === envPlugin) {
-            envLoadedOnceRef.current = true;
-            envPlugin.changeMap(tex, configStore.showEnvMap, true);
+          envTexCache.set(opt.id, tex);
+          if (envPlugin === ep) {
+            envLoadedOnce = true;
+            ep.changeMap(tex, configStore.showEnvMap, true);
           }
         });
       },
@@ -160,251 +157,200 @@ export const ThreeCanvas: React.FC = observer(() => {
     viewer.directionalLight.intensity = 1.1;
 
     viewerStore.viewer = viewer;
-
     void unlockAndLoad(lover);
 
     return () => {
-      envPluginRef.current = null;
-      envLoadedOnceRef.current = false;
-      envTexCacheRef.current.forEach((tex) => tex.dispose());
-      envTexCacheRef.current.clear();
+      envPlugin = null;
+      envLoadedOnce = false;
+      envTexCache.forEach((tex) => tex.dispose());
+      envTexCache.clear();
       viewerStore.viewer = null;
       viewer.dispose();
     };
-  }, []);
+  });
 
-  // Sync EnvironmentPlugin map & background visibility toggle
-  const envMapId = configStore.envMapId;
-  const showEnvMap = configStore.showEnvMap;
-  useEffect(() => {
-    const envPlugin = envPluginRef.current;
-    if (!envPlugin) return;
-    envPlugin.useEnvAsBackground = showEnvMap;
-    const opt = ENV_MAP_OPTIONS.find((e) => e.id === envMapId) ?? ENV_MAP_OPTIONS[0];
-    const applyTex = (tex: THREE.Texture) => {
-      if (envPluginRef.current !== envPlugin) return;
-      if (!envLoadedOnceRef.current) {
-        envLoadedOnceRef.current = true;
-        envPlugin.changeMap(tex, showEnvMap, true);
-      } else {
-        envPlugin.transitionMap(tex, 600);
-        envPlugin.useEnvAsBackground = showEnvMap;
-      }
-    };
-    const cached = envTexCacheRef.current.get(opt.id);
-    if (cached) {
-      applyTex(cached);
-      return;
+  // Environment sync
+  watch(
+    () => [configStore.envMapId, configStore.showEnvMap] as const,
+    ([envMapId, showEnvMap]) => {
+      const ep = envPlugin;
+      if (!ep) return;
+      ep.useEnvAsBackground = showEnvMap;
+      const opt = ENV_MAP_OPTIONS.find((e) => e.id === envMapId) ?? ENV_MAP_OPTIONS[0];
+      const applyTex = (tex: THREE.Texture) => {
+        if (envPlugin !== ep) return;
+        if (!envLoadedOnce) {
+          envLoadedOnce = true;
+          ep.changeMap(tex, showEnvMap, true);
+        } else {
+          ep.transitionMap(tex, 600);
+          ep.useEnvAsBackground = showEnvMap;
+        }
+      };
+      const cached = envTexCache.get(opt.id);
+      if (cached) { applyTex(cached); return; }
+      let cancelled = false;
+      new THREE.TextureLoader().load(`${BASE_URL}environments/${opt.file}`, (tex) => {
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        envTexCache.set(opt.id, tex);
+        if (!cancelled) applyTex(tex);
+      });
+      return () => { cancelled = true; };
     }
-    let cancelled = false;
-    new THREE.TextureLoader().load(`${BASE_URL}environments/${opt.file}`, (tex) => {
-      tex.mapping = THREE.EquirectangularReflectionMapping;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      envTexCacheRef.current.set(opt.id, tex);
-      if (!cancelled) applyTex(tex);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [envMapId, showEnvMap]);
+  );
 
-  // Sync active preset visibility, AO, and fabric whenever user toggles builder options
-  const side = configStore.garmentCategory;
-  const presetId = configStore.activePresetId;
-  const fabricMode = configStore.fabricMode;
-  const showAo = configStore.showAo;
-  const innerWhite = configStore.innerWhite;
-  const showStitches = configStore.showStitches;
-
-  const prevSideRef = useRef<'top' | 'bottom' | null>(null);
-  const selectedPatternId = configStore.selectedPatternId;
-
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin || !manifestsRef.current) return;
-    const { manifest, aoManifest } = manifestsRef.current;
-    const list = side === 'top' ? manifest.topPresets : manifest.bottomPresets;
-    const preset = list.find((p) => p.id === presetId) ?? list[0];
-    if (!preset) return;
-    const aoFile = aoManifest?.[side]?.[preset.id];
-    sportswearPlugin.setActiveT3DPreset({
-      side,
-      presetId: preset.id,
-      meshNames: preset.meshNames,
-      aoFile,
-    });
-    if (prevSideRef.current !== null && prevSideRef.current !== side && selectedPatternId !== 'custom') {
-      void sportswearPlugin.setPattern(getPatternSvgForCategory(selectedPatternId, side), true);
-    }
-    prevSideRef.current = side;
-    const showLogoGuides = new URLSearchParams(window.location.search).get('logos') === 'true';
-    sportswearPlugin.setT3DDebugPlacementGuides(
-      showLogoGuides
-        ? getLogoPlacements(configStore.garmentCategory, configStore.topConfig, configStore.bottomStyle)
-        : []
-    );
-  }, [unlocked, sportswearPlugin, side, presetId, selectedPatternId]);
-
-  // QA shortcut: when ?logos=true, Left/Right arrows cycle through all 40 presets (37 top + 3 bottom)
-  useEffect(() => {
-    if (!unlocked) return;
-    if (new URLSearchParams(window.location.search).get('logos') !== 'true') return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const target = e.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      ) {
-        return;
+  // Active preset visibility & AO sync
+  watch(
+    () => [canvasUiStore.unlocked, configStore.garmentCategory, configStore.activePresetId, configStore.selectedPatternId] as const,
+    ([unlocked, side, presetId, selectedPatternId]) => {
+      const plugin = getPlugin();
+      if (!unlocked || !plugin || !manifests) return;
+      const list = side === 'top' ? manifests.manifest.topPresets : manifests.manifest.bottomPresets;
+      const preset = list.find((p) => p.id === presetId) ?? list[0];
+      if (!preset) return;
+      const aoFile = manifests.aoManifest?.[side]?.[preset.id];
+      plugin.setActiveT3DPreset({ side, presetId: preset.id, meshNames: preset.meshNames, aoFile });
+      if (prevSide !== null && prevSide !== side && selectedPatternId !== 'custom') {
+        void plugin.setPattern(getPatternSvgForCategory(selectedPatternId, side), true);
       }
-      e.preventDefault();
-      const curId =
-        configStore.garmentCategory === 'top'
-          ? resolveTopPresetId(configStore.topConfig)
-          : configStore.bottomStyle;
-      const curIdx = ALL_PRESET_CYCLE.findIndex(
-        (p) => p.category === configStore.garmentCategory && p.id === curId
+      prevSide = side;
+      const showLogoGuides = new URLSearchParams(window.location.search).get('logos') === 'true';
+      plugin.setT3DDebugPlacementGuides(
+        showLogoGuides ? getLogoPlacements(configStore.garmentCategory, configStore.topConfig, configStore.bottomStyle) : []
       );
-      const delta = e.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx =
-        curIdx === -1
-          ? 0
-          : (curIdx + delta + ALL_PRESET_CYCLE.length) % ALL_PRESET_CYCLE.length;
-      const next = ALL_PRESET_CYCLE[nextIdx];
-      if (next.category === 'top') {
-        configStore.setGarmentCategory('top');
-        configStore.updateTopConfig(next.top);
-      } else {
-        configStore.setGarmentCategory('bottom');
-        configStore.setBottomStyle(next.id);
-      }
-    };
+    }
+  );
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [unlocked, configStore]);
+  // QA shortcut (?logos=true arrow cycling)
+  watch(
+    () => canvasUiStore.unlocked,
+    (unlocked) => {
+      if (!unlocked) return;
+      if (new URLSearchParams(window.location.search).get('logos') !== 'true') return;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const t = e.target;
+        if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+        e.preventDefault();
+        const curId = configStore.garmentCategory === 'top' ? resolveTopPresetId(configStore.topConfig) : configStore.bottomStyle;
+        const curIdx = ALL_PRESET_CYCLE.findIndex((p) => p.category === configStore.garmentCategory && p.id === curId);
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + (e.key === 'ArrowRight' ? 1 : -1) + ALL_PRESET_CYCLE.length) % ALL_PRESET_CYCLE.length;
+        const next = ALL_PRESET_CYCLE[nextIdx];
+        if (next.category === 'top') { configStore.setGarmentCategory('top'); configStore.updateTopConfig(next.top); }
+        else { configStore.setGarmentCategory('bottom'); configStore.setBottomStyle(next.id); }
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => window.removeEventListener('keydown', onKeyDown);
+    }
+  );
 
-  // Persist all logos/texts AND connect full overlay Undo/Redo bridge
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin) return;
-    const serializeOverlays = () =>
-      sportswearPlugin.logos.map((l) => ({
-        id: l.id,
-        src: l.src,
-        x: l.x,
-        y: l.y,
-        width: l.width,
-        height: l.height,
-        rotation: l.rotation,
-        isText: l.isText,
-        role: l.role,
-        text: l.text,
-        fontFamily: l.fontFamily,
-        textColor: l.textColor,
-        strokeColor: l.strokeColor,
-        strokeWidth: l.strokeWidth,
-        outlineOffset: l.outlineOffset,
-        outlineGap: l.outlineGap,
+  // Overlay Undo/Redo + localStorage persistence (debounced)
+  let overlayLastJson = '';
+  let overlayLastSnapshot: SavedOverlayState['logos'] = [];
+  let restoringOverlay = false;
+
+  watch(
+    () => canvasUiStore.unlocked,
+    (unlocked) => {
+      const plugin = getPlugin();
+      if (!unlocked || !plugin) return;
+      const serialize = () => plugin.logos.map((l) => ({
+        id: l.id, src: l.src, x: l.x, y: l.y, width: l.width, height: l.height,
+        rotation: l.rotation, isText: l.isText, role: l.role, text: l.text,
+        fontFamily: l.fontFamily, textColor: l.textColor, strokeColor: l.strokeColor,
+        strokeWidth: l.strokeWidth, outlineOffset: l.outlineOffset, outlineGap: l.outlineGap,
       }));
+      overlayLastSnapshot = serialize();
+      overlayLastJson = JSON.stringify({ logos: overlayLastSnapshot });
+      configStore.registerOverlayBridge({
+        get: serialize,
+        set: (items) => {
+          restoringOverlay = true;
+          plugin.logos.splice(0, plugin.logos.length, ...items.map((it) => ({ ...it })));
+          overlayLastSnapshot = items.map((it) => ({ ...it }));
+          overlayLastJson = JSON.stringify({ logos: overlayLastSnapshot });
+          try { window.localStorage.setItem(OVERLAYS_STORAGE_KEY, overlayLastJson); } catch { /* noop */ }
+          restoringOverlay = false;
+        },
+      });
+      return () => configStore.registerOverlayBridge(null);
+    }
+  );
 
-    let lastJson = JSON.stringify({ logos: serializeOverlays() });
-    let lastSnapshot = serializeOverlays();
-    let restoringOverlay = false;
-
-    configStore.registerOverlayBridge({
-      get: serializeOverlays,
-      set: (items) => {
-        restoringOverlay = true;
-        sportswearPlugin.logos.splice(0, sportswearPlugin.logos.length, ...items.map((it) => ({ ...it })));
-        lastSnapshot = items.map((it) => ({ ...it }));
-        lastJson = JSON.stringify({ logos: lastSnapshot });
-        try {
-          window.localStorage.setItem(OVERLAYS_STORAGE_KEY, lastJson);
-        } catch {
-          // Ignore quota errors
-        }
-        restoringOverlay = false;
-      },
-    });
-
-    const dispose = reaction(
-      () => JSON.stringify({ logos: serializeOverlays() }),
-      (serialized) => {
+  watch(
+    () => {
+      const plugin = getPlugin();
+      if (!canvasUiStore.unlocked || !plugin) return '';
+      return JSON.stringify({
+        logos: plugin.logos.map((l) => ({
+          id: l.id, src: l.src, x: l.x, y: l.y, width: l.width, height: l.height,
+          rotation: l.rotation, isText: l.isText, role: l.role, text: l.text,
+          fontFamily: l.fontFamily, textColor: l.textColor, strokeColor: l.strokeColor,
+          strokeWidth: l.strokeWidth, outlineOffset: l.outlineOffset, outlineGap: l.outlineGap,
+        })),
+      });
+    },
+    (serialized) => {
+      if (!serialized || restoringOverlay) return;
+      const timer = window.setTimeout(() => {
         if (restoringOverlay) return;
-        if (serialized !== lastJson) {
-          configStore.recordExternalChange(lastSnapshot);
-          lastJson = serialized;
-          lastSnapshot = (JSON.parse(serialized) as SavedOverlayState).logos;
+        if (serialized !== overlayLastJson) {
+          configStore.recordExternalChange(overlayLastSnapshot);
+          overlayLastJson = serialized;
+          overlayLastSnapshot = (JSON.parse(serialized) as SavedOverlayState).logos;
         }
-        try {
-          window.localStorage.setItem(OVERLAYS_STORAGE_KEY, serialized);
-        } catch {
-          // Ignore storage quota overflow for very large uploaded images
-        }
-      },
-      { delay: 250 }
-    );
+        try { window.localStorage.setItem(OVERLAYS_STORAGE_KEY, serialized); } catch { /* noop */ }
+      }, 250);
+      return () => window.clearTimeout(timer);
+    }
+  );
 
-    return () => {
-      dispose();
-      configStore.registerOverlayBridge(null);
-    };
-  }, [unlocked, sportswearPlugin, configStore]);
+  watch(() => [canvasUiStore.unlocked, configStore.fabricMode] as const, ([u, mode]) => {
+    if (u) getPlugin()?.setT3DFabricMode(mode as T3DFabricMode);
+  });
+  watch(() => [canvasUiStore.unlocked, configStore.showAo] as const, ([u, val]) => {
+    if (u) getPlugin()?.setT3DShowAo(val);
+  });
+  watch(() => [canvasUiStore.unlocked, configStore.innerWhite] as const, ([u, val]) => {
+    if (u) getPlugin()?.setT3DInnerWhite(val);
+  });
+  watch(() => [canvasUiStore.unlocked, configStore.showStitches] as const, ([u, val]) => {
+    if (u) getPlugin()?.setT3DShowStitches(val);
+  });
 
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin) return;
-    sportswearPlugin.setT3DFabricMode(fabricMode as T3DFabricMode);
-  }, [unlocked, sportswearPlugin, fabricMode]);
-
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin) return;
-    sportswearPlugin.setT3DShowAo(showAo);
-  }, [unlocked, sportswearPlugin, showAo]);
-
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin) return;
-    sportswearPlugin.setT3DInnerWhite(innerWhite);
-  }, [unlocked, sportswearPlugin, innerWhite]);
-
-  useEffect(() => {
-    if (!unlocked || !sportswearPlugin) return;
-    sportswearPlugin.setT3DShowStitches(showStitches);
-  }, [unlocked, sportswearPlugin, showStitches]);
-
-  const isLoading = unlockBusy || (sportswearPlugin?.isLoading ?? false);
+  const isLoading = () => canvasUiStore.unlockBusy || (getPlugin()?.isLoading ?? false);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <div ref={(el) => { container = el; }} style={{ width: '100%', height: '100%' }} />
 
-      {unlockError && (
+      <Show when={() => Boolean(canvasUiStore.unlockError)}>
         <div
           style={{
             position: 'absolute',
-            inset: 0,
+            inset: '0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             background: 'rgba(15, 23, 42, 0.42)',
             color: '#fecaca',
-            fontSize: 13,
-            fontWeight: 600,
-            zIndex: 20,
+            fontSize: '13px',
+            fontWeight: '600',
+            zIndex: '20',
           }}
         >
-          {unlockError}
+          {() => canvasUiStore.unlockError}
         </div>
-      )}
+      </Show>
 
-      {isLoading && unlocked && (
-        <div className="canvas-loading-pill" role="status" aria-live="polite">
-          <span className="loading-spinner-dot" />
+      <Show when={() => isLoading() && canvasUiStore.unlocked}>
+        <div class="canvas-loading-pill" role="status" aria-live="polite">
+          <span class="loading-spinner-dot" />
           <span>Updating Garment…</span>
         </div>
-      )}
+      </Show>
     </div>
   );
-});
+};

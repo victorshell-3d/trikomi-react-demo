@@ -1,11 +1,6 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
-
-
-
-// https://vite.dev/config/
 
 const serveSecurityTxtPlugin = () => ({
   name: "serve-security-txt",
@@ -47,18 +42,22 @@ const serveSecurityTxtPlugin = () => ({
 
 export default defineConfig(({ command }) => {
   const isDev = command === 'serve';
-  const localCoreEntry = path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts');
+  const localSdkRoot = path.resolve(__dirname, '../../../trikomi/packages');
+  const localCoreEntry = path.resolve(localSdkRoot, 'core/src/index.ts');
   const useLocalSdk = isDev && (fs.existsSync(localCoreEntry) || process.env.USE_LOCAL_SDK === 'true');
   const dynamicAlias = useLocalSdk ? {
-    '@trikomi/core/8thwall': path.resolve(__dirname, '../../../trikomi/packages/8thwall/src/index.ts'),
-    '@trikomi/core/sportswear': path.resolve(__dirname, '../../../trikomi/packages/sportswear/src/index.ts'),
-    '@trikomi/core/face-mocap': path.resolve(__dirname, '../../../trikomi/packages/face-mocap/src/index.ts'),
-    '@trikomi/core/eyewear': path.resolve(__dirname, '../../../trikomi/packages/eyewear/src/index.ts'),
-    '@trikomi/core/tour': path.resolve(__dirname, '../../../trikomi/packages/tour/src/index.ts'),
-    '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
-    '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
-    '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
-    '@trikomi/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
+    '@trikomi/core/8thwall': path.resolve(localSdkRoot, '8thwall/src/index.ts'),
+    '@trikomi/core/sportswear': path.resolve(localSdkRoot, 'sportswear/src/index.ts'),
+    '@trikomi/core/face-mocap': path.resolve(localSdkRoot, 'face-mocap/src/index.ts'),
+    '@trikomi/core/eyewear': path.resolve(localSdkRoot, 'eyewear/src/index.ts'),
+    '@trikomi/core/tour': path.resolve(localSdkRoot, 'tour/src/index.ts'),
+    '@trikomi/core/viewer': path.resolve(localSdkRoot, 'viewer/src/index.ts'),
+    '@trikomi/core/ui/jsx-runtime': path.resolve(localSdkRoot, 'ui/src/jsx-runtime.ts'),
+    '@trikomi/core/ui/jsx-dev-runtime': path.resolve(localSdkRoot, 'ui/src/jsx-dev-runtime.ts'),
+    '@trikomi/core/ui': path.resolve(localSdkRoot, 'ui/src/index.ts'),
+    '@trikomi/core/box': path.resolve(localSdkRoot, 'box/src/index.ts'),
+    '@trikomi/core': localCoreEntry,
+    '@trikomi/box': path.resolve(localSdkRoot, 'box/src/index.ts'),
     '@runtime-sdk/core': path.resolve(__dirname, '../../../trikomi-runtime/packages/core/src/index.ts')
   } : {};
 
@@ -67,22 +66,26 @@ export default defineConfig(({ command }) => {
     publicDir: '../../public',
     build: {
       outDir: '../../dist/box-configurator',
-      emptyOutDir: true
+      emptyOutDir: true,
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          widget: path.resolve(__dirname, 'widget-demo.html'),
+        }
+      }
     },
-    define: {
-      
-      
-      
-    },
-    
     resolve: {
       alias: dynamicAlias,
       dedupe: ['three', 'mobx']
     },
-    plugins: [react(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: '@trikomi/core/ui',
+    },
+    plugins: [...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],
     optimizeDeps: {
-      exclude: ['@trikomi/core']
+      exclude: ['@trikomi/core', '@trikomi/box', '@trikomi/core/ui']
     }
   };
 });

@@ -10,6 +10,7 @@
     "dev:sdk": "USE_LOCAL_SDK=true vite",
     "serve": "serve dist -p 3000",
     "build": "node build-monorepo.js",
+    "build:widgets": "node scripts/build-widgets.mjs",
     "build:viewer": "pnpm --filter @trikomi/app-viewer build",
     "preview:viewer": "pnpm --filter @trikomi/app-viewer preview",
     "build:eyewear": "pnpm --filter @trikomi/eyewear-tryon build",
@@ -67,9 +68,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798163293918.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798277353187.tgz"
   },
   "resolutions": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798163293918.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798277353187.tgz"
   }
 }

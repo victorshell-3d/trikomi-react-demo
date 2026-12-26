@@ -1,18 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { observer } from 'mobx-react-lite';
+import { onMount, Show } from '@trikomi/core/ui';
 import { ThreeCanvas } from './components/ThreeCanvas';
 import { MobileConfigDock } from './components/MobileConfigDock';
 import { CameraViewGrid } from './components/CameraViewGrid';
 import { OrderFormModal } from './components/OrderFormModal';
 import { UVPatternEditorModal } from './components/UVPatternEditorModal';
-import { useConfigStore } from './store/ConfiguratorStore';
+import { sportswearUiStore } from './store';
 import './index.css';
 
-const App = observer(() => {
-  const [isUVEditorOpen, setIsUVEditorOpen] = useState(false);
-  const configStore = useConfigStore();
-
-  useEffect(() => {
+const App = () => {
+  onMount(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
@@ -20,82 +16,70 @@ const App = observer(() => {
       const key = e.key.toLowerCase();
       if (key === 'z' && !e.shiftKey) {
         e.preventDefault();
-        configStore.undo();
+        sportswearUiStore.undo();
       } else if ((key === 'z' && e.shiftKey) || key === 'y') {
         e.preventDefault();
-        configStore.redo();
+        sportswearUiStore.redo();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [configStore]);
+  });
 
   return (
-    <div className={`luxury-studio-stage ${isUVEditorOpen ? 'split-uv-active' : ''}`}>
-      {/* 1. High-Key Softbox Studio Backdrop */}
-      <div className="studio-light-backdrop" />
+    <div class={() => `luxury-studio-stage ${sportswearUiStore.isUVEditorOpen ? 'split-uv-active' : ''}`}>
+      <div class="studio-light-backdrop" />
+      <div class="studio-floor-ambience" />
 
-      {/* 2. Soft Ambient Floor Glow */}
-      <div className="studio-floor-ambience" />
-
-      {/* Immersive 3D Canvas */}
-      <div className="canvas-wrapper">
+      <div class="canvas-wrapper">
         <ThreeCanvas />
       </div>
 
-      {/* Sleek Minimal Luxury Brand Header */}
-      {!isUVEditorOpen && (
-        <header className="luxury-brand-header">
-          <span className="brand-mark">TRIKOMI</span>
-          <span className="brand-divider">/</span>
-          <span className="brand-sub">{configStore.activePresetLabel}</span>
+      <Show when={() => !sportswearUiStore.isUVEditorOpen}>
+        <header class="luxury-brand-header">
+          <span class="brand-mark">TRIKOMI</span>
+          <span class="brand-divider">/</span>
+          <span class="brand-sub">{() => sportswearUiStore.activePresetLabel}</span>
           <button
             type="button"
-            className="uv-launch-btn"
-            style={{ marginLeft: 12, pointerEvents: 'auto', opacity: configStore.canUndo ? 1 : 0.45 }}
-            disabled={!configStore.canUndo}
-            onClick={() => configStore.undo()}
+            class="uv-launch-btn"
+            style={{ marginLeft: '12px', pointerEvents: 'auto', opacity: () => (sportswearUiStore.canUndo ? '1' : '0.45') }}
+            disabled={() => !sportswearUiStore.canUndo}
+            onClick={() => sportswearUiStore.undo()}
             title="Undo (Ctrl+Z)"
           >
             Undo
           </button>
           <button
             type="button"
-            className="uv-launch-btn"
-            style={{ marginLeft: 6, pointerEvents: 'auto', opacity: configStore.canRedo ? 1 : 0.45 }}
-            disabled={!configStore.canRedo}
-            onClick={() => configStore.redo()}
+            class="uv-launch-btn"
+            style={{ marginLeft: '6px', pointerEvents: 'auto', opacity: () => (sportswearUiStore.canRedo ? '1' : '0.45') }}
+            disabled={() => !sportswearUiStore.canRedo}
+            onClick={() => sportswearUiStore.redo()}
             title="Redo (Ctrl+Shift+Z)"
           >
             Redo
           </button>
           <button
             type="button"
-            className="uv-launch-btn"
-            style={{ marginLeft: 6, pointerEvents: 'auto' }}
-            onClick={() => setIsUVEditorOpen(true)}
+            class="uv-launch-btn"
+            style={{ marginLeft: '6px', pointerEvents: 'auto' }}
+            onClick={() => sportswearUiStore.setUVEditorOpen(true)}
           >
             Customize 2D UV
           </button>
         </header>
-      )}
+      </Show>
 
-      {/* Top-Right 4-Grid Camera View Box */}
       <CameraViewGrid />
-
-      {/* Mobile-First Floating Dock & Tooltip Popups (always stays with 3D view) */}
-      <MobileConfigDock onOpenUVEditor={() => setIsUVEditorOpen((open) => !open)} />
-
-      {/* Side-by-Side 2D SVG Pattern Studio Panel */}
+      <MobileConfigDock onOpenUVEditor={() => sportswearUiStore.toggleUVEditor()} />
       <UVPatternEditorModal
-        isOpen={isUVEditorOpen}
-        onClose={() => setIsUVEditorOpen(false)}
+        isOpen={() => sportswearUiStore.isUVEditorOpen}
+        onClose={() => sportswearUiStore.setUVEditorOpen(false)}
       />
-
-      {/* Order Form Modal Overlay */}
       <OrderFormModal />
     </div>
   );
-});
+};
 
 export default App;

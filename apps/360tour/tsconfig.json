@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@trikomi/core/ui",
+    "strict": false,
+    "paths": {
+      "@trikomi/core/ui/jsx-runtime": ["../../../trikomi/packages/ui/src/jsx-runtime.ts"],
+      "@trikomi/core/ui/jsx-dev-runtime": ["../../../trikomi/packages/ui/src/jsx-dev-runtime.ts"],
+      "@trikomi/core/ui": ["../../../trikomi/packages/ui/src/index.ts"],
+      "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
+      "@trikomi/core/tour": ["../../../trikomi/packages/tour/src/index.ts"],
+      "@runtime-sdk/core": ["../../../trikomi-runtime/packages/core/src/index.ts"],
+      "three": ["../../node_modules/@types/three"]
+    }
+  },
+  "include": ["src"]
+}

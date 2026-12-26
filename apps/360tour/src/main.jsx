@@ -1,16 +1,10 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'
-import { ViewerStore, ViewerStoreContext } from '@trikomi/core'
-import './index.css'
-import App from './App.jsx'
+import { createRoot, render } from '@trikomi/core/ui';
+import './index.css';
+import App from './App.jsx';
 
-const viewerStore = new ViewerStore()
-
-createRoot(document.getElementById('root')).render(
-  <ViewerStoreContext.Provider value={viewerStore}>
-    <HashRouter>
-      <App />
-    </HashRouter>
-  </ViewerStoreContext.Provider>
-)
+const root = document.getElementById('root');
+if (root) {
+  createRoot(() => {
+    render(root, <App />);
+  });
+}

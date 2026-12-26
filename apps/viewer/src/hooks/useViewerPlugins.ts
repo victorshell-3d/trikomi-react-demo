@@ -1,5 +1,4 @@
 import {
-  useViewerStore,
   ProgressiveShadowPlugin,
   BloomPlugin,
   SSRPlugin,
@@ -10,9 +9,10 @@ import {
   CameraPlugin,
   BlenderPlugin,
 } from '@trikomi/core';
+import { viewerStore } from '../store';
 
-export function useViewerPlugins() {
-  const viewer = useViewerStore().viewer;
+export function getViewerPlugins() {
+  const viewer = viewerStore.viewer;
   return {
     progressiveShadowPlugin: viewer?.getPlugin(ProgressiveShadowPlugin),
     bloomPlugin: viewer?.getPlugin(BloomPlugin),

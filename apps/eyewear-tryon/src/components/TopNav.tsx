@@ -1,81 +1,69 @@
-import React from 'react';
+import { For, Show } from '@trikomi/core/ui';
 import { NAV_ITEMS } from '../data/eyewearData';
-import { NavSection } from '../types/eyewear';
+import { eyewearTryOnStore } from '../store';
 import { BagIcon, BrandLogoMark, SearchIcon } from './Icons';
 
 export interface TopNavProps {
-  activeNav: NavSection;
-  onSelectNav: (nav: NavSection) => void;
-  cartCount: number;
-  onSearchClick: () => void;
-  onCartClick: () => void;
   avatarUrl?: string;
 }
 
-export const TopNav: React.FC<TopNavProps> = ({
-  activeNav,
-  onSelectNav,
-  cartCount,
-  onSearchClick,
-  onCartClick,
+export const TopNav = ({
   avatarUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
-}) => {
-  return (
-    <header className="trikomi-topnav">
-      <div className="trikomi-topnav__left">
-        <a
-          href="#studio"
-          className="trikomi-brand"
-          onClick={(e) => {
-            e.preventDefault();
-            onSelectNav('Eyewear Studio');
-          }}
-        >
-          <BrandLogoMark className="trikomi-brand__mark" size={28} />
-          <span className="trikomi-brand__name">TRIKOMI</span>
-        </a>
+}: TopNavProps) => (
+  <header class="trikomi-topnav">
+    <div class="trikomi-topnav__left">
+      <a
+        href="#studio"
+        class="trikomi-brand"
+        onClick={(e) => {
+          e.preventDefault();
+          eyewearTryOnStore.setActiveNav('Eyewear Studio');
+        }}
+      >
+        <BrandLogoMark class="trikomi-brand__mark" size={28} />
+        <span class="trikomi-brand__name">TRIKOMI</span>
+      </a>
 
-        <nav className="trikomi-nav" aria-label="Primary Navigation">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item === activeNav;
-            return (
-              <button
-                key={item}
-                type="button"
-                className={`trikomi-nav__link ${isActive ? 'trikomi-nav__link--active' : ''}`}
-                onClick={() => onSelectNav(item)}
-              >
-                {item}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+      <nav class="trikomi-nav" aria-label="Primary Navigation">
+        <For each={() => NAV_ITEMS} key={(item) => item}>
+          {(item) => (
+            <button
+              type="button"
+              class={() => `trikomi-nav__link ${eyewearTryOnStore.activeNav === item ? 'trikomi-nav__link--active' : ''}`}
+              onClick={() => eyewearTryOnStore.setActiveNav(item)}
+            >
+              {item}
+            </button>
+          )}
+        </For>
+      </nav>
+    </div>
 
-      <div className="trikomi-topnav__actions">
-        <button
-          type="button"
-          className="trikomi-icon-btn"
-          aria-label="Search eyewear styles"
-          onClick={onSearchClick}
-        >
-          <SearchIcon size={18} />
-        </button>
+    <div class="trikomi-topnav__actions">
+      <button
+        type="button"
+        class="trikomi-icon-btn"
+        aria-label="Search eyewear styles"
+        onClick={() => eyewearTryOnStore.toggleSearch()}
+      >
+        <SearchIcon size={18} />
+      </button>
 
-        <button
-          type="button"
-          className="trikomi-icon-btn trikomi-icon-btn--cart"
-          aria-label={`Shopping bag with ${cartCount} items`}
-          onClick={onCartClick}
-        >
-          <BagIcon size={18} />
-          {cartCount > 0 && <span className="trikomi-cart-badge">{cartCount}</span>}
-        </button>
+      <button
+        type="button"
+        class="trikomi-icon-btn trikomi-icon-btn--cart"
+        aria-label={() => `Shopping bag with ${eyewearTryOnStore.cartCount} items`}
+        onClick={() => eyewearTryOnStore.setCartOpen(true)}
+      >
+        <BagIcon size={18} />
+        <Show when={() => eyewearTryOnStore.cartCount > 0}>
+          <span class="trikomi-cart-badge">{() => eyewearTryOnStore.cartCount}</span>
+        </Show>
+      </button>
 
-        <button type="button" className="trikomi-avatar-btn" aria-label="Account profile">
-          <img src={avatarUrl} alt="User avatar" className="trikomi-avatar-btn__img" />
-        </button>
-      </div>
-    </header>
-  );
-};
+      <button type="button" class="trikomi-avatar-btn" aria-label="Account profile">
+        <img src={avatarUrl} alt="User avatar" class="trikomi-avatar-btn__img" />
+      </button>
+    </div>
+  </header>
+);

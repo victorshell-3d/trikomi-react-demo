@@ -13,6 +13,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "jsxImportSource": "@trikomi/core/ui",
 
     /* Linting */
     "strict": true,
@@ -20,6 +21,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
+      "@trikomi/core/ui/jsx-runtime": ["../../../trikomi/packages/ui/src/jsx-runtime.ts"],
+      "@trikomi/core/ui/jsx-dev-runtime": ["../../../trikomi/packages/ui/src/jsx-dev-runtime.ts"],
+      "@trikomi/core/ui": ["../../../trikomi/packages/ui/src/index.ts"],
       "@trikomi/core": ["../../../trikomi/packages/core/src/index.ts"],
       "@runtime-sdk/core": ["../../../trikomi-runtime/packages/core/src/index.ts"],
       "three": ["../../node_modules/@types/three"]

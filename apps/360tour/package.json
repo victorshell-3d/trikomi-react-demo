@@ -10,18 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@trikomi/core": "file:../../npm-staging/trikomi-core-1.0.6-dev.1798163293918.tgz",
+    "@trikomi/core": "file:../../npm-staging/trikomi-core-1.0.6-dev.1798277353187.tgz",
     "idb-keyval": "^6.2.5",
     "jszip": "^3.10.1",
     "mobx": "^6.15.3",
-    "mobx-react-lite": "^4.1.1",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-router-dom": "^7.14.2",
     "three": "^0.184.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.0.1",
     "vite": "^8.1.4"
   }
 }

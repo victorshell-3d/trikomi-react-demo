@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { onMount, onCleanup, watch } from '@trikomi/core/ui';
 import {
   GpuProfileController,
   GpuProfileControllerProps,
@@ -8,57 +8,68 @@ import {
 } from '@trikomi/core/box';
 
 export type { GpuVectorShape, GpuReferenceBox, GpuBoxOverlay };
-export type GpuProfileCanvasProps = GpuProfileControllerProps;
+export interface GpuProfileCanvasProps extends GpuProfileControllerProps {
+  /** Optional reactive getter for updated props (used in @trikomi/core/ui). */
+  getProps?: () => GpuProfileControllerProps;
+}
 
-const toolbarButtonStyle: React.CSSProperties = {
+const toolbarButtonStyle = {
   padding: '4px 10px',
-  borderRadius: 6,
+  borderRadius: '6px',
   border: '1px solid rgba(148,163,184,0.25)',
   background: 'rgba(15,23,42,0.85)',
   color: '#e2e8f0',
-  fontSize: 12,
+  fontSize: '12px',
   cursor: 'pointer',
 };
 
-export const GpuProfileCanvas: React.FC<GpuProfileCanvasProps> = (props) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const overlayRef = useRef<HTMLCanvasElement | null>(null);
-  const controllerRef = useRef<GpuProfileController | null>(null);
+export function GpuProfileCanvas(props: GpuProfileCanvasProps) {
+  let canvasEl: HTMLCanvasElement | null = null;
+  let overlayEl: HTMLCanvasElement | null = null;
+  let controller: GpuProfileController | null = null;
 
-  useEffect(() => {
-    if (!canvasRef.current || !overlayRef.current) return;
-    const controller = new GpuProfileController(canvasRef.current, overlayRef.current, props);
-    controllerRef.current = controller;
-    return () => {
-      controller.dispose();
-      controllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    controllerRef.current?.updateProps(props);
+  onMount(() => {
+    if (!canvasEl || !overlayEl) return;
+    const initial = props.getProps ? props.getProps() : props;
+    controller = new GpuProfileController(canvasEl, overlayEl, initial);
+    onCleanup(() => {
+      controller?.dispose();
+      controller = null;
+    });
   });
+
+  if (props.getProps) {
+    const getProps = props.getProps;
+    watch(
+      () => getProps(),
+      (next) => {
+        if (controller && next) {
+          controller.updateProps(next);
+        }
+      }
+    );
+  }
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 10, display: 'flex', gap: 6 }}>
+      <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 10, display: 'flex', gap: '6px' }}>
         <button
           type="button"
-          onClick={() => controllerRef.current?.zoomBy(0.85)}
+          onClick={() => controller?.zoomBy(0.85)}
           style={toolbarButtonStyle}
         >
           -
         </button>
         <button
           type="button"
-          onClick={() => controllerRef.current?.zoomBy(1.15)}
+          onClick={() => controller?.zoomBy(1.15)}
           style={toolbarButtonStyle}
         >
           +
         </button>
         <button
           type="button"
-          onClick={() => controllerRef.current?.resetView()}
+          onClick={() => controller?.resetView()}
           style={toolbarButtonStyle}
         >
           Reset
@@ -66,17 +77,17 @@ export const GpuProfileCanvas: React.FC<GpuProfileCanvasProps> = (props) => {
       </div>
 
       <canvas
-        ref={canvasRef}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', zIndex: 1 }}
+        ref={(el) => { canvasEl = el; }}
+        style={{ position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', zIndex: 1 }}
       />
       <canvas
-        ref={overlayRef}
-        onPointerDown={(e) => controllerRef.current?.handlePointerDown(e.clientX, e.clientY, e.pointerId)}
-        onPointerMove={(e) => controllerRef.current?.handlePointerMove(e.clientX, e.clientY)}
-        onPointerUp={() => controllerRef.current?.handlePointerUp()}
-        onDoubleClick={(e) => controllerRef.current?.handleDoubleClick(e.clientX, e.clientY)}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', zIndex: 5 }}
+        ref={(el) => { overlayEl = el; }}
+        onPointerDown={(e) => controller?.handlePointerDown(e.clientX, e.clientY, e.pointerId)}
+        onPointerMove={(e) => controller?.handlePointerMove(e.clientX, e.clientY)}
+        onPointerUp={() => controller?.handlePointerUp()}
+        onDoubleClick={(e) => controller?.handleDoubleClick(e.clientX, e.clientY)}
+        style={{ position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', zIndex: 5 }}
       />
     </div>
   );
-};
+}

@@ -1,10 +1,6 @@
-import React, { useState } from 'react';
-import { observer } from 'mobx-react-lite';
-import {
-  GLTFPlugin,
-  OrbitControlsPlugin,
-  useViewerStore,
-} from '@trikomi/core';
+import { createState, For } from '@trikomi/core/ui';
+import { GLTFPlugin, OrbitControlsPlugin } from '@trikomi/core';
+import { viewerStore } from '../store';
 
 export interface ViewerModelPreset {
   id: string;
@@ -40,18 +36,19 @@ export const VIEWER_MODEL_PRESETS: ViewerModelPreset[] = [
   },
 ];
 
-export const ModelSwitcher: React.FC = observer(() => {
-  const viewerStore = useViewerStore();
-  const [activeId, setActiveId] = useState<string>(VIEWER_MODEL_PRESETS[0].id);
-  const [loadingId, setLoadingId] = useState<string | null>(null);
+export const ModelSwitcher = () => {
+  const state = createState({
+    activeId: VIEWER_MODEL_PRESETS[0].id,
+    loadingId: null as string | null,
+  });
 
   const handleSelect = async (preset: ViewerModelPreset) => {
     const viewer = viewerStore.viewer;
     const gltfPlugin = viewer?.getPlugin(GLTFPlugin);
-    if (!viewer || !gltfPlugin || loadingId === preset.id) return;
+    if (!viewer || !gltfPlugin || state.loadingId === preset.id) return;
 
-    setActiveId(preset.id);
-    setLoadingId(preset.id);
+    state.activeId = preset.id;
+    state.loadingId = preset.id;
     viewerStore.setActiveModelName(`Loading ${preset.label}...`);
     try {
       const model = await gltfPlugin.loadModel(preset.url, preset.label);
@@ -64,40 +61,38 @@ export const ModelSwitcher: React.FC = observer(() => {
       console.error(`Failed to load ${preset.url}:`, err);
       viewerStore.setActiveModelName(`Failed to load ${preset.label}`);
     } finally {
-      setLoadingId(null);
+      state.loadingId = null;
     }
   };
 
   return (
     <nav
-      className={`model-switcher${viewerStore.showSidebar ? ' with-sidebar' : ''}`}
+      class={() => `model-switcher${viewerStore.showSidebar ? ' with-sidebar' : ''}`}
       aria-label="Switch 3D Preset Model"
     >
-      {VIEWER_MODEL_PRESETS.map((preset) => {
-        const isActive = activeId === preset.id;
-        return (
+      <For each={() => VIEWER_MODEL_PRESETS} key={(p) => p.id}>
+        {(preset) => (
           <button
-            key={preset.id}
             type="button"
-            className={`model-switcher-item${isActive ? ' active' : ''}`}
+            class={() => `model-switcher-item${state.activeId === preset.id ? ' active' : ''}`}
             onClick={() => void handleSelect(preset)}
             title={`Load ${preset.label} Preset`}
             aria-label={`Load ${preset.label} Preset`}
-            aria-pressed={isActive}
+            aria-pressed={() => String(state.activeId === preset.id)}
           >
             <img
               src={preset.thumb}
               alt={preset.label}
-              className="model-switcher-thumb"
+              class="model-switcher-thumb"
             />
-            <span className="model-switcher-label">
-              {loadingId === preset.id ? '...' : preset.label}
+            <span class="model-switcher-label">
+              {() => (state.loadingId === preset.id ? '...' : preset.label)}
             </span>
           </button>
-        );
-      })}
+        )}
+      </For>
     </nav>
   );
-});
+};
 
 export default ModelSwitcher;

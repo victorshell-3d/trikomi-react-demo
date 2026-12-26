@@ -1,29 +1,27 @@
-import React from 'react';
+import { For, Show } from '@trikomi/core/ui';
 
 export interface FooterBarProps {
   highlights?: string[];
   tagline?: string;
 }
 
-export const FooterBar: React.FC<FooterBarProps> = ({
+export const FooterBar = ({
   highlights = ['VIRTUAL TRY-ON', '3D EXPERIENCE', 'PREMIUM QUALITY'],
   tagline = 'SEE IT. WEAR IT. LOVE IT.',
-}) => {
-  return (
-    <footer className="trikomi-footer">
-      <div className="trikomi-footer__left">
-        {highlights.map((item, idx) => (
-          <React.Fragment key={item}>
+}: FooterBarProps) => (
+  <footer class="trikomi-footer">
+    <div class="trikomi-footer__left">
+      <For each={() => highlights} key={(h) => h}>
+        {(item, idx) => (
+          <>
             <span>{item}</span>
-            {idx < highlights.length - 1 && (
-              <span className="trikomi-footer__dot" aria-hidden="true">
-                •
-              </span>
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-      <div className="trikomi-footer__right">{tagline}</div>
-    </footer>
-  );
-};
+            <Show when={() => idx < highlights.length - 1}>
+              <span class="trikomi-footer__dot" aria-hidden="true">•</span>
+            </Show>
+          </>
+        )}
+      </For>
+    </div>
+    <div class="trikomi-footer__right">{tagline}</div>
+  </footer>
+);

@@ -2,10 +2,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {
-  VANILLA_CONVERTIBLE_APPS,
+  LEGACY_REACT_APPS,
+  UI_RUNTIME_APPS,
   stripCommentsPreservingLines,
-  validateAppContract,
-} from '../scripts/vanilla-contract.mjs';
+  validateUiContract,
+} from '../scripts/ui-contract.mjs';
 
 const DEMO_ROOT = path.resolve(__dirname, '..');
 const TRIKOMI_PACKAGES_DIR = path.resolve(DEMO_ROOT, '../trikomi/packages');
@@ -297,14 +298,22 @@ describe('Architecture Audit', () => {
   });
 });
 
-describe('Vanilla Addon Contract (Shopify / WooCommerce)', () => {
-  it('ensures VANILLA_CONVERTIBLE_APPS registry is non-empty', () => {
-    expect(VANILLA_CONVERTIBLE_APPS.length).toBeGreaterThan(0);
+describe('@trikomi/core/ui Contract (Zero-React)', () => {
+  it('ensures UI_RUNTIME_APPS registry is non-empty', () => {
+    expect(UI_RUNTIME_APPS.length).toBeGreaterThan(0);
   });
 
-  for (const appName of VANILLA_CONVERTIBLE_APPS) {
-    it(`ensures ${appName} passes VanillaAddonContract (pure MobX store/viewport + observer UI)`, () => {
-      const result = validateAppContract(appName);
+  for (const appName of UI_RUNTIME_APPS) {
+    it(`ensures ${appName} passes zero-React @trikomi/core/ui contract`, () => {
+      const result = validateUiContract(appName, undefined, { tier: 'ui' });
+      expect(result.errors, result.errors.join('\n')).toEqual([]);
+      expect(result.pass).toBe(true);
+    });
+  }
+
+  for (const appName of LEGACY_REACT_APPS) {
+    it(`ensures legacy React app ${appName} passes baseline type/import safety`, () => {
+      const result = validateUiContract(appName, undefined, { tier: 'legacy' });
       expect(result.errors, result.errors.join('\n')).toEqual([]);
       expect(result.pass).toBe(true);
     });

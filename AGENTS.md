@@ -50,3 +50,9 @@ Whenever the user asks to generate thumbnails/snaps for **any** configurator or 
   4. Flush a few frames, capture synchronously right after `renderer.render(scene, camera)` via `renderer.domElement.toDataURL('image/png')`, display previews over a checkerboard grid with fallback `Save` links, and POST each PNG to the receiver.
   5. Give the user the exact `https://localhost:3000/apps/<app>/thumbs-export.html` URL to open once in their browser.
   6. After export completes, verify all PNG dimensions/modes (`RGBA`) and file sizes, stop the temporary receiver daemon, remove the temporary `thumbs-export.html` / `src/thumbsExport.ts` files, and reference the assets via `${import.meta.env.BASE_URL}thumbs/<id>.png` so both local dev and GitHub Pages builds resolve cleanly.
+
+## 8. Mandatory Chrome Remote Debugging Profile
+- **ALWAYS USE A CUSTOM CHROME PROFILE**: Whenever performing Chrome remote debugging, Playwright/Puppeteer verification, or screenshot checks, ALWAYS launch Chrome with a dedicated custom `--user-data-dir` (custom profile directory, e.g. under `<appDataDir>/brain/<conversation-id>/scratch/chrome-profile` or a project-local profile directory).
+- **DO NOT** attach to the user's default `~/.config/google-chrome` `DevToolsActivePort`, which triggers interactive connection approval prompts and can return `403 Forbidden`.
+- Pass WebGPU flags (`--enable-unsafe-webgpu`, `--ignore-gpu-blocklist`) when verifying 3D WebGPU demos.
+- Use non-headless mode when a display is available and hardware WebGPU rendering is needed for accurate visual inspection.

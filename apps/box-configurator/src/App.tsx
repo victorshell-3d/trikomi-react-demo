@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { observer } from 'mobx-react-lite';
+import { createState, onMount, onCleanup } from '@trikomi/core/ui';
 import { ShapeEditorModal } from './components/ShapeEditorModal';
 import { Playground } from './components/Playground';
 import { LandingPage } from './components/LandingPage';
@@ -18,15 +17,18 @@ export interface WidgetOptions {
   config?: string;
 }
 
-export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions }) => {
-  const [currentRoute, setCurrentRoute] = useState(window.location.hash || '#/');
+export function App({ widgetOptions }: { widgetOptions?: WidgetOptions }) {
+  const state = createState({
+    currentRoute: window.location.hash || '#/',
+  });
 
-  useEffect(() => {
+  onMount(() => {
     const handleHashChange = () => {
-      setCurrentRoute(window.location.hash || '#/');
+      state.currentRoute = window.location.hash || '#/';
     };
     window.addEventListener('hashchange', handleHashChange);
-    
+    onCleanup(() => window.removeEventListener('hashchange', handleHashChange));
+
     // Restore template from URL query param on refresh
     const params = new URLSearchParams(window.location.search);
     const templateParam = params.get('template');
@@ -39,23 +41,25 @@ export const App = observer(({ widgetOptions }: { widgetOptions?: WidgetOptions 
     if (widgetOptions?.config) {
       configStore.fetchRemoteConfig(widgetOptions.config, () => uiStore.setLandingPageOpen(false));
     }
-
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
-  if (currentRoute === '#/playground') {
-    return <Playground onBack={() => { window.location.hash = '#/'; }} />;
-  }
-
-  if (uiStore.landingPageOpen) {
-    return <LandingPage />;
-  }
+  });
 
   return (
-    <div className="app-container">
-      <Sidebar />
-      <MainContent />
-      {configStore.editingTemplateId && <ShapeEditorModal />}
-    </div>
+    <>
+      {() => {
+        if (state.currentRoute === '#/playground') {
+          return <Playground onBack={() => { window.location.hash = '#/'; }} />;
+        }
+        if (uiStore.landingPageOpen) {
+          return <LandingPage />;
+        }
+        return (
+          <div className="app-container">
+            <Sidebar />
+            <MainContent />
+            {() => (configStore.editingTemplateId ? <ShapeEditorModal /> : null)}
+          </div>
+        );
+      }}
+    </>
   );
-});
+}

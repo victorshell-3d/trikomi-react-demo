@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { observer } from 'mobx-react-lite';
+import { For, Show } from '@trikomi/core/ui';
 import { eyewearStore, getFrameMaterial, getLensMaterial } from '@trikomi/core/eyewear';
 import {
   COLOR_SWATCHES,
@@ -8,43 +7,10 @@ import {
   MATERIAL_COMBOS,
   TEMPLE_PRESETS,
 } from '../data/eyewearData';
-import {
-  CustomMaterialCombo,
-  CustomizeTab,
-  EyewearProduct,
-  FitAdjustments,
-  FrameFinish,
-} from '../types/eyewear';
+import { eyewearTryOnStore } from '../store';
+import type { CustomizeTab, FitAdjustments } from '../types/eyewear';
 import { HeartIcon } from './Icons';
-
-export interface CustomizePanelProps {
-  product: EyewearProduct;
-  selectedComboId: string | null;
-  editingComboId?: string | null;
-  customCombos?: CustomMaterialCombo[];
-  comboOverrides?: Record<string, CustomMaterialCombo>;
-  deletedComboIds?: string[];
-  selectedColorHex: string;
-  selectedFinish: FrameFinish;
-  selectedLensId: string;
-  antiReflective: boolean;
-  blueLightFilter: boolean;
-  fit: FitAdjustments;
-  isWishlisted: boolean;
-  onComboChange: (comboId: string) => void;
-  onApplyCustomCombo?: (combo: CustomMaterialCombo) => void;
-  onSaveCustomCombo?: (name: string) => void;
-  onUpdateCombo?: (comboId: string) => void;
-  onDeleteCombo?: (comboId: string) => void;
-  onColorChange: (materialId: string, hex: string) => void;
-  onFinishChange: (finish: FrameFinish) => void;
-  onLensTintChange: (lensId: string) => void;
-  onToggleAntiReflective: (enabled: boolean) => void;
-  onToggleBlueLightFilter: (enabled: boolean) => void;
-  onFitChange: (key: keyof FitAdjustments, value: number) => void;
-  onAddToCart: () => void;
-  onToggleWishlist: () => void;
-}
+import { createCustomizePanelStore } from './CustomizePanel.store';
 
 interface FitSliderConfig {
   key: keyof FitAdjustments;
@@ -62,461 +28,413 @@ const FIT_SLIDERS: FitSliderConfig[] = [
 
 const PANEL_TABS: CustomizeTab[] = ['Customize', 'Lens', 'Frames'];
 
-export const CustomizePanel: React.FC<CustomizePanelProps> = observer(({
-  product,
-  selectedComboId,
-  editingComboId = null,
-  customCombos = [],
-  comboOverrides = {},
-  deletedComboIds = [],
-  selectedColorHex,
-  selectedFinish,
-  selectedLensId,
-  antiReflective,
-  blueLightFilter,
-  fit,
-  isWishlisted,
-  onComboChange,
-  onApplyCustomCombo,
-  onSaveCustomCombo,
-  onUpdateCombo,
-  onDeleteCombo,
-  onColorChange,
-  onFinishChange,
-  onLensTintChange,
-  onToggleAntiReflective,
-  onToggleBlueLightFilter,
-  onFitChange,
-  onAddToCart,
-  onToggleWishlist,
-}) => {
-  const [activeTab, setActiveTab] = useState<CustomizeTab>('Customize');
-  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [savingPresetOpen, setSavingPresetOpen] = useState(false);
-  const [presetNameInput, setPresetNameInput] = useState('');
+export const CustomizePanel = () => {
+  const ui = createCustomizePanelStore();
+  const s = eyewearTryOnStore;
 
-  const activeLens =
-    LENS_TINTS.find((item) => item.id === selectedLensId) ?? LENS_TINTS[0];
+  const getActiveLens = () =>
+    LENS_TINTS.find((item) => item.id === s.selectedLensId) ?? LENS_TINTS[0];
 
-  const handlePreviewMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const getPresetLabel = () =>
+    s.customCombos.find((c) => c.id === (s.selectedComboId ?? s.editingComboId))?.name ??
+    MATERIAL_COMBOS.find((c) => c.id === (s.selectedComboId ?? s.editingComboId))?.name ??
+    'Custom';
+
+  const handlePreviewMouseMove = (e: MouseEvent) => {
+    const target = e.currentTarget;
+    if (!(target instanceof HTMLElement)) return;
+    const rect = target.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
     const relY = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -relY * 18, y: relX * 22 });
+    ui.setTilt(-relY * 18, relX * 22);
   };
 
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
+  const isWishlisted = () => s.wishlistedIds.includes(s.selectedProduct.id);
 
   return (
-    <aside className="trikomi-customizer-wrapper" aria-label="Customize Eyewear">
-      <div className="trikomi-glass-panel trikomi-customizer">
-        <div className="trikomi-tabs" role="tablist">
-          {PANEL_TABS.map((tab) => {
-            const isActive = tab === activeTab;
-            return (
+    <aside class="trikomi-customizer-wrapper" aria-label="Customize Eyewear">
+      <div class="trikomi-glass-panel trikomi-customizer">
+        <div class="trikomi-tabs" role="tablist">
+          <For each={() => PANEL_TABS} key={(t) => t}>
+            {(tab) => (
               <button
-                key={tab}
                 type="button"
                 role="tab"
-                aria-selected={isActive}
-                className={`trikomi-tabs__btn ${isActive ? 'trikomi-tabs__btn--active' : ''}`}
-                onClick={() => setActiveTab(tab)}
+                aria-selected={() => String(tab === ui.activeTab)}
+                class={() => `trikomi-tabs__btn ${tab === ui.activeTab ? 'trikomi-tabs__btn--active' : ''}`}
+                onClick={() => ui.setActiveTab(tab)}
               >
                 {tab}
               </button>
-            );
-          })}
+            )}
+          </For>
         </div>
 
         <div
-          className="trikomi-preview-box"
+          class="trikomi-preview-box"
           onMouseMove={handlePreviewMouseMove}
-          onMouseLeave={resetTilt}
+          onMouseLeave={() => ui.resetTilt()}
         >
-          <div className="trikomi-preview-box__glow" aria-hidden="true" />
+          <div class="trikomi-preview-box__glow" aria-hidden="true" />
           <div
-            className="trikomi-preview-box__object"
+            class="trikomi-preview-box__object"
             style={{
-              transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              transform: () => `perspective(700px) rotateX(${ui.tilt.x}deg) rotateY(${ui.tilt.y}deg)`,
             }}
           >
             <svg
-              viewBox={product.preset.svgViewBox}
-              className="trikomi-preview-box__svg"
+              viewBox={() => s.selectedProduct.preset.svgViewBox}
+              class="trikomi-preview-box__svg"
               aria-hidden="true"
             >
-              {product.preset.thumbPaths.map((tp, idx) => (
-                <path
-                  key={idx}
-                  d={tp.d}
-                  fill={tp.role === 'lens' ? activeLens.color : selectedColorHex}
-                  fillOpacity={tp.role === 'lens' ? Math.max(0.2, activeLens.opacity) : 0.95}
-                  stroke={tp.role === 'frame' ? 'rgba(255,255,255,0.45)' : 'none'}
-                  strokeWidth={tp.role === 'frame' ? 0.8 : 0}
-                />
-              ))}
+              <For each={() => s.selectedProduct.preset.thumbPaths} key={(_tp, idx) => String(idx)}>
+                {(tp) => (
+                  <path
+                    d={tp.d}
+                    fill={() => (tp.role === 'lens' ? getActiveLens().color : s.selectedColorHex)}
+                    fill-opacity={() => (tp.role === 'lens' ? String(Math.max(0.2, getActiveLens().opacity)) : '0.95')}
+                    stroke={tp.role === 'frame' ? 'rgba(255,255,255,0.45)' : 'none'}
+                    stroke-width={tp.role === 'frame' ? '0.8' : '0'}
+                  />
+                )}
+              </For>
             </svg>
           </div>
         </div>
 
-        {activeTab === 'Customize' && (
-          <div className="trikomi-customizer__body">
-            <div className="trikomi-control-group">
-              <div className="trikomi-control-group__header">
-                <span className="trikomi-control-group__label">Material Presets</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span className="trikomi-control-group__sub">
-                    {customCombos.find((c) => c.id === (selectedComboId ?? editingComboId))?.name ??
-                      MATERIAL_COMBOS.find((c) => c.id === (selectedComboId ?? editingComboId))?.name ??
-                      'Custom'}
-                  </span>
-                  {editingComboId && onUpdateCombo && (
+        <Show when={() => ui.activeTab === 'Customize'}>
+          <div class="trikomi-customizer__body">
+            <div class="trikomi-control-group">
+              <div class="trikomi-control-group__header">
+                <span class="trikomi-control-group__label">Material Presets</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span class="trikomi-control-group__sub">{getPresetLabel}</span>
+                  <Show when={() => Boolean(s.editingComboId)}>
                     <button
                       type="button"
-                      className="trikomi-mini-add-btn"
-                      onClick={() => onUpdateCombo(editingComboId)}
+                      class="trikomi-mini-add-btn"
+                      onClick={() => { if (s.editingComboId) s.updateCombo(s.editingComboId); }}
                       title="Update selected preset with current materials"
                     >
                       Update
                     </button>
-                  )}
-                  {onSaveCustomCombo && (
-                    <button
-                      type="button"
-                      className="trikomi-mini-add-btn"
-                      onClick={() => {
-                        setSavingPresetOpen((v) => !v);
-                        setPresetNameInput('');
-                      }}
-                    >
-                      + New
-                    </button>
-                  )}
+                  </Show>
+                  <button
+                    type="button"
+                    class="trikomi-mini-add-btn"
+                    onClick={() => ui.toggleSavingPresetOpen()}
+                  >
+                    + New
+                  </button>
                 </div>
               </div>
-              {savingPresetOpen && onSaveCustomCombo && (
+
+              <Show when={() => ui.savingPresetOpen}>
                 <form
-                  className="trikomi-mini-saveform"
+                  class="trikomi-mini-saveform"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    const trimmed = presetNameInput.trim();
+                    const trimmed = ui.presetNameInput.trim();
                     if (!trimmed) return;
-                    onSaveCustomCombo(trimmed);
-                    setPresetNameInput('');
-                    setSavingPresetOpen(false);
+                    s.saveCustomCombo(trimmed);
+                    ui.setPresetNameInput('');
+                    ui.setSavingPresetOpen(false);
                   }}
                 >
                   <input
                     type="text"
-                    className="trikomi-builder-search"
+                    class="trikomi-builder-search"
                     placeholder="Save current finish & lens..."
-                    value={presetNameInput}
-                    onChange={(e) => setPresetNameInput(e.target.value)}
-                    autoFocus
+                    value={() => ui.presetNameInput}
+                    onInput={(e) => {
+                      if (e.target instanceof HTMLInputElement) ui.setPresetNameInput(e.target.value);
+                    }}
+                    autofocus
                   />
-                  <button type="submit" className="trikomi-builder-btn active">
-                    Save
-                  </button>
+                  <button type="submit" class="trikomi-builder-btn active">Save</button>
                 </form>
-              )}
-              <div className="trikomi-preset-swatches" role="radiogroup" aria-label="Material Presets">
-                {customCombos.map((cc) => {
-                  const fSpec = getFrameMaterial(cc.frameMaterialId);
-                  const tSpec = getFrameMaterial(cc.templeMaterialId);
-                  const lSpec = getLensMaterial(cc.lensMaterialId);
-                  const isSelected = cc.id === selectedComboId;
-                  return (
-                    <div key={cc.id} className="trikomi-preset-btn-wrap">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        aria-label={cc.name}
-                        title={`${cc.name} — Custom Preset`}
-                        className={`trikomi-preset-btn ${isSelected ? 'trikomi-preset-btn--active' : ''}`}
-                        onClick={() => onApplyCustomCombo?.(cc)}
-                      >
-                        <span className="trikomi-preset-btn__trio">
-                          <span style={{ backgroundColor: cc.frameColor ?? fSpec.attenuationColor ?? fSpec.color }} />
-                          <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
-                          <span style={{ backgroundColor: cc.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color }} />
-                        </span>
-                      </button>
-                      {onDeleteCombo && (
+              </Show>
+
+              <div class="trikomi-preset-swatches" role="radiogroup" aria-label="Material Presets">
+                <For each={() => s.customCombos} key={(cc) => cc.id}>
+                  {(cc) => {
+                    const fSpec = getFrameMaterial(cc.frameMaterialId);
+                    const tSpec = getFrameMaterial(cc.templeMaterialId);
+                    const lSpec = getLensMaterial(cc.lensMaterialId);
+                    return (
+                      <div class="trikomi-preset-btn-wrap">
                         <button
                           type="button"
-                          className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                          role="radio"
+                          aria-checked={() => String(cc.id === s.selectedComboId)}
+                          aria-label={cc.name}
+                          title={`${cc.name} — Custom Preset`}
+                          class={() => `trikomi-preset-btn ${cc.id === s.selectedComboId ? 'trikomi-preset-btn--active' : ''}`}
+                          onClick={() => s.applyCustomCombo(cc)}
+                        >
+                          <span class="trikomi-preset-btn__trio">
+                            <span style={{ backgroundColor: cc.frameColor ?? fSpec.attenuationColor ?? fSpec.color }} />
+                            <span style={{ backgroundColor: tSpec.attenuationColor ?? tSpec.color }} />
+                            <span style={{ backgroundColor: cc.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color }} />
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          class="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
                           aria-label={`Delete preset ${cc.name}`}
                           title={`Delete ${cc.name}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            onDeleteCombo(cc.id);
+                            s.deleteCombo(cc.id);
                           }}
                         >
                           ×
                         </button>
-                      )}
-                    </div>
-                  );
-                })}
-                {MATERIAL_COMBOS.filter((mc) => !deletedComboIds.includes(mc.id)).map((mc) => {
-                  const ov = comboOverrides[mc.id];
-                  const fSpec = getFrameMaterial(ov?.frameMaterialId ?? mc.frameMaterialId);
-                  const tSpec = getFrameMaterial(ov?.templeMaterialId ?? mc.templeMaterialId);
-                  const lSpec = getLensMaterial(ov?.lensMaterialId ?? mc.lensMaterialId);
-                  const isSelected = mc.id === selectedComboId;
-                  const fColor = ov?.frameColor ?? fSpec.attenuationColor ?? fSpec.color;
-                  const tColor = tSpec.attenuationColor ?? tSpec.color;
-                  const lColor = ov?.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color;
-                  return (
-                    <div key={mc.id} className="trikomi-preset-btn-wrap">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        aria-label={mc.name}
-                        title={`${mc.name} — ${mc.tagline}`}
-                        className={`trikomi-preset-btn ${isSelected ? 'trikomi-preset-btn--active' : ''}`}
-                        onClick={() => onComboChange(mc.id)}
-                      >
-                        <span className="trikomi-preset-btn__trio">
-                          <span style={{ backgroundColor: fColor }} />
-                          <span style={{ backgroundColor: tColor }} />
-                          <span style={{ backgroundColor: lColor }} />
-                        </span>
-                      </button>
-                      {onDeleteCombo && (
+                      </div>
+                    );
+                  }}
+                </For>
+
+                <For each={() => MATERIAL_COMBOS.filter((mc) => !s.deletedComboIds.includes(mc.id))} key={(mc) => mc.id}>
+                  {(mc) => {
+                    const ov = () => s.comboOverrides[mc.id];
+                    const fColor = () => {
+                      const o = ov();
+                      const fSpec = getFrameMaterial(o?.frameMaterialId ?? mc.frameMaterialId);
+                      return o?.frameColor ?? fSpec.attenuationColor ?? fSpec.color;
+                    };
+                    const tColor = () => {
+                      const o = ov();
+                      const tSpec = getFrameMaterial(o?.templeMaterialId ?? mc.templeMaterialId);
+                      return tSpec.attenuationColor ?? tSpec.color;
+                    };
+                    const lColor = () => {
+                      const o = ov();
+                      const lSpec = getLensMaterial(o?.lensMaterialId ?? mc.lensMaterialId);
+                      return o?.lensTint ?? lSpec.gradientBottomColor ?? lSpec.color;
+                    };
+                    return (
+                      <div class="trikomi-preset-btn-wrap">
                         <button
                           type="button"
-                          className="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
+                          role="radio"
+                          aria-checked={() => String(mc.id === s.selectedComboId)}
+                          aria-label={mc.name}
+                          title={`${mc.name} — ${mc.tagline}`}
+                          class={() => `trikomi-preset-btn ${mc.id === s.selectedComboId ? 'trikomi-preset-btn--active' : ''}`}
+                          onClick={() => s.applyCombo(mc.id)}
+                        >
+                          <span class="trikomi-preset-btn__trio">
+                            <span style={{ backgroundColor: fColor }} />
+                            <span style={{ backgroundColor: tColor }} />
+                            <span style={{ backgroundColor: lColor }} />
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          class="trikomi-card-delete-btn trikomi-card-delete-btn--sm"
                           aria-label={`Delete preset ${mc.name}`}
                           title={`Delete ${mc.name}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            onDeleteCombo(mc.id);
+                            s.deleteCombo(mc.id);
                           }}
                         >
                           ×
                         </button>
-                      )}
-                    </div>
-                  );
-                })}
+                      </div>
+                    );
+                  }}
+                </For>
               </div>
             </div>
 
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Frame Color</span>
-              <div className="trikomi-swatches" role="radiogroup" aria-label="Frame Color">
-                {COLOR_SWATCHES.map((swatch) => {
-                  const isSelected = swatch.hex === selectedColorHex;
-                  return (
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Frame Color</span>
+              <div class="trikomi-swatches" role="radiogroup" aria-label="Frame Color">
+                <For each={() => COLOR_SWATCHES} key={(sw) => sw.id}>
+                  {(swatch) => (
                     <button
-                      key={swatch.id}
                       type="button"
                       role="radio"
-                      aria-checked={isSelected}
+                      aria-checked={() => String(swatch.hex === s.selectedColorHex)}
                       aria-label={swatch.name}
                       title={swatch.name}
-                      className={`trikomi-swatch ${isSelected ? 'trikomi-swatch--active' : ''}`}
-                      onClick={() => onColorChange(swatch.id, swatch.hex)}
+                      class={() => `trikomi-swatch ${swatch.hex === s.selectedColorHex ? 'trikomi-swatch--active' : ''}`}
+                      onClick={() => s.setColor(swatch.id, swatch.hex)}
                     >
-                      <span
-                        className="trikomi-swatch__dot"
-                        style={{ backgroundColor: swatch.hex }}
-                      />
+                      <span class="trikomi-swatch__dot" style={{ backgroundColor: () => swatch.hex }} />
                     </button>
-                  );
-                })}
+                  )}
+                </For>
               </div>
             </div>
 
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Frame Finish</span>
-              <div className="trikomi-finish-row">
-                {FRAME_FINISHES.map((finish) => {
-                  const isSelected = finish === selectedFinish;
-                  return (
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Frame Finish</span>
+              <div class="trikomi-finish-row">
+                <For each={() => FRAME_FINISHES} key={(f) => f}>
+                  {(finish) => (
                     <button
-                      key={finish}
                       type="button"
-                      className={`trikomi-finish-btn ${
-                        isSelected ? 'trikomi-finish-btn--active' : ''
-                      }`}
-                      onClick={() => onFinishChange(finish)}
+                      class={() => `trikomi-finish-btn ${finish === s.selectedFinish ? 'trikomi-finish-btn--active' : ''}`}
+                      onClick={() => s.setFinish(finish)}
                     >
                       {finish}
                     </button>
-                  );
-                })}
+                  )}
+                </For>
               </div>
             </div>
 
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Fit Adjustments</span>
-              <div className="trikomi-sliders">
-                {FIT_SLIDERS.map(({ key, label, min, max }) => {
-                  const value = fit[key];
-                  const percent = ((value - min) / (max - min)) * 100;
-                  return (
-                    <label key={key} className="trikomi-slider-row">
-                      <span className="trikomi-slider-row__name">{label}</span>
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Fit Adjustments</span>
+              <div class="trikomi-sliders">
+                <For each={() => FIT_SLIDERS} key={(sl) => sl.key}>
+                  {({ key, label, min, max }) => (
+                    <label class="trikomi-slider-row">
+                      <span class="trikomi-slider-row__name">{label}</span>
                       <input
                         type="range"
-                        min={min}
-                        max={max}
-                        value={value}
-                        onChange={(e) => onFitChange(key, Number(e.target.value))}
-                        className="trikomi-slider"
-                        style={
-                          {
-                            '--slider-percent': `${percent}%`,
-                          } as React.CSSProperties
-                        }
+                        min={String(min)}
+                        max={String(max)}
+                        value={() => String(s.fit[key])}
+                        onInput={(e) => {
+                          if (e.target instanceof HTMLInputElement) s.setFitValue(key, Number(e.target.value));
+                        }}
+                        class="trikomi-slider"
+                        style={{
+                          '--slider-percent': () => `${((s.fit[key] - min) / (max - min)) * 100}%`,
+                        }}
                       />
-                      <span className="trikomi-slider-row__value">{value} mm</span>
+                      <span class="trikomi-slider-row__value">{() => `${s.fit[key]} mm`}</span>
                     </label>
-                  );
-                })}
+                  )}
+                </For>
               </div>
             </div>
           </div>
-        )}
+        </Show>
 
-        {activeTab === 'Lens' && (
-          <div className="trikomi-customizer__body">
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Lens Preset</span>
-              <div className="trikomi-lens-grid">
-                {LENS_TINTS.map((tint) => (
-                  <button
-                    key={tint.id}
-                    type="button"
-                    className={`trikomi-finish-btn trikomi-lens-btn ${
-                      selectedLensId === tint.id ? 'trikomi-finish-btn--active' : ''
-                    }`}
-                    onClick={() => onLensTintChange(tint.id)}
-                  >
-                    <span
-                      className="trikomi-lens-btn__dot"
-                      style={{ backgroundColor: tint.color }}
-                    />
-                    <span>{tint.label}</span>
-                  </button>
-                ))}
+        <Show when={() => ui.activeTab === 'Lens'}>
+          <div class="trikomi-customizer__body">
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Lens Preset</span>
+              <div class="trikomi-lens-grid">
+                <For each={() => LENS_TINTS} key={(t) => t.id}>
+                  {(tint) => (
+                    <button
+                      type="button"
+                      class={() => `trikomi-finish-btn trikomi-lens-btn ${s.selectedLensId === tint.id ? 'trikomi-finish-btn--active' : ''}`}
+                      onClick={() => s.setLens(tint.id)}
+                    >
+                      <span class="trikomi-lens-btn__dot" style={{ backgroundColor: () => tint.color }} />
+                      <span>{tint.label}</span>
+                    </button>
+                  )}
+                </For>
               </div>
             </div>
 
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Optical Coatings</span>
-              <label className="trikomi-toggle-row">
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Optical Coatings</span>
+              <label class="trikomi-toggle-row">
                 <span>Anti-Reflective Nano Coat</span>
                 <input
                   type="checkbox"
-                  checked={antiReflective}
-                  onChange={(e) => onToggleAntiReflective(e.target.checked)}
+                  checked={() => s.antiReflective}
+                  onChange={(e) => {
+                    if (e.target instanceof HTMLInputElement) s.toggleAntiReflective(e.target.checked);
+                  }}
                 />
               </label>
-              <label className="trikomi-toggle-row">
+              <label class="trikomi-toggle-row">
                 <span>Digital Blue-Light Shield</span>
                 <input
                   type="checkbox"
-                  checked={blueLightFilter}
-                  onChange={(e) => onToggleBlueLightFilter(e.target.checked)}
+                  checked={() => s.blueLightFilter}
+                  onChange={(e) => {
+                    if (e.target instanceof HTMLInputElement) s.toggleBlueLightFilter(e.target.checked);
+                  }}
                 />
               </label>
             </div>
           </div>
-        )}
+        </Show>
 
-        {activeTab === 'Frames' && (
-          <div className="trikomi-customizer__body">
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Temple Arms</span>
-              <div className="trikomi-builder-preset-grid">
-                {TEMPLE_PRESETS.map((tp) => {
-                  const active = eyewearStore.activeTempleId === tp.id;
-                  return (
+        <Show when={() => ui.activeTab === 'Frames'}>
+          <div class="trikomi-customizer__body">
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Temple Arms</span>
+              <div class="trikomi-builder-preset-grid">
+                <For each={() => TEMPLE_PRESETS} key={(tp) => tp.id}>
+                  {(tp) => (
                     <button
-                      key={tp.id}
                       type="button"
                       title={tp.name}
                       aria-label={tp.name}
-                      className={`trikomi-style-card trikomi-style-card--temple ${
-                        active ? 'trikomi-style-card--selected' : ''
-                      }`}
+                      class={() => `trikomi-style-card trikomi-style-card--temple ${eyewearStore.activeTempleId === tp.id ? 'trikomi-style-card--selected' : ''}`}
                       onClick={() => eyewearStore.applyTemplePreset(tp.templePoints, tp.id)}
                     >
-                      <svg viewBox={tp.svgViewBox} className="trikomi-style-card__svg" aria-hidden="true">
-                        {tp.thumbPaths.map((p, idx) => (
-                          <path
-                            key={idx}
-                            d={p.d}
-                            fill={p.role === 'detail' ? '#94a8c4' : '#0a0b0f'}
-                            fillOpacity={p.role === 'detail' ? 0.88 : 1}
-                            stroke="rgba(255, 255, 255, 0.35)"
-                            strokeWidth={0.7}
-                          />
-                        ))}
+                      <svg viewBox={tp.svgViewBox} class="trikomi-style-card__svg" aria-hidden="true">
+                        <For each={() => tp.thumbPaths} key={(_p, idx) => String(idx)}>
+                          {(p) => (
+                            <path
+                              d={p.d}
+                              fill={p.role === 'detail' ? '#94a8c4' : '#0a0b0f'}
+                              fill-opacity={p.role === 'detail' ? '0.88' : '1'}
+                              stroke="rgba(255, 255, 255, 0.35)"
+                              stroke-width="0.7"
+                            />
+                          )}
+                        </For>
                       </svg>
                     </button>
-                  );
-                })}
+                  )}
+                </For>
               </div>
             </div>
 
-            <div className="trikomi-control-group">
-              <span className="trikomi-control-group__label">Temple Connection</span>
-              <label className="trikomi-toggle-row">
+            <div class="trikomi-control-group">
+              <span class="trikomi-control-group__label">Temple Connection</span>
+              <label class="trikomi-toggle-row">
                 <span>Endpiece Lugs</span>
                 <input
                   type="checkbox"
-                  checked={eyewearStore.showEndpieceLugs}
-                  onChange={(e) => eyewearStore.setParam('showEndpieceLugs', e.target.checked)}
+                  checked={() => eyewearStore.showEndpieceLugs}
+                  onChange={(e) => {
+                    if (e.target instanceof HTMLInputElement) eyewearStore.setParam('showEndpieceLugs', e.target.checked);
+                  }}
                 />
               </label>
             </div>
 
-            <div className="trikomi-specs">
-              <div className="trikomi-specs__row">
-                <span>Model</span>
-                <strong>{product.name}</strong>
-              </div>
-              <div className="trikomi-specs__row">
-                <span>Material</span>
-                <strong>{product.material}</strong>
-              </div>
-              <div className="trikomi-specs__row">
-                <span>Weight</span>
-                <strong>{product.weightGrams} g</strong>
-              </div>
-              <div className="trikomi-specs__row">
-                <span>Price</span>
-                <strong>${product.price}</strong>
-              </div>
+            <div class="trikomi-specs">
+              <div class="trikomi-specs__row"><span>Model</span><strong>{() => s.selectedProduct.name}</strong></div>
+              <div class="trikomi-specs__row"><span>Material</span><strong>{() => s.selectedProduct.material}</strong></div>
+              <div class="trikomi-specs__row"><span>Weight</span><strong>{() => `${s.selectedProduct.weightGrams} g`}</strong></div>
+              <div class="trikomi-specs__row"><span>Price</span><strong>{() => `$${s.selectedProduct.price}`}</strong></div>
             </div>
           </div>
-        )}
+        </Show>
       </div>
 
-      <div className="trikomi-cta-row">
-        <button type="button" className="trikomi-add-btn" onClick={onAddToCart}>
+      <div class="trikomi-cta-row">
+        <button type="button" class="trikomi-add-btn" onClick={() => s.addToCart()}>
           <span>Add to Cart</span>
           <span aria-hidden="true">→</span>
         </button>
 
         <button
           type="button"
-          className={`trikomi-wishlist-btn ${
-            isWishlisted ? 'trikomi-wishlist-btn--active' : ''
-          }`}
-          aria-label={isWishlisted ? 'Remove from saved looks' : 'Save look'}
-          aria-pressed={isWishlisted}
-          onClick={onToggleWishlist}
+          class={() => `trikomi-wishlist-btn ${isWishlisted() ? 'trikomi-wishlist-btn--active' : ''}`}
+          aria-label={() => (isWishlisted() ? 'Remove from saved looks' : 'Save look')}
+          aria-pressed={() => String(isWishlisted())}
+          onClick={() => s.toggleWishlist()}
         >
           <HeartIcon size={18} filled={isWishlisted} />
         </button>
       </div>
     </aside>
   );
-});
+};

@@ -1,10 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom/client';
+import { createRoot, render, createState, onMount, onCleanup } from '@trikomi/core/ui';
 import * as THREE from 'three/webgpu';
 import {
   ThreeViewer,
-  ViewerStore,
-  ViewerStoreContext,
   OrbitControlsPlugin,
   CameraPlugin,
   EnvironmentPlugin,
@@ -12,9 +9,9 @@ import {
   GridHelperPlugin,
   FloorPlugin,
   CenterModelPlugin,
-  useViewerStore,
 } from '@trikomi/core';
 import { BoxPlugin, boxConfigStore as configStore, BoxTemplatesData } from '@trikomi/core/box';
+import { viewerStore } from './viewerStore';
 import templatesData from './data/templates.json';
 import { Editor2D } from './components/Editor2D';
 import './index.css';
@@ -53,18 +50,14 @@ function frameCameraToObject(
   box.getSize(size);
   box.getCenter(center);
 
-  // Clean 3/4 hero direction facing front (-Z) & left side (-X)
   const dir = new THREE.Vector3(-0.76, 0.56, -1.0).normalize();
   const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
   const up = new THREE.Vector3().crossVectors(dir, right).normalize();
 
   const half = size.clone().multiplyScalar(0.5);
-  const projW =
-    Math.abs(right.x) * half.x + Math.abs(right.y) * half.y + Math.abs(right.z) * half.z;
-  const projH =
-    Math.abs(up.x) * half.x + Math.abs(up.y) * half.y + Math.abs(up.z) * half.z;
-  const projD =
-    Math.abs(dir.x) * half.x + Math.abs(dir.y) * half.y + Math.abs(dir.z) * half.z;
+  const projW = Math.abs(right.x) * half.x + Math.abs(right.y) * half.y + Math.abs(right.z) * half.z;
+  const projH = Math.abs(up.x) * half.x + Math.abs(up.y) * half.y + Math.abs(up.z) * half.z;
+  const projD = Math.abs(dir.x) * half.x + Math.abs(dir.y) * half.y + Math.abs(dir.z) * half.z;
 
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
   const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
@@ -89,38 +82,42 @@ function frameCameraToObject(
 }
 
 function CaptureApp() {
-  const viewerStore = useViewerStore();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stopRef = useRef(false);
+  let containerEl: HTMLDivElement | null = null;
+  let stopRequested = false;
 
-  const [viewerReady, setViewerReady] = useState(false);
-  const [receiverOk, setReceiverOk] = useState<boolean | null>(null);
-  const [running, setRunning] = useState(false);
-  const [currentLabel, setCurrentLabel] = useState('Idle');
-  const [progress, setProgress] = useState({ done: 0, total: configStore.boxTemplates.length });
-  const [thumbs, setThumbs] = useState<CapturedThumb[]>([]);
+  const state = createState({
+    viewerReady: false,
+    receiverOk: null as boolean | null,
+    running: false,
+    currentLabel: 'Idle',
+    done: 0,
+    total: configStore.boxTemplates.length,
+    thumbs: [] as CapturedThumb[],
+  });
 
   const checkReceiver = async () => {
     try {
       const res = await fetch(`${RECEIVER_URL}/health`);
-      setReceiverOk(res.ok);
+      state.receiverOk = res.ok;
     } catch {
-      setReceiverOk(false);
+      state.receiverOk = false;
     }
   };
 
-  useEffect(() => {
-    checkReceiver();
-  }, []);
+  onMount(() => {
+    void checkReceiver();
+    if (!containerEl) return;
 
-  useEffect(() => {
-    if (!containerRef.current) return;
     let disposed = false;
     const loadedTextures: THREE.Texture[] = [];
     const addedLights: THREE.Light[] = [];
 
-    const assetBaseUrl = import.meta.env.PROD ? '../assets/' : '/packages/core/dist/assets/';
-    const viewer = new ThreeViewer(containerRef.current, viewerStore, {
+    const assetBaseUrl =
+      typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? '/packages/core/dist/assets/'
+        : '../assets/';
+
+    const viewer = new ThreeViewer(containerEl, viewerStore, {
       assetBaseUrl,
       onAuthorized: () => {
         const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8def0, 1.1);
@@ -165,31 +162,26 @@ function CaptureApp() {
         shadowPlugin.enabled = true;
         viewer.addPlugin(shadowPlugin);
 
-        // Disable ground reflection; FloorPlugin still renders shadows when ProgressiveShadowPlugin is enabled
         const floorPlugin = new FloorPlugin();
         floorPlugin.enabled = false;
         floorPlugin.reflectionOpacity = 0;
         viewer.addPlugin(floorPlugin);
 
         viewerStore.viewer = viewer;
-        if (!disposed) {
-          setViewerReady(true);
-        }
+        if (!disposed) state.viewerReady = true;
       },
     });
 
-    const orbitPlugin = new OrbitControlsPlugin();
-    viewer.addPlugin(orbitPlugin);
+    viewer.addPlugin(new OrbitControlsPlugin());
     const gridPlugin = new GridHelperPlugin();
     gridPlugin.enabled = false;
     viewer.addPlugin(gridPlugin);
     viewer.addPlugin(new CameraPlugin());
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
     viewer.addPlugin(new BoxPlugin(configStore));
-
     configStore.setViewerInstance(viewer);
 
-    return () => {
+    onCleanup(() => {
       disposed = true;
       addedLights.forEach((l) => {
         viewer.scene.remove(l);
@@ -199,26 +191,23 @@ function CaptureApp() {
       configStore.setViewerInstance(null);
       viewerStore.viewer = null;
       viewer.dispose();
-    };
-  }, [viewerStore]);
+    });
+  });
 
   const captureSnapshot = (viewer: ThreeViewer): string => {
     const out = document.createElement('canvas');
     out.width = SNAP_SIZE;
     out.height = SNAP_SIZE;
     const ctx = out.getContext('2d');
-    if (!ctx) {
-      throw new Error('Could not create 2D capture context');
-    }
+    if (!ctx) throw new Error('Could not create 2D capture context');
     ctx.clearRect(0, 0, SNAP_SIZE, SNAP_SIZE);
-    const srcCanvas = viewer.renderer.domElement;
-    ctx.drawImage(srcCanvas, 0, 0, SNAP_SIZE, SNAP_SIZE);
+    ctx.drawImage(viewer.renderer.domElement, 0, 0, SNAP_SIZE, SNAP_SIZE);
     return out.toDataURL('image/webp', 0.92);
   };
 
   const runCapture = async () => {
     const viewer = viewerStore.viewer;
-    if (!viewer || running) return;
+    if (!viewer || state.running) return;
 
     const boxPlugin = viewer.getPlugin(BoxPlugin);
     const centerPlugin = viewer.getPlugin(CenterModelPlugin);
@@ -229,13 +218,13 @@ function CaptureApp() {
     const gridPlugin = viewer.getPlugin(GridHelperPlugin);
 
     if (!boxPlugin) {
-      setCurrentLabel('BoxPlugin missing');
+      state.currentLabel = 'BoxPlugin missing';
       return;
     }
 
-    stopRef.current = false;
-    setRunning(true);
-    setThumbs([]);
+    stopRequested = false;
+    state.running = true;
+    state.thumbs = [];
 
     if (gridPlugin) gridPlugin.enabled = false;
     if (envPlugin) {
@@ -254,16 +243,17 @@ function CaptureApp() {
     }
 
     const templates = configStore.boxTemplates;
-    setProgress({ done: 0, total: templates.length });
+    state.done = 0;
+    state.total = templates.length;
 
     for (let i = 0; i < templates.length; i += 1) {
-      if (stopRef.current) {
-        setCurrentLabel(`Stopped at ${i}/${templates.length}`);
+      if (stopRequested) {
+        state.currentLabel = `Stopped at ${i}/${templates.length}`;
         break;
       }
 
       const tpl = templates[i];
-      setCurrentLabel(`[${i + 1}/${templates.length}] Rendering ${tpl.name} (${tpl.id})...`);
+      state.currentLabel = `[${i + 1}/${templates.length}] Rendering ${tpl.name} (${tpl.id})...`;
 
       configStore.loadBoxTemplate(tpl.id);
       configStore.setUnfoldProgress(0);
@@ -272,9 +262,7 @@ function CaptureApp() {
       await nextFrame();
       await nextFrame();
 
-      if (centerPlugin) {
-        centerPlugin.center(boxPlugin.builder.root);
-      }
+      if (centerPlugin) centerPlugin.center(boxPlugin.builder.root);
 
       const camera = viewer.camera as THREE.PerspectiveCamera;
       camera.aspect = 1;
@@ -297,7 +285,6 @@ function CaptureApp() {
       await nextFrame();
 
       const dataUrl = captureSnapshot(viewer);
-
       let status: 'saved' | 'error' = 'saved';
       let message: string | undefined;
 
@@ -316,100 +303,86 @@ function CaptureApp() {
         message = String(err);
       }
 
-      setThumbs((prev) => [...prev, { id: tpl.id, name: tpl.name, dataUrl, status, message }]);
-      setProgress({ done: i + 1, total: templates.length });
+      state.thumbs = [...state.thumbs, { id: tpl.id, name: tpl.name, dataUrl, status, message }];
+      state.done = i + 1;
     }
 
-    if (!stopRef.current) {
-      setCurrentLabel(`Done! Captured ${templates.length} thumbnails.`);
+    if (!stopRequested) {
+      state.currentLabel = `Done! Captured ${templates.length} thumbnails.`;
     }
-    setRunning(false);
+    state.running = false;
   };
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 22, marginBottom: 8 }}>Box Thumbnail Capture (300×300)</h1>
-      <p style={{ color: '#94a3b8', fontSize: 13, marginBottom: 18 }}>
-        Transparent background · Contact shadows ON · Ground reflection OFF · POSTs WebP to{' '}
-        <code>{RECEIVER_URL}/save</code>
+    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+      <h1 style={{ fontSize: '22px', marginBottom: '8px' }}>Box Thumbnail Capture (300×300)</h1>
+      <p style={{ color: '#94a3b8', fontSize: '13px', marginBottom: '18px' }}>
+        {`Transparent background · Contact shadows ON · Ground reflection OFF · POSTs WebP to ${RECEIVER_URL}/save`}
       </p>
 
-      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 24 }}>
+      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: '24px' }}>
         <div
           className="checker"
           style={{
-            width: SNAP_SIZE,
-            height: SNAP_SIZE,
-            borderRadius: 12,
+            width: `${SNAP_SIZE}px`,
+            height: `${SNAP_SIZE}px`,
+            borderRadius: '12px',
             border: '1px solid rgba(255,255,255,0.2)',
             overflow: 'hidden',
             flexShrink: 0,
           }}
         >
-          <div ref={containerRef} style={{ width: SNAP_SIZE, height: SNAP_SIZE }} />
+          <div ref={(el) => { containerEl = el; }} style={{ width: `${SNAP_SIZE}px`, height: `${SNAP_SIZE}px` }} />
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 280 }}>
-          <div style={{ fontSize: 13 }}>
-            Viewer: <strong style={{ color: viewerReady ? '#4ade80' : '#facc15' }}>{viewerReady ? 'Ready' : 'Initializing...'}</strong>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '280px' }}>
+          <div style={{ fontSize: '13px' }}>
+            Viewer: <strong style={() => ({ color: state.viewerReady ? '#4ade80' : '#facc15' })}>{() => (state.viewerReady ? 'Ready' : 'Initializing...')}</strong>
           </div>
-          <div style={{ fontSize: 13 }}>
-            Receiver ({RECEIVER_URL}):{' '}
-            <strong style={{ color: receiverOk ? '#4ade80' : receiverOk === false ? '#f87171' : '#facc15' }}>
-              {receiverOk ? 'Connected' : receiverOk === false ? 'Offline' : 'Checking...'}
+          <div style={{ fontSize: '13px' }}>
+            {`Receiver (${RECEIVER_URL}): `}
+            <strong style={() => ({ color: state.receiverOk ? '#4ade80' : state.receiverOk === false ? '#f87171' : '#facc15' })}>
+              {() => (state.receiverOk ? 'Connected' : state.receiverOk === false ? 'Offline' : 'Checking...')}
             </strong>{' '}
-            <button onClick={checkReceiver} style={{ marginLeft: 8, padding: '3px 8px', fontSize: 11 }}>
+            <button onClick={() => void checkReceiver()} style={{ marginLeft: '8px', padding: '3px 8px', fontSize: '11px' }}>
               Recheck
             </button>
           </div>
-          <div style={{ fontSize: 13 }}>
-            Progress: <strong>{progress.done}</strong> / {progress.total}
+          <div style={{ fontSize: '13px' }}>
+            Progress: <strong>{() => String(state.done)}</strong>{() => ` / ${state.total}`}
           </div>
-          <div style={{ fontSize: 12, color: '#cbd5e1' }}>{currentLabel}</div>
+          <div style={{ fontSize: '12px', color: '#cbd5e1' }}>{() => state.currentLabel}</div>
 
-          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
             <button
               className="primary-btn"
-              disabled={!viewerReady || running}
-              onClick={runCapture}
+              disabled={() => !state.viewerReady || state.running}
+              onClick={() => void runCapture()}
             >
-              {running ? 'Capturing...' : `Capture All ${configStore.boxTemplates.length} Thumbnails`}
+              {() => (state.running ? 'Capturing...' : `Capture All ${configStore.boxTemplates.length} Thumbnails`)}
             </button>
-            {running && (
-              <button
-                onClick={() => {
-                  stopRef.current = true;
-                }}
-              >
-                Stop
-              </button>
+            {() => state.running && (
+              <button onClick={() => { stopRequested = true; }}>Stop</button>
             )}
           </div>
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-          gap: 12,
-        }}
-      >
-        {thumbs.map((t) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}>
+        {() => state.thumbs.map((t) => (
           <div
-            key={t.id}
             style={{
               background: '#111528',
               border: `1px solid ${t.status === 'saved' ? 'rgba(74,222,128,0.4)' : 'rgba(248,113,113,0.6)'}`,
-              borderRadius: 10,
-              padding: 8,
+              borderRadius: '10px',
+              padding: '8px',
             }}
           >
-            <div className="checker" style={{ borderRadius: 6, overflow: 'hidden', aspectRatio: '1 / 1' }}>
+            <div className="checker" style={{ borderRadius: '6px', overflow: 'hidden', aspectRatio: '1 / 1' }}>
               <img src={t.dataUrl} alt={t.name} style={{ width: '100%', height: '100%', display: 'block' }} />
             </div>
-            <div style={{ fontSize: 11, fontWeight: 600, marginTop: 6, color: '#f8fafc' }}>{t.id}</div>
-            <div style={{ fontSize: 10, color: t.status === 'saved' ? '#4ade80' : '#f87171' }}>
+            <div style={{ fontSize: '11px', fontWeight: 600, marginTop: '6px', color: '#f8fafc' }}>{t.id}</div>
+            <div style={{ fontSize: '10px', color: t.status === 'saved' ? '#4ade80' : '#f87171' }}>
               {t.status === 'saved' ? 'Saved' : `Error: ${t.message}`}
             </div>
           </div>
@@ -419,10 +392,10 @@ function CaptureApp() {
       <div
         style={{
           position: 'fixed',
-          left: -9999,
-          top: -9999,
-          width: 900,
-          height: 700,
+          left: '-9999px',
+          top: '-9999px',
+          width: '900px',
+          height: '700px',
           opacity: 0,
           pointerEvents: 'none',
           overflow: 'hidden',
@@ -434,10 +407,9 @@ function CaptureApp() {
   );
 }
 
-const store = new ViewerStore();
-
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <ViewerStoreContext.Provider value={store}>
-    <CaptureApp />
-  </ViewerStoreContext.Provider>
-);
+const root = document.getElementById('root');
+if (root) {
+  createRoot(() => {
+    render(root, <CaptureApp />);
+  });
+}

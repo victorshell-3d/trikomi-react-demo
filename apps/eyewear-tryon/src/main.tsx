@@ -1,11 +1,9 @@
-import { createRoot } from 'react-dom/client';
-import { ViewerStore, ViewerStoreContext } from '@trikomi/core';
+import { createRoot, render } from '@trikomi/core/ui';
 import App from './App';
 
-const viewerStore = new ViewerStore();
-
-createRoot(document.getElementById('root')!).render(
-  <ViewerStoreContext.Provider value={viewerStore}>
-    <App />
-  </ViewerStoreContext.Provider>
-);
+const root = document.getElementById('root');
+if (root) {
+  createRoot(() => {
+    render(root, <App />);
+  });
+}

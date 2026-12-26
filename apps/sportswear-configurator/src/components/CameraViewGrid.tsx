@@ -1,51 +1,45 @@
-import React, { useState } from 'react';
-import { observer } from 'mobx-react-lite';
-import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { viewerStore } from '@trikomi/core';
+import { SportswearPlugin } from '@trikomi/core/sportswear';
+import { createCameraViewGridStore, type CameraAngle } from './CameraViewGrid.store';
 
-type CameraAngle = 'front' | 'back' | 'left' | 'right';
+const cameraViewGridStore = createCameraViewGridStore();
 
-export const CameraViewGrid: React.FC = observer(() => {
-  const { sportswearPlugin } = useViewerPlugins();
-  const [activeAngle, setActiveAngle] = useState<CameraAngle>('front');
-
+export const CameraViewGrid = () => {
   const handleAngleSelect = (angle: CameraAngle) => {
-    setActiveAngle(angle);
-    sportswearPlugin?.setView(angle);
+    cameraViewGridStore.setActiveAngle(angle);
+    viewerStore.viewer?.getPlugin(SportswearPlugin)?.setView(angle);
   };
 
   return (
-    <aside className="camera-view-grid-box" aria-label="Camera Views">
+    <aside class="camera-view-grid-box" aria-label="Camera Views">
       <button
-        className={`cam-grid-btn ${activeAngle === 'front' ? 'active' : ''}`}
+        class={() => `cam-grid-btn ${cameraViewGridStore.activeAngle === 'front' ? 'active' : ''}`}
         onClick={() => handleAngleSelect('front')}
         title="Front View"
       >
-        <span className="cam-grid-label">F</span>
+        <span class="cam-grid-label">F</span>
       </button>
-
       <button
-        className={`cam-grid-btn ${activeAngle === 'back' ? 'active' : ''}`}
+        class={() => `cam-grid-btn ${cameraViewGridStore.activeAngle === 'back' ? 'active' : ''}`}
         onClick={() => handleAngleSelect('back')}
         title="Back View"
       >
-        <span className="cam-grid-label">B</span>
+        <span class="cam-grid-label">B</span>
       </button>
-
       <button
-        className={`cam-grid-btn ${activeAngle === 'left' ? 'active' : ''}`}
+        class={() => `cam-grid-btn ${cameraViewGridStore.activeAngle === 'left' ? 'active' : ''}`}
         onClick={() => handleAngleSelect('left')}
         title="Left View"
       >
-        <span className="cam-grid-label">L</span>
+        <span class="cam-grid-label">L</span>
       </button>
-
       <button
-        className={`cam-grid-btn ${activeAngle === 'right' ? 'active' : ''}`}
+        class={() => `cam-grid-btn ${cameraViewGridStore.activeAngle === 'right' ? 'active' : ''}`}
         onClick={() => handleAngleSelect('right')}
         title="Right View"
       >
-        <span className="cam-grid-label">R</span>
+        <span class="cam-grid-label">R</span>
       </button>
     </aside>
   );
-});
+};

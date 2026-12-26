@@ -1,10 +1,9 @@
-import { useViewerStore, MotionBlurPlugin } from '@trikomi/core';
+import { MotionBlurPlugin } from '@trikomi/core';
 import { VirtualTourPlugin } from '@trikomi/core/tour';
+import { viewerStore } from '../viewerStore';
 
-export function useViewerPlugins() {
-  const viewerStore = useViewerStore();
+export function getViewerPlugins() {
   const viewer = viewerStore.viewer;
-
   return {
     viewerStore,
     viewer,

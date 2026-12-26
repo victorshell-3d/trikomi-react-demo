@@ -1,23 +1,26 @@
-import { useState } from 'react';
-import { observer } from 'mobx-react-lite';
+import { createState } from '@trikomi/core/ui';
 import { computeManufacturingEstimate, boxConfigStore as configStore } from '@trikomi/core/box';
-import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { getViewerPlugins } from '../hooks/useViewerPlugins';
 
-export const ManufacturingEstimatorOverlay = observer(() => {
-  const { boxPlugin } = useViewerPlugins();
-  const [quantity, setQuantity] = useState(500);
-
-  const hasSpecialFinish = configStore.designElements.some(
-    (el) => el.finish && el.finish !== 'standard'
-  );
-  const est = computeManufacturingEstimate({
-    flattenedLayout: configStore.flattenedLayout,
-    layoutBounds: configStore.layoutBounds,
-    assemblies: configStore.assemblies,
-    boardThickness: boxPlugin?.boardThickness ?? 0.015,
-    quantity,
-    hasSpecialFinish,
+export function ManufacturingEstimatorOverlay() {
+  const state = createState({
+    quantity: 500,
   });
+
+  const getEstimate = () => {
+    const { boxPlugin } = getViewerPlugins();
+    const hasSpecialFinish = configStore.designElements.some(
+      (el) => el.finish && el.finish !== 'standard'
+    );
+    return computeManufacturingEstimate({
+      flattenedLayout: configStore.flattenedLayout,
+      layoutBounds: configStore.layoutBounds,
+      assemblies: configStore.assemblies,
+      boardThickness: boxPlugin?.boardThickness ?? 0.015,
+      quantity: state.quantity,
+      hasSpecialFinish,
+    });
+  };
 
   return (
     <div
@@ -75,16 +78,15 @@ export const ManufacturingEstimatorOverlay = observer(() => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
           {[100, 500, 1000, 5000].map((q) => (
             <button
-              key={q}
               className="camera-btn"
-              onClick={() => setQuantity(q)}
-              style={{
+              onClick={() => { state.quantity = q; }}
+              style={() => ({
                 fontSize: '11px',
                 padding: '4px',
-                background: quantity === q ? 'rgba(129, 140, 248, 0.18)' : 'rgba(15, 23, 42, 0.45)',
-                borderColor: quantity === q ? '#818cf8' : 'rgba(255,255,255,0.1)',
-                color: quantity === q ? '#c7d2fe' : '#cbd5e1',
-              }}
+                background: state.quantity === q ? 'rgba(129, 140, 248, 0.18)' : 'rgba(15, 23, 42, 0.45)',
+                borderColor: state.quantity === q ? '#818cf8' : 'rgba(255,255,255,0.1)',
+                color: state.quantity === q ? '#c7d2fe' : '#cbd5e1',
+              })}
             >
               {q.toLocaleString()}
             </button>
@@ -92,26 +94,31 @@ export const ManufacturingEstimatorOverlay = observer(() => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '11px', color: '#cbd5e1' }}>
-        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Blank Size</div>
-          <div>{est.blankWidthCm.toFixed(1)} × {est.blankHeightCm.toFixed(1)} cm</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>Net / Sheet Area</div>
-          <div>{est.netPanelAreaCm2.toFixed(0)} / {est.boundingAreaCm2.toFixed(0)} cm²</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>B1 Sheet Nesting</div>
-          <div>{est.unitsPerSheet} / sheet ({est.sheetUtilizationPct.toFixed(0)}%)</div>
-        </div>
-        <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>{est.stockLabel}</div>
-          <div style={{ color: '#34d399', fontWeight: 600 }}>
-            ${est.unitCostUsd.toFixed(2)}/ea · ${est.totalCostUsd.toFixed(0)}
+      {() => {
+        const est = getEstimate();
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '11px', color: '#cbd5e1' }}>
+            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
+              <div style={{ color: '#94a3b8', fontSize: '10px' }}>Blank Size</div>
+              <div>{est.blankWidthCm.toFixed(1)} × {est.blankHeightCm.toFixed(1)} cm</div>
+            </div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
+              <div style={{ color: '#94a3b8', fontSize: '10px' }}>Net / Sheet Area</div>
+              <div>{est.netPanelAreaCm2.toFixed(0)} / {est.boundingAreaCm2.toFixed(0)} cm²</div>
+            </div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
+              <div style={{ color: '#94a3b8', fontSize: '10px' }}>B1 Sheet Nesting</div>
+              <div>{est.unitsPerSheet} / sheet ({est.sheetUtilizationPct.toFixed(0)}%)</div>
+            </div>
+            <div style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '6px 8px', borderRadius: '6px' }}>
+              <div style={{ color: '#94a3b8', fontSize: '10px' }}>{est.stockLabel}</div>
+              <div style={{ color: '#34d399', fontWeight: 600 }}>
+                ${est.unitCostUsd.toFixed(2)}/ea · ${est.totalCostUsd.toFixed(0)}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        );
+      }}
     </div>
   );
-});
+}

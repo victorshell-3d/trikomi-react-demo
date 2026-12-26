@@ -1,5 +1,4 @@
 import {
-  useViewerStore,
   EnvironmentPlugin,
   OrbitControlsPlugin,
   CameraPlugin,
@@ -11,9 +10,9 @@ import {
   CenterModelPlugin,
 } from '@trikomi/core';
 import { BoxPlugin } from '@trikomi/core/box';
+import { viewerStore } from '../viewerStore';
 
-export function useViewerPlugins() {
-  const viewerStore = useViewerStore();
+export function getViewerPlugins() {
   const viewer = viewerStore.viewer;
 
   return {

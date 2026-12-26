@@ -1,216 +1,245 @@
-import { useEffect, useRef, useState } from 'react';
+import { createState, onMount, watch } from '@trikomi/core/ui';
 import tourApi from '../api/tourApi';
 import { isPointInOutline, serializeShapesToJSON, parseShapesFromJSON } from '@trikomi/core/tour';
 
 const PanoramaEditor2D = () => {
-  const canvasRef = useRef(null);
-  const containerRef = useRef(null);
-  const jsonInputRef = useRef(null);
-  const [uploadedImage, setUploadedImage] = useState(null);
-  const [_imageFilename, setImageFilename] = useState('');
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [isPanning, setIsPanning] = useState(false);
-  const [isFreeDrawing, setIsFreeDrawing] = useState(false);
-  const [outlines, setOutlines] = useState([]);
-  const [currentOutline, setCurrentOutline] = useState(null);
-  const [hoveredOutline, setHoveredOutline] = useState(null);
-  const [scale, setScale] = useState(1);
-  const [offsetX, setOffsetX] = useState(0);
-  const [offsetY, setOffsetY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [showDebugUVs, setShowDebugUVs] = useState(false);
+  let canvasEl = null;
+  let containerEl = null;
+  let jsonInputEl = null;
 
-  const [image, setImage] = useState(null);
-  const [imageWidth, setImageWidth] = useState(0);
-  const [imageHeight, setImageHeight] = useState(0);
-  
-  // Tour data for dropdown
-  const [tourData, setTourData] = useState(null);
-  const [selectedSceneId, setSelectedSceneId] = useState('');
-  
-  // Mouse position for preview line
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  // Load tour data from API on mount
-  useEffect(() => {
-    tourApi.getTour(1)
-      .then(data => {
-        setTourData(data);
-        // Auto-select first scene
-        if (data.scenes && data.scenes.length > 0) {
-          setSelectedSceneId(data.scenes[0].id);
-        }
-      })
-      .catch(err => {
-        console.error('Failed to load tour from API:', err);
-        // Fallback to static JSON
-        fetch('/tour.json')
-          .then(res => res.json())
-          .then(data => {
-            setTourData(data);
-            if (data.scenes && data.scenes.length > 0) {
-              setSelectedSceneId(data.scenes[0].id);
-            }
-          });
-      });
-  }, []);
-
-  // Load image when selected scene changes
-  useEffect(() => {
-    if (!containerRef.current || !selectedSceneId || !tourData) return;
-    
-    const scene = tourData.scenes.find(s => s.id === selectedSceneId);
-    if (!scene) return;
-
-    const canvas = canvasRef.current;
-    const _ctx = canvas.getContext('2d');
-    
-    // Set canvas size to container size
-    canvas.width = containerRef.current.clientWidth;
-    canvas.height = containerRef.current.clientHeight;
-
-    const img = new Image();
-    img.onload = () => {
-      setImage(img);
-      setImageWidth(img.width);
-      setImageHeight(img.height);
-      setImageFilename(scene.panorama.split('/').pop());
-      // Center the image initially
-      const scale = Math.min(canvas.width / img.width, canvas.height / img.height) * 0.8;
-      setScale(scale);
-      setOffsetX((canvas.width - img.width * scale) / 2);
-      setOffsetY((canvas.height - img.height * scale) / 2);
-      setOutlines([]);
-      setCurrentOutline(null);
-      draw();
-    };
-    img.onerror = () => {
-      console.error('Failed to load image:', scene.panorama);
-    };
-    setUploadedImage(scene.panorama);
-    img.src = scene.panorama;
-  }, [selectedSceneId, tourData]);
+  const state = createState({
+    uploadedImage: null,
+    isDrawing: false,
+    isPanning: false,
+    isFreeDrawing: false,
+    outlines: [],
+    currentOutline: null,
+    hoveredOutline: null,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    isDragging: false,
+    showDebugUVs: false,
+    image: null,
+    imageWidth: 0,
+    imageHeight: 0,
+    tourData: null,
+    selectedSceneId: '',
+    mousePos: { x: 0, y: 0 },
+  });
 
   const draw = () => {
-    if (!canvasRef.current || !image) return;
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw image with transform
+    if (!canvasEl || !state.image) return;
+    const ctx = canvasEl.getContext('2d');
+    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
     ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
-    ctx.drawImage(image, 0, 0);
-    
-    // Draw outlines
-    outlines.forEach((outline) => {
+    ctx.translate(state.offsetX, state.offsetY);
+    ctx.scale(state.scale, state.scale);
+    ctx.drawImage(state.image, 0, 0);
+
+    state.outlines.forEach((outline) => {
       if (outline.points.length < 2) return;
-      
       ctx.beginPath();
       ctx.moveTo(outline.points[0].x, outline.points[0].y);
-      outline.points.forEach(point => {
-        ctx.lineTo(point.x, point.y);
-      });
+      outline.points.forEach((pt) => ctx.lineTo(pt.x, pt.y));
       ctx.closePath();
-      
-      // Fill if hovered
-      if (hoveredOutline === outline.id) {
+
+      if (state.hoveredOutline === outline.id) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
         ctx.fill();
       }
-      
-      ctx.strokeStyle = hoveredOutline === outline.id ? '#00ff00' : '#ff0000';
-      ctx.lineWidth = 3 / scale;
+      ctx.strokeStyle = state.hoveredOutline === outline.id ? '#00ff00' : '#ff0000';
+      ctx.lineWidth = 3 / state.scale;
       ctx.stroke();
 
-      // Debug UVs
-      if (showDebugUVs && outline.points.length >= 3) {
-        let minX = Infinity, maxX = -Infinity;
-        let minY = Infinity, maxY = -Infinity;
-        outline.points.forEach(p => {
+      if (state.showDebugUVs && outline.points.length >= 3) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        outline.points.forEach((p) => {
           minX = Math.min(minX, p.x);
           maxX = Math.max(maxX, p.x);
           minY = Math.min(minY, p.y);
           maxY = Math.max(maxY, p.y);
         });
-
-        const padding = 0;
-        const canvasWidth = Math.max(maxX - minX + padding * 2, 8);
-        const canvasHeight = Math.max(maxY - minY + padding * 2, 8);
-
-        // Draw Bounding Box (with padding)
-        ctx.setLineDash([5 / scale, 5 / scale]);
+        const cw = Math.max(maxX - minX, 8);
+        const ch = Math.max(maxY - minY, 8);
+        ctx.setLineDash([5 / state.scale, 5 / state.scale]);
         ctx.strokeStyle = 'rgba(255, 255, 0, 0.5)';
-        ctx.strokeRect(minX - padding, minY - padding, canvasWidth, canvasHeight);
+        ctx.strokeRect(minX, minY, cw, ch);
         ctx.setLineDash([]);
-
-        // Draw UV labels for each point
-        outline.points.forEach((p, _i) => {
-          const u = (p.x - minX + padding) / canvasWidth;
-          const v_three = 1 - (p.y - minY + padding) / canvasHeight;
-          
+        outline.points.forEach((p) => {
+          const u = (p.x - minX) / cw;
+          const v = 1 - (p.y - minY) / ch;
           ctx.fillStyle = 'yellow';
-          ctx.font = `bold ${12 / scale}px monospace`;
-          ctx.fillText(`U:${u.toFixed(3)} V:${v_three.toFixed(3)}`, p.x + 5 / scale, p.y - 5 / scale);
-          
-          // Small circle at point
+          ctx.font = `bold ${12 / state.scale}px monospace`;
+          ctx.fillText(`U:${u.toFixed(3)} V:${v.toFixed(3)}`, p.x + 5 / state.scale, p.y - 5 / state.scale);
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 3 / scale, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 3 / state.scale, 0, Math.PI * 2);
           ctx.fill();
         });
       }
     });
-    
-    // Draw current outline
-    if (currentOutline && currentOutline.length > 0) {
+
+    if (state.currentOutline && state.currentOutline.length > 0) {
       ctx.beginPath();
-      ctx.moveTo(currentOutline[0].x, currentOutline[0].y);
-      currentOutline.forEach(point => {
-        ctx.lineTo(point.x, point.y);
-      });
+      ctx.moveTo(state.currentOutline[0].x, state.currentOutline[0].y);
+      state.currentOutline.forEach((pt) => ctx.lineTo(pt.x, pt.y));
       ctx.strokeStyle = '#ffff00';
-      ctx.lineWidth = 3 / scale;
+      ctx.lineWidth = 3 / state.scale;
       ctx.stroke();
-      
-      // Draw preview line from last point to mouse position
-      if (isDrawing && currentOutline.length > 0) {
-        const lastPoint = currentOutline[currentOutline.length - 1];
+
+      if (state.isDrawing) {
+        const last = state.currentOutline[state.currentOutline.length - 1];
         ctx.beginPath();
-        ctx.moveTo(lastPoint.x, lastPoint.y);
-        ctx.lineTo(mousePos.x, mousePos.y);
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(state.mousePos.x, state.mousePos.y);
         ctx.strokeStyle = '#ffff00';
-        ctx.lineWidth = 2 / scale;
-        ctx.setLineDash([5 / scale, 5 / scale]); // Dashed line
+        ctx.lineWidth = 2 / state.scale;
+        ctx.setLineDash([5 / state.scale, 5 / state.scale]);
         ctx.stroke();
-        ctx.setLineDash([]); // Reset dash
+        ctx.setLineDash([]);
       }
     }
-    
+
     ctx.restore();
   };
 
-  useEffect(() => {
-    draw();
-  }, [scale, offsetX, offsetY, outlines, currentOutline, hoveredOutline, image, mousePos, isDrawing]);
+  onMount(() => {
+    tourApi
+      .getTour(1)
+      .then((data) => {
+        state.tourData = data;
+        if (data.scenes?.length > 0) state.selectedSceneId = data.scenes[0].id;
+      })
+      .catch(() => {
+        fetch('/tour.json')
+          .then((res) => res.json())
+          .then((data) => {
+            state.tourData = data;
+            if (data.scenes?.length > 0) state.selectedSceneId = data.scenes[0].id;
+          });
+      });
+  });
 
-  const handleSceneChange = (e) => {
-    setSelectedSceneId(e.target.value);
+  watch(
+    () => [state.selectedSceneId, state.tourData],
+    ([sceneId, tourData]) => {
+      if (!containerEl || !canvasEl || !sceneId || !tourData) return;
+      const scene = tourData.scenes.find((s) => s.id === sceneId);
+      if (!scene) return;
+      canvasEl.width = containerEl.clientWidth;
+      canvasEl.height = containerEl.clientHeight;
+      const img = new Image();
+      img.onload = () => {
+        state.image = img;
+        state.imageWidth = img.width;
+        state.imageHeight = img.height;
+        const s = Math.min(canvasEl.width / img.width, canvasEl.height / img.height) * 0.8;
+        state.scale = s;
+        state.offsetX = (canvasEl.width - img.width * s) / 2;
+        state.offsetY = (canvasEl.height - img.height * s) / 2;
+        state.outlines = [];
+        state.currentOutline = null;
+        draw();
+      };
+      state.uploadedImage = scene.panorama;
+      img.src = scene.panorama;
+    }
+  );
+
+  watch(
+    () => [state.scale, state.offsetX, state.offsetY, state.outlines, state.currentOutline, state.hoveredOutline, state.image, state.mousePos, state.isDrawing, state.showDebugUVs],
+    () => draw()
+  );
+
+  const getCanvasPoint = (e) => {
+    const rect = canvasEl.getBoundingClientRect();
+    const scaleX = canvasEl.width / rect.width;
+    const scaleY = canvasEl.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+    return {
+      mx,
+      my,
+      scaleX,
+      scaleY,
+      x: (mx - state.offsetX) / state.scale,
+      y: (my - state.offsetY) / state.scale,
+    };
   };
 
-  // Export tour.json with shapes for current scene
+  const handleMouseDown = (e) => {
+    if (!state.uploadedImage || !canvasEl) return;
+    const { x, y } = getCanvasPoint(e);
+    if (x < 0 || x > state.imageWidth || y < 0 || y > state.imageHeight) return;
+
+    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+      state.isPanning = true;
+      state.isDragging = true;
+    } else if (e.button === 0 && state.isDrawing) {
+      if (!state.currentOutline) {
+        state.currentOutline = [{ x, y }];
+        state.isFreeDrawing = true;
+      } else {
+        const first = state.currentOutline[0];
+        const dist = Math.sqrt(Math.pow(x - first.x, 2) + Math.pow(y - first.y, 2));
+        if (state.currentOutline.length >= 3 && dist < 20 / state.scale) {
+          state.outlines = [...state.outlines, { id: Date.now(), points: state.currentOutline }];
+          state.currentOutline = null;
+          state.isFreeDrawing = false;
+        } else {
+          state.currentOutline = [...state.currentOutline, { x, y }];
+          state.isFreeDrawing = true;
+        }
+      }
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    if (!state.uploadedImage || !canvasEl) return;
+    const { x, y, scaleX, scaleY } = getCanvasPoint(e);
+    state.mousePos = { x, y };
+
+    if (state.isPanning && state.isDragging) {
+      state.offsetX += e.movementX * scaleX;
+      state.offsetY += e.movementY * scaleY;
+    } else if (state.isFreeDrawing && state.currentOutline && state.isDrawing) {
+      const last = state.currentOutline[state.currentOutline.length - 1];
+      if (Math.sqrt(Math.pow(x - last.x, 2) + Math.pow(y - last.y, 2)) > 5 / state.scale) {
+        state.currentOutline = [...state.currentOutline, { x, y }];
+      }
+    } else if (!state.isDrawing) {
+      let found = null;
+      state.outlines.forEach((outline) => {
+        if (isPointInOutline(x, y, outline.points)) found = outline.id;
+      });
+      state.hoveredOutline = found;
+    }
+  };
+
+  const handleMouseUp = () => {
+    state.isPanning = false;
+    state.isDragging = false;
+    state.isFreeDrawing = false;
+  };
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    if (!canvasEl) return;
+    const { mx, my } = getCanvasPoint(e);
+    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(0.1, Math.min(10, state.scale * zoomFactor));
+    state.offsetX = mx - (mx - state.offsetX) * (newScale / state.scale);
+    state.offsetY = my - (my - state.offsetY) * (newScale / state.scale);
+    state.scale = newScale;
+  };
+
   const saveShapesToJSON = () => {
-    const json = serializeShapesToJSON(tourData, selectedSceneId, imageWidth, imageHeight, outlines);
+    const json = serializeShapesToJSON(state.tourData, state.selectedSceneId, state.imageWidth, state.imageHeight, state.outlines);
     if (!json) {
       alert('No scene selected or no tour data available');
       return;
     }
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = 'tour.json';
@@ -220,21 +249,16 @@ const PanoramaEditor2D = () => {
     URL.revokeObjectURL(url);
   };
 
-  // Load shapes from tour.json
   const loadShapesFromJSON = (e) => {
-    const file = e.target.files[0];
+    const file = e.currentTarget.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = (ev) => {
       try {
-        const data = JSON.parse(event.target.result);
-        const parsedOutlines = parseShapesFromJSON(data, selectedSceneId);
-        
-        if (parsedOutlines) {
-          setOutlines(parsedOutlines);
-          setCurrentOutline(null);
-          console.log(`Loaded ${parsedOutlines.length} shapes`);
+        const parsed = parseShapesFromJSON(JSON.parse(ev.target.result), state.selectedSceneId);
+        if (parsed) {
+          state.outlines = parsed;
+          state.currentOutline = null;
         } else {
           alert('Invalid JSON format: no scenes or shapes found');
         }
@@ -244,278 +268,89 @@ const PanoramaEditor2D = () => {
       }
     };
     reader.readAsText(file);
-    e.target.value = ''; // Reset input
-  };
-
-  const handleMouseDown = (e) => {
-    if (!uploadedImage) return;
-
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    
-    // Calculate scale ratio between canvas CSS size and internal resolution
-    const cssWidth = rect.width;
-    const cssHeight = rect.height;
-    const scaleX = canvas.width / cssWidth;
-    const scaleY = canvas.height / cssHeight;
-    
-    // Adjust mouse coordinates to match internal canvas resolution
-    const mouseX = (e.clientX - rect.left) * scaleX;
-    const mouseY = (e.clientY - rect.top) * scaleY;
-    
-    const x = (mouseX - offsetX) / scale;
-    const y = (mouseY - offsetY) / scale;
-
-    // Check bounds
-    if (x < 0 || x > imageWidth || y < 0 || y > imageHeight) return;
-
-    if (e.button === 1 || (e.button === 0 && e.altKey)) {
-      // Middle mouse or alt+click for panning
-      setIsPanning(true);
-      setIsDragging(true);
-    } else if (e.button === 0 && isDrawing) {
-      // Left click for drawing
-      if (!currentOutline) {
-        setCurrentOutline([{ x, y }]);
-        setIsFreeDrawing(true);
-      } else {
-        // Check if clicking near first point to auto-close
-        const firstPoint = currentOutline[0];
-        const distance = Math.sqrt(Math.pow(x - firstPoint.x, 2) + Math.pow(y - firstPoint.y, 2));
-        if (currentOutline.length >= 3 && distance < 20 / scale) {
-          // Auto-close
-          setOutlines([...outlines, { id: Date.now(), points: currentOutline }]);
-          setCurrentOutline(null);
-          setIsFreeDrawing(false);
-        } else {
-          setCurrentOutline([...currentOutline, { x, y }]);
-          setIsFreeDrawing(true);
-        }
-      }
-    }
-  };
-
-  const handleMouseMove = (e) => {
-    if (!uploadedImage) return;
-
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    
-    // Calculate scale ratio between canvas CSS size and internal resolution
-    const cssWidth = rect.width;
-    const cssHeight = rect.height;
-    const scaleX = canvas.width / cssWidth;
-    const scaleY = canvas.height / cssHeight;
-    
-    // Adjust mouse coordinates to match internal canvas resolution
-    const mouseX = (e.clientX - rect.left) * scaleX;
-    const mouseY = (e.clientY - rect.top) * scaleY;
-    
-    const x = (mouseX - offsetX) / scale;
-    const y = (mouseY - offsetY) / scale;
-
-    // Update mouse position for preview line
-    setMousePos({ x, y });
-
-    if (isPanning && isDragging) {
-      // Scale movement to match canvas resolution
-      const dx = e.movementX * scaleX;
-      const dy = e.movementY * scaleY;
-      setOffsetX(offsetX + dx);
-      setOffsetY(offsetY + dy);
-    } else if (isFreeDrawing && currentOutline && isDrawing) {
-      // Free draw - add points continuously while dragging
-      const lastPoint = currentOutline[currentOutline.length - 1];
-      const distance = Math.sqrt(Math.pow(x - lastPoint.x, 2) + Math.pow(y - lastPoint.y, 2));
-      // Only add point if moved enough (throttle)
-      if (distance > 5 / scale) {
-        setCurrentOutline([...currentOutline, { x, y }]);
-      }
-    } else if (!isDrawing) {
-      // Hover detection
-      let foundHovered = null;
-      outlines.forEach(outline => {
-        if (isPointInOutline(x, y, outline.points)) {
-          foundHovered = outline.id;
-        }
-      });
-      setHoveredOutline(foundHovered);
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsPanning(false);
-    setIsDragging(false);
-    setIsFreeDrawing(false);
-  };
-
-  const handleWheel = (e) => {
-    e.preventDefault();
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    
-    // Calculate scale ratio between canvas CSS size and internal resolution
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    
-    // Adjust mouse coordinates to match internal canvas resolution
-    const mouseX = (e.clientX - rect.left) * scaleX;
-    const mouseY = (e.clientY - rect.top) * scaleY;
-
-    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
-    const newScale = Math.max(0.1, Math.min(10, scale * zoomFactor));
-
-    // Zoom towards mouse position
-    setOffsetX(mouseX - (mouseX - offsetX) * (newScale / scale));
-    setOffsetY(mouseY - (mouseY - offsetY) * (newScale / scale));
-    setScale(newScale);
-  };
-
-
-
-  const toggleDrawing = () => {
-    setIsDrawing(!isDrawing);
-    if (currentOutline && currentOutline.length > 2) {
-      setOutlines([...outlines, { id: Date.now(), points: currentOutline }]);
-      setCurrentOutline(null);
-    }
-  };
-
-  const clearOutlines = () => {
-    setOutlines([]);
-    setCurrentOutline(null);
-  };
-
-  const saveOutline = () => {
-    if (currentOutline && currentOutline.length > 2) {
-      setOutlines([...outlines, { id: Date.now(), points: currentOutline }]);
-      setCurrentOutline(null);
-    }
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragging(false);
-    // Drag & drop disabled - use dropdown to select panoramas from tour.json
+    e.currentTarget.value = '';
   };
 
   return (
     <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', background: '#1a1a1a', color: 'white' }}>
       <div style={{ padding: '20px', background: '#2a2a2a', display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0 }}>360° 2D Editor</h2>
-        {/* Scene selector dropdown */}
-        {tourData && tourData.scenes && (
+        <h2 style={{ margin: '0' }}>360° 2D Editor</h2>
+        {() => state.tourData?.scenes && (
           <select
-            value={selectedSceneId}
-            onChange={handleSceneChange}
+            value={() => state.selectedSceneId}
+            onChange={(e) => { state.selectedSceneId = e.currentTarget.value; }}
             style={{ padding: '8px 16px', borderRadius: '4px', border: 'none', background: '#4CAF50', color: 'white', cursor: 'pointer', minWidth: '200px' }}
           >
-            {tourData.scenes.map(scene => (
-              <option key={scene.id} value={scene.id} style={{ color: '#333' }}>
-                {scene.name}
-              </option>
+            {state.tourData.scenes.map((scene) => (
+              <option value={scene.id} style={{ color: '#333' }}>{scene.name}</option>
             ))}
           </select>
         )}
-        
-        {uploadedImage && (
+
+        {() => state.uploadedImage && (
           <>
             <button
-              onClick={toggleDrawing}
-              style={{ padding: '8px 16px', borderRadius: '4px', background: isDrawing ? '#FF9800' : '#2196F3', color: 'white', border: 'none', cursor: 'pointer' }}
+              onClick={() => {
+                state.isDrawing = !state.isDrawing;
+                if (state.currentOutline?.length > 2) {
+                  state.outlines = [...state.outlines, { id: Date.now(), points: state.currentOutline }];
+                  state.currentOutline = null;
+                }
+              }}
+              style={() => ({ padding: '8px 16px', borderRadius: '4px', background: state.isDrawing ? '#FF9800' : '#2196F3', color: 'white', border: 'none', cursor: 'pointer' })}
             >
-              {isDrawing ? 'Stop Drawing' : 'Start Drawing'}
+              {() => (state.isDrawing ? 'Stop Drawing' : 'Start Drawing')}
             </button>
             <button
-              onClick={() => setShowDebugUVs(!showDebugUVs)}
-              style={{ padding: '8px 16px', borderRadius: '4px', background: showDebugUVs ? '#FFEB3B' : '#607D8B', color: showDebugUVs ? '#333' : 'white', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}
+              onClick={() => { state.showDebugUVs = !state.showDebugUVs; }}
+              style={() => ({ padding: '8px 16px', borderRadius: '4px', background: state.showDebugUVs ? '#FFEB3B' : '#607D8B', color: state.showDebugUVs ? '#333' : 'white', border: 'none', cursor: 'pointer', fontWeight: 'bold' })}
             >
-              {showDebugUVs ? 'Hide UV Debug' : 'Show UV Debug'}
+              {() => (state.showDebugUVs ? 'Hide UV Debug' : 'Show UV Debug')}
             </button>
-            {outlines.length > 0 && (
-              <button
-                onClick={clearOutlines}
-                style={{ padding: '8px 16px', borderRadius: '4px', background: '#f44336', color: 'white', border: 'none', cursor: 'pointer' }}
-              >
+            {() => state.outlines.length > 0 && (
+              <button onClick={() => { state.outlines = []; state.currentOutline = null; }} style={{ padding: '8px 16px', borderRadius: '4px', background: '#f44336', color: 'white', border: 'none', cursor: 'pointer' }}>
                 Clear Outlines
               </button>
             )}
-            {currentOutline && currentOutline.length > 2 && (
-              <button
-                onClick={saveOutline}
-                style={{ padding: '8px 16px', borderRadius: '4px', background: '#4CAF50', color: 'white', border: 'none', cursor: 'pointer' }}
-              >
+            {() => state.currentOutline?.length > 2 && (
+              <button onClick={() => { state.outlines = [...state.outlines, { id: Date.now(), points: state.currentOutline }]; state.currentOutline = null; }} style={{ padding: '8px 16px', borderRadius: '4px', background: '#4CAF50', color: 'white', border: 'none', cursor: 'pointer' }}>
                 Save Outline
               </button>
             )}
-            {outlines.length > 0 && (
-              <button
-                onClick={saveShapesToJSON}
-                style={{ padding: '8px 16px', borderRadius: '4px', background: '#9C27B0', color: 'white', border: 'none', cursor: 'pointer' }}
-              >
+            {() => state.outlines.length > 0 && (
+              <button onClick={saveShapesToJSON} style={{ padding: '8px 16px', borderRadius: '4px', background: '#9C27B0', color: 'white', border: 'none', cursor: 'pointer' }}>
                 Export JSON
               </button>
             )}
-            <input
-              ref={jsonInputRef}
-              type="file"
-              accept=".json"
-              onChange={loadShapesFromJSON}
-              style={{ display: 'none' }}
-            />
-            <button
-              onClick={() => jsonInputRef.current?.click()}
-              style={{ padding: '8px 16px', borderRadius: '4px', background: '#FF9800', color: 'white', border: 'none', cursor: 'pointer' }}
-            >
+            <input ref={(el) => { jsonInputEl = el; }} type="file" accept=".json" onChange={loadShapesFromJSON} style={{ display: 'none' }} />
+            <button onClick={() => jsonInputEl?.click()} style={{ padding: '8px 16px', borderRadius: '4px', background: '#FF9800', color: 'white', border: 'none', cursor: 'pointer' }}>
               Import JSON
             </button>
             <span style={{ fontSize: '12px', color: '#888' }}>
-              Scroll to zoom • Alt+drag or middle-click to pan • Click & drag for free draw • Click near start point to close outline
+              Scroll to zoom • Alt+drag or middle-click to pan • Click &amp; drag for free draw • Click near start point to close outline
             </span>
           </>
         )}
       </div>
 
-      <div 
-        ref={containerRef}
-        style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <canvas 
-          ref={canvasRef}
-          style={{ 
-            width: '100%', 
-            height: '100%', 
-            cursor: isDrawing ? 'crosshair' : isPanning ? 'grab' : 'default', 
+      <div ref={(el) => { containerEl = el; }} style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
+        <canvas
+          ref={(el) => { canvasEl = el; }}
+          style={() => ({
+            width: '100%',
+            height: '100%',
+            cursor: state.isDrawing ? 'crosshair' : state.isPanning ? 'grab' : 'default',
             background: '#000',
-            display: 'block'
-          }}
+            display: 'block',
+          })}
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
           onWheel={handleWheel}
         />
-        {!uploadedImage && (
-          <div style={{ 
-            position: 'absolute', 
-            top: '50%', 
-            left: '50%', 
-            transform: 'translate(-50%, -50%)',
-            textAlign: 'center',
-            pointerEvents: 'none'
-          }}>
+        {() => !state.uploadedImage && (
+          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', pointerEvents: 'none' }}>
             <div style={{ fontSize: '24px', marginBottom: '10px' }}>Select a Panorama</div>
             <div style={{ fontSize: '14px', color: '#888' }}>Use the dropdown above to select a 360° panorama</div>
           </div>

@@ -1,50 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { observer } from 'mobx-react-lite';
-import * as THREE from 'three/webgpu';
-import {
-  ThreeViewer,
-  OrbitControlsPlugin,
-  CameraPlugin,
-  EnvironmentPlugin,
-  ExportPlugin,
-  SSGIPlugin,
-  ProgressiveShadowPlugin,
-  GridHelperPlugin,
-  FloorPlugin,
-  CenterModelPlugin,
-  useViewerStore,
-} from '@trikomi/core';
-import { BoxPlugin } from '@trikomi/core/box';
+import { createState, onMount, onCleanup } from '@trikomi/core/ui';
+import { EnvironmentPlugin, ExportPlugin } from '@trikomi/core';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
-import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { getViewerPlugins } from '../hooks/useViewerPlugins';
+import { createBoxViewport, type BoxViewportController } from '../viewport';
 import { ManufacturingEstimatorOverlay } from './ManufacturingEstimatorOverlay';
 
-declare global {
-  interface Window {
-    __BOX_CONFIG_STORE__?: typeof configStore;
-    __THREE__?: typeof THREE;
-  }
-}
-
-const ThreeCanvasToolbar = observer(({
-  handleZoom,
-  handleRecenterCamera,
-  showEstimator,
-  onToggleEstimator,
-}: {
+function ThreeCanvasToolbar(props: {
   handleZoom: (f: number) => void;
   handleRecenterCamera: () => void;
-  showEstimator: boolean;
+  showEstimator: () => boolean;
   onToggleEstimator: () => void;
-}) => {
-  const { viewer, gridHelperPlugin, envPlugin, exportPlugin, boxPlugin } = useViewerPlugins();
-  const activeEnvPlugin = envPlugin ?? viewer?.getPlugin(EnvironmentPlugin) ?? null;
-  const activeExportPlugin = exportPlugin ?? viewer?.getPlugin(ExportPlugin) ?? null;
-  const showGrid = gridHelperPlugin?.enabled ?? false;
-  const useEnvAsBackground = activeEnvPlugin?.useEnvAsBackground ?? false;
-  const wireframe = boxPlugin?.wireframe ?? false;
-  const showDimensions3D = boxPlugin?.showDimensions3D ?? false;
-
+}) {
   return (
     <div
       style={{
@@ -66,7 +32,7 @@ const ThreeCanvasToolbar = observer(({
     >
       {/* Zoom Out Button */}
       <button
-        onClick={() => handleZoom(1.2)}
+        onClick={() => props.handleZoom(1.2)}
         title="Zoom Out"
         style={{
           background: 'transparent',
@@ -80,8 +46,8 @@ const ThreeCanvasToolbar = observer(({
           borderRadius: '50%',
           outline: 'none'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'white'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'white'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-text-muted)'; (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none">
           <line x1="5" y1="12" x2="19" y2="12" />
@@ -90,7 +56,7 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Zoom In Button */}
       <button
-        onClick={() => handleZoom(0.8)}
+        onClick={() => props.handleZoom(0.8)}
         title="Zoom In"
         style={{
           background: 'transparent',
@@ -104,8 +70,8 @@ const ThreeCanvasToolbar = observer(({
           borderRadius: '50%',
           outline: 'none'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'white'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'white'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-text-muted)'; (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none">
           <line x1="12" y1="5" x2="12" y2="19" />
@@ -113,13 +79,11 @@ const ThreeCanvasToolbar = observer(({
         </svg>
       </button>
 
-      {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
-
 
       {/* Recenter Camera Button */}
       <button
-        onClick={handleRecenterCamera}
+        onClick={props.handleRecenterCamera}
         title="Recenter Camera"
         style={{
           background: 'transparent',
@@ -133,8 +97,8 @@ const ThreeCanvasToolbar = observer(({
           borderRadius: '50%',
           outline: 'none'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'white'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'white'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-text-muted)'; (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
@@ -142,30 +106,30 @@ const ThreeCanvasToolbar = observer(({
         </svg>
       </button>
 
-      {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
-
 
       {/* Toggle Grid Button */}
       <button
         onClick={() => {
-          if (gridHelperPlugin) {
-            gridHelperPlugin.enabled = !gridHelperPlugin.enabled;
-          }
+          const { gridHelperPlugin } = getViewerPlugins();
+          if (gridHelperPlugin) gridHelperPlugin.enabled = !gridHelperPlugin.enabled;
         }}
         title="Toggle Grid"
-        style={{
-          background: showGrid ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (showGrid ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: showGrid ? '#a5b4fc' : 'var(--color-text-muted)',
-          padding: '6px',
-          borderRadius: '50%',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.2s ease',
-          outline: 'none'
+        style={() => {
+          const showGrid = getViewerPlugins().gridHelperPlugin?.enabled ?? false;
+          return {
+            background: showGrid ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+            border: '1px solid ' + (showGrid ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+            color: showGrid ? '#a5b4fc' : 'var(--color-text-muted)',
+            padding: '6px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.2s ease',
+            outline: 'none'
+          };
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none">
@@ -177,23 +141,25 @@ const ThreeCanvasToolbar = observer(({
       {/* Toggle Wireframe Button */}
       <button
         onClick={() => {
-          if (boxPlugin) {
-            boxPlugin.wireframe = !boxPlugin.wireframe;
-          }
+          const { boxPlugin } = getViewerPlugins();
+          if (boxPlugin) boxPlugin.wireframe = !boxPlugin.wireframe;
         }}
         title="Toggle Wireframe"
-        style={{
-          background: wireframe ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (wireframe ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: wireframe ? '#a5b4fc' : 'var(--color-text-muted)',
-          padding: '6px',
-          borderRadius: '50%',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.2s ease',
-          outline: 'none'
+        style={() => {
+          const wireframe = getViewerPlugins().boxPlugin?.wireframe ?? false;
+          return {
+            background: wireframe ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+            border: '1px solid ' + (wireframe ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+            color: wireframe ? '#a5b4fc' : 'var(--color-text-muted)',
+            padding: '6px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.2s ease',
+            outline: 'none'
+          };
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none">
@@ -207,23 +173,25 @@ const ThreeCanvasToolbar = observer(({
       {/* Toggle 3D Dimensions Button */}
       <button
         onClick={() => {
-          if (boxPlugin) {
-            boxPlugin.showDimensions3D = !boxPlugin.showDimensions3D;
-          }
+          const { boxPlugin } = getViewerPlugins();
+          if (boxPlugin) boxPlugin.showDimensions3D = !boxPlugin.showDimensions3D;
         }}
         title="Toggle 3D Piece Dimensions"
-        style={{
-          background: showDimensions3D ? 'rgba(96, 165, 250, 0.15)' : 'transparent',
-          border: '1px solid ' + (showDimensions3D ? '#60a5fa' : 'rgba(255,255,255,0.15)'),
-          color: showDimensions3D ? '#93c5fd' : 'var(--color-text-muted)',
-          padding: '6px',
-          borderRadius: '50%',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.2s ease',
-          outline: 'none'
+        style={() => {
+          const showDimensions3D = getViewerPlugins().boxPlugin?.showDimensions3D ?? false;
+          return {
+            background: showDimensions3D ? 'rgba(96, 165, 250, 0.15)' : 'transparent',
+            border: '1px solid ' + (showDimensions3D ? '#60a5fa' : 'rgba(255,255,255,0.15)'),
+            color: showDimensions3D ? '#93c5fd' : 'var(--color-text-muted)',
+            padding: '6px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.2s ease',
+            outline: 'none'
+          };
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -239,7 +207,8 @@ const ThreeCanvasToolbar = observer(({
       {/* Toggle Environment / Transparent Background Button */}
       <button
         onClick={() => {
-          const env = activeEnvPlugin ?? viewer?.getPlugin(EnvironmentPlugin);
+          const { viewer, envPlugin } = getViewerPlugins();
+          const env = envPlugin ?? viewer?.getPlugin(EnvironmentPlugin);
           if (!env) return;
           const nextUseEnvBg = !env.useEnvAsBackground;
           env.useEnvAsBackground = nextUseEnvBg;
@@ -248,18 +217,22 @@ const ThreeCanvasToolbar = observer(({
           }
         }}
         title="Toggle Environment Background"
-        style={{
-          background: useEnvAsBackground ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (useEnvAsBackground ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: useEnvAsBackground ? '#a5b4fc' : 'var(--color-text-muted)',
-          padding: '6px',
-          borderRadius: '50%',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.2s ease',
-          outline: 'none'
+        style={() => {
+          const { viewer, envPlugin } = getViewerPlugins();
+          const useEnvAsBackground = (envPlugin ?? viewer?.getPlugin(EnvironmentPlugin))?.useEnvAsBackground ?? false;
+          return {
+            background: useEnvAsBackground ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+            border: '1px solid ' + (useEnvAsBackground ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+            color: useEnvAsBackground ? '#a5b4fc' : 'var(--color-text-muted)',
+            padding: '6px',
+            borderRadius: '50%',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all 0.2s ease',
+            outline: 'none'
+          };
         }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -269,12 +242,12 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Toggle Manufacturing & Cost Estimator Overlay */}
       <button
-        onClick={onToggleEstimator}
+        onClick={props.onToggleEstimator}
         title="Toggle Manufacturing & Cost Estimator"
-        style={{
-          background: showEstimator ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
-          border: '1px solid ' + (showEstimator ? '#818cf8' : 'rgba(255,255,255,0.15)'),
-          color: showEstimator ? '#a5b4fc' : 'var(--color-text-muted)',
+        style={() => ({
+          background: props.showEstimator() ? 'rgba(129, 140, 248, 0.15)' : 'transparent',
+          border: '1px solid ' + (props.showEstimator() ? '#818cf8' : 'rgba(255,255,255,0.15)'),
+          color: props.showEstimator() ? '#a5b4fc' : 'var(--color-text-muted)',
           padding: '6px',
           borderRadius: '50%',
           cursor: 'pointer',
@@ -283,7 +256,7 @@ const ThreeCanvasToolbar = observer(({
           justifyContent: 'center',
           transition: 'all 0.2s ease',
           outline: 'none'
-        }}
+        })}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
@@ -292,16 +265,15 @@ const ThreeCanvasToolbar = observer(({
         </svg>
       </button>
 
-      {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
       {/* Undo / Redo */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
         <button
           onClick={() => configStore.undo()}
-          disabled={!configStore.canUndo}
+          disabled={() => !configStore.canUndo}
           title="Undo (Ctrl+Z)"
-          style={{
+          style={() => ({
             background: 'transparent',
             border: '1px solid rgba(255,255,255,0.15)',
             color: configStore.canUndo ? 'var(--color-text)' : 'var(--color-text-muted)',
@@ -313,7 +285,7 @@ const ThreeCanvasToolbar = observer(({
             alignItems: 'center',
             justifyContent: 'center',
             outline: 'none'
-          }}
+          })}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 14 4 9 9 4" />
@@ -322,9 +294,9 @@ const ThreeCanvasToolbar = observer(({
         </button>
         <button
           onClick={() => configStore.redo()}
-          disabled={!configStore.canRedo}
+          disabled={() => !configStore.canRedo}
           title="Redo (Ctrl+Y)"
-          style={{
+          style={() => ({
             background: 'transparent',
             border: '1px solid rgba(255,255,255,0.15)',
             color: configStore.canRedo ? 'var(--color-text)' : 'var(--color-text-muted)',
@@ -336,7 +308,7 @@ const ThreeCanvasToolbar = observer(({
             alignItems: 'center',
             justifyContent: 'center',
             outline: 'none'
-          }}
+          })}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 14 20 9 15 4" />
@@ -347,7 +319,7 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Clone Preset / Update Custom Preset */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-        {configStore.isCustomPreset(configStore.activeBoxTemplateId) && (
+        {() => configStore.isCustomPreset(configStore.activeBoxTemplateId) && (
           <button
             onClick={() => {
               const active = configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId);
@@ -418,7 +390,6 @@ const ThreeCanvasToolbar = observer(({
         </button>
       </div>
 
-      {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
       {/* Switch Box Templates (Prev / Next) */}
@@ -454,7 +425,7 @@ const ThreeCanvasToolbar = observer(({
           </svg>
         </button>
         <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', minWidth: '34px', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
-          {Math.max(1, configStore.boxTemplates.findIndex((t) => t.id === configStore.activeBoxTemplateId) + 1)}/{configStore.boxTemplates.length}
+          {() => `${Math.max(1, configStore.boxTemplates.findIndex((t) => t.id === configStore.activeBoxTemplateId) + 1)}/${configStore.boxTemplates.length}`}
         </span>
         <button
           onClick={() => {
@@ -488,12 +459,14 @@ const ThreeCanvasToolbar = observer(({
         </button>
       </div>
 
-      {/* Vertical Divider */}
       <div style={{ width: '1px', height: '16px', background: 'var(--color-border)' }} />
 
       {/* Take Screenshot (PNG) */}
       <button
-        onClick={() => (activeExportPlugin ?? viewer?.getPlugin(ExportPlugin))?.takeScreenshot()}
+        onClick={() => {
+          const { viewer, exportPlugin } = getViewerPlugins();
+          (exportPlugin ?? viewer?.getPlugin(ExportPlugin))?.takeScreenshot();
+        }}
         title="Take PNG Screenshot"
         style={{
           background: 'rgba(34, 197, 94, 0.15)',
@@ -508,8 +481,8 @@ const ThreeCanvasToolbar = observer(({
           transition: 'all 0.2s ease',
           outline: 'none'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = '#22c55e'; e.currentTarget.style.color = 'white'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(34, 197, 94, 0.15)'; e.currentTarget.style.color = '#86efac'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = '#22c55e'; (e.currentTarget as HTMLElement).style.color = 'white'; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(34, 197, 94, 0.15)'; (e.currentTarget as HTMLElement).style.color = '#86efac'; }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -519,7 +492,10 @@ const ThreeCanvasToolbar = observer(({
 
       {/* Export GLB */}
       <button
-        onClick={() => (activeExportPlugin ?? viewer?.getPlugin(ExportPlugin))?.exportGLTF()}
+        onClick={() => {
+          const { viewer, exportPlugin } = getViewerPlugins();
+          (exportPlugin ?? viewer?.getPlugin(ExportPlugin))?.exportGLTF();
+        }}
         title="Export GLB Model"
         style={{
           background: 'rgba(255, 255, 255, 0.05)',
@@ -534,8 +510,8 @@ const ThreeCanvasToolbar = observer(({
           transition: 'all 0.2s ease',
           outline: 'none'
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = 'white'; e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'white'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)'; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--color-text-muted)'; (e.currentTarget as HTMLElement).style.background = 'rgba(255, 255, 255, 0.05)'; }}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="21 15 16 10 5 21" />
@@ -544,161 +520,35 @@ const ThreeCanvasToolbar = observer(({
       </button>
     </div>
   );
-});
+}
 
-export const ThreeCanvas = observer(() => {
-  const viewerStore = useViewerStore();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [showEstimator, setShowEstimator] = useState(true);
+export function ThreeCanvas() {
+  const state = createState({
+    showEstimator: true,
+  });
+  let containerEl: HTMLDivElement | null = null;
+  let controller: BoxViewportController | null = null;
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-    let disposed = false;
-    const loadedTextures: THREE.Texture[] = [];
-    const addedLights: THREE.Light[] = [];
-
-    // 1. Initialize Viewer
-    const assetBaseUrl = import.meta.env.PROD ? '../assets/' : '/packages/core/dist/assets/';
-    const viewer = new ThreeViewer(containerRef.current, viewerStore, {
-      assetBaseUrl,
-      onAuthorized: () => {
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8def0, 1.1);
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-        keyLight.position.set(-4, 6, -5);
-        const fillLight = new THREE.DirectionalLight(0xeef2ff, 0.7);
-        fillLight.position.set(5, 3, -2);
-        viewer.scene.add(hemiLight, keyLight, fillLight);
-        addedLights.push(hemiLight, keyLight, fillLight);
-
-        const envPlugin = new EnvironmentPlugin(false);
-        envPlugin.useEnvAsBackground = true;
-        envPlugin.intensity = 2.2;
-        viewer.addPlugin(envPlugin);
-        const envLoader = new THREE.TextureLoader();
-        envLoader.load(`${import.meta.env.BASE_URL}environments/78070459-878f-4cc4-971a-d4887e0b60c6.webp`, (texture) => {
-          if (disposed) {
-            texture.dispose();
-            return;
-          }
-          texture.mapping = THREE.EquirectangularReflectionMapping;
-          texture.colorSpace = THREE.SRGBColorSpace;
-          loadedTextures.push(texture);
-          envPlugin.changeMap(texture, true, true);
-          envPlugin.intensity = 2.2;
-        });
-        viewer.addPlugin(new ExportPlugin());
-        viewer.addPlugin(new SSGIPlugin());
-        const shadowPlugin = new ProgressiveShadowPlugin();
-        shadowPlugin.enabled = false;
-        viewer.addPlugin(shadowPlugin);
-
-        const floorPlugin = new FloorPlugin();
-        floorPlugin.reflectionOpacity = 1.0;
-        viewer.addPlugin(floorPlugin);
-        viewerStore.viewer = viewer;
-      }
+  onMount(() => {
+    if (!containerEl) return;
+    controller = createBoxViewport(containerEl);
+    onCleanup(() => {
+      controller?.dispose();
+      controller = null;
     });
-    window.__THREE_VIEWER_INSTANCE__ = viewer;
-    window.__BOX_CONFIG_STORE__ = configStore;
-    window.__THREE__ = THREE;
-
-    // 2. Add Free Plugins
-    const orbitPlugin = new OrbitControlsPlugin();
-    viewer.addPlugin(orbitPlugin);
-    if (orbitPlugin.controls) {
-      orbitPlugin.controls.maxDistance = 80;
-    }
-    viewer.addPlugin(new CameraPlugin());
-    viewer.addPlugin(new GridHelperPlugin());
-    viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
-    viewer.addPlugin(new BoxPlugin(configStore));
-
-    configStore.setViewerInstance(viewer);
-
-    // Initial camera position (facing -Z front & -X side)
-    viewer.camera.position.set(-3, 3, -5);
-    viewer.camera.lookAt(0, 0, 0);
-
-    const resizeObserver = new ResizeObserver(() => {
-      if (viewer && typeof viewer.handleResize === 'function') {
-        viewer.handleResize();
-      }
-    });
-    resizeObserver.observe(containerRef.current);
-
-    return () => {
-      disposed = true;
-      resizeObserver.disconnect();
-      addedLights.forEach((l) => {
-        viewer.scene.remove(l);
-        l.dispose();
-      });
-      loadedTextures.forEach((t) => t.dispose());
-      if (window.__THREE_VIEWER_INSTANCE__ === viewer) {
-        window.__THREE_VIEWER_INSTANCE__ = undefined;
-      }
-      configStore.setViewerInstance(null);
-      viewerStore.viewer = null;
-      viewer.dispose();
-    };
-  }, [viewerStore]);
-
-  const handleZoom = (factor: number) => {
-    const viewer = viewerStore.viewer;
-    if (!viewer) return;
-    const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
-    const controls = orbitPlugin?.controls;
-    if (controls) {
-      const cam = viewer.camera;
-      const target = controls.target;
-      const dir = new THREE.Vector3().subVectors(cam.position, target);
-      cam.position.copy(target).addScaledVector(dir, factor);
-      controls.update();
-    }
-  };
-
-  const handleRecenterCamera = () => {
-    const viewer = viewerStore.viewer;
-    const boxPlugin = viewer?.getPlugin(BoxPlugin);
-    if (!viewer || !boxPlugin) return;
-
-    const centerPlugin = viewer.getPlugin(CenterModelPlugin);
-    if (centerPlugin) {
-      centerPlugin.center(boxPlugin.builder.root);
-    }
-
-    const postBox = new THREE.Box3().setFromObject(boxPlugin.builder.root);
-    if (!postBox.isEmpty()) {
-      const postCenter = new THREE.Vector3();
-      postBox.getCenter(postCenter);
-
-      viewer.camera.position.copy(postCenter).add(new THREE.Vector3(-3, 3, -5));
-
-      const orbitPlugin = viewer.getPlugin(OrbitControlsPlugin);
-      const controls = orbitPlugin?.controls;
-      if (controls) {
-        controls.target.copy(postCenter);
-        controls.update();
-      } else {
-        viewer.camera.lookAt(postCenter);
-      }
-    } else {
-      viewer.camera.position.set(-3, 3, -5);
-      viewer.camera.lookAt(0, 0, 0);
-    }
-  };
+  });
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: 'radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%)' }}>
-      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <div ref={(el) => { containerEl = el; }} style={{ width: '100%', height: '100%' }} />
 
       <ThreeCanvasToolbar
-        handleZoom={handleZoom}
-        handleRecenterCamera={handleRecenterCamera}
-        showEstimator={showEstimator}
-        onToggleEstimator={() => setShowEstimator((v) => !v)}
+        handleZoom={(f) => controller?.zoom(f)}
+        handleRecenterCamera={() => controller?.recenterCamera()}
+        showEstimator={() => state.showEstimator}
+        onToggleEstimator={() => { state.showEstimator = !state.showEstimator; }}
       />
-      {showEstimator && <ManufacturingEstimatorOverlay />}
+      {() => (state.showEstimator ? <ManufacturingEstimatorOverlay /> : null)}
     </div>
   );
-});
+}

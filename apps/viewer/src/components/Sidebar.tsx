@@ -1,790 +1,341 @@
-import React from 'react';
-import { observer } from 'mobx-react-lite';
-import { useViewerStore } from '@trikomi/core';
-import { useViewerPlugins } from '../hooks/useViewerPlugins';
+import { createState, For, Show } from '@trikomi/core/ui';
+import { getViewerPlugins } from '../hooks/useViewerPlugins';
+import { viewerStore } from '../store';
 import { SceneGraphNode } from './SceneGraphNode';
 
-export const Sidebar: React.FC = observer(() => {
-  const viewerStore = useViewerStore();
-  const { progressiveShadowPlugin, bloomPlugin, ssrPlugin, ssgiPlugin, cinematicPlugin, dofPlugin, envPlugin, cameraPlugin, blenderPlugin, runtimeRoot } = useViewerPlugins();
-  const [lightIntensity, setLightIntensity] = React.useState(viewerStore.viewer?.lightIntensity ?? 2.0);
-  if (!viewerStore.showSidebar) return null;
-
-  console.log("rerender")
-  // React to sceneGraphVersion changes to re-render the tree root when objects are added/removed
-  const __version = viewerStore.sceneGraphVersion;
-
+function ToggleRow(props: {
+  label: string;
+  checked: () => boolean;
+  onToggle: () => void;
+  style?: Record<string, string>;
+}) {
   return (
-    <div className="sidebar-container">
-      <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <img src={`${import.meta.env.BASE_URL}logos/trikomi.png`} style={{ height: '36px', width: 'auto', objectFit: 'contain' }} alt="Viewer Logo" />
-        <div>
-          <h2 className="title-gradient" style={{ margin: 0, fontSize: '1.25rem', lineHeight: 1.1 }}>Trikomi 3D Viewer</h2>
-          <span className="subtitle" style={{ margin: 0 }}>Powered by @trikomi/core</span>
-        </div>
-      </div>
-
-      <hr className="divider" />
-
-      {/* Model Info Section */}
-      <div className="section">
-        <span className="section-label">Active Model</span>
-        <div className="model-badge">
-          <div className="status-indicator active" />
-          <span className="model-name">{runtimeRoot?.object?.name || 'Scene Root'}</span>
-        </div>
-        {viewerStore.loadingProgress < 100 && (
-          <div className="progress-bar-container">
-            <div className="progress-bar-fill" style={{ width: `${viewerStore.loadingProgress}%` }} />
-            <span className="progress-text">Loading Assets: {viewerStore.loadingProgress}%</span>
-          </div>
-        )}
-      </div>
-
-      {/* Scene Graph Explorer */}
-      {runtimeRoot && runtimeRoot.children.length > 0 && (
-        <div className="section">
-          <span className="section-label">Scene Hierarchy</span>
-          <div style={{
-            maxHeight: '300px',
-            overflowY: 'auto',
-            background: 'rgba(0,0,0,0.2)',
-            borderRadius: '6px',
-            padding: '8px 4px',
-            marginTop: '8px',
-            border: '1px solid rgba(255,255,255,0.05)'
-          }}>
-            {runtimeRoot.children.map((node) => (
-              <SceneGraphNode key={node.object.uuid} node={node.object} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Environment & Lighting Controls (IBL) */}
-      <div className="section">
-        <span className="section-label">Environment (HDRI)</span>
-        
-        <div className="toggle-row">
-          <span>Show Environment</span>
-          <button
-            onClick={() => {
-              if (envPlugin) {
-                envPlugin.showEnvironment = !envPlugin.showEnvironment;
-              }
-            }}
-            className={`toggle-btn ${envPlugin?.showEnvironment ? 'active' : ''}`}
-          >
-            {envPlugin?.showEnvironment ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {envPlugin?.showEnvironment && (
-          <div className="ssgi-params-panel">
-            <div className="toggle-row" style={{ marginBottom: '8px' }}>
-              <span>Use as Background</span>
-              <button
-                onClick={() => {
-                  envPlugin.useEnvAsBackground = !envPlugin.useEnvAsBackground;
-                }}
-                className={`toggle-btn ${envPlugin.useEnvAsBackground ? 'active' : ''}`}
-              >
-                {envPlugin.useEnvAsBackground ? 'ON' : 'OFF'}
-              </button>
-            </div>
-
-            <div className="control-header">
-              <span className="param-label">Rotation</span>
-              <span className="value-label">{(envPlugin.rotation * (180 / Math.PI)).toFixed(0)}°</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max={Math.PI * 2}
-              step="0.01"
-              value={envPlugin.rotation}
-              onChange={(e) => {
-                envPlugin.rotation = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Intensity</span>
-              <span className="value-label">{envPlugin.intensity.toFixed(1)}x</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="5"
-              step="0.1"
-              value={envPlugin.intensity}
-              onChange={(e) => {
-                envPlugin.intensity = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            {envPlugin.useEnvAsBackground && (
-              <>
-                <div className="control-header" style={{ marginTop: '8px' }}>
-                  <span className="param-label">BG Blurriness</span>
-                  <span className="value-label">{envPlugin.blur.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={envPlugin.blur}
-                  onChange={(e) => {
-                    envPlugin.blur = parseFloat(e.target.value);
-                  }}
-                  className="slider"
-                />
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Lighting Controls */}
-      <div className="section">
-        <div className="control-header">
-          <span className="section-label">Direct Light Intensity</span>
-          <span className="value-label">{lightIntensity.toFixed(1)}x</span>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max="4"
-          step="0.1"
-          value={lightIntensity}
-          onChange={(e) => {
-            const val = parseFloat(e.target.value);
-            setLightIntensity(val);
-            if (viewerStore.viewer) {
-              viewerStore.viewer.lightIntensity = val;
-            }
-          }}
-          className="slider"
-        />
-      </div>
-
-      {/* Camera & Lens */}
-      <div className="section">
-        <span className="section-label">Camera & Lens</span>
-        <div className="control-header">
-          <span className="param-label">Field of View</span>
-          <span className="value-label">{cameraPlugin?.fov ?? 45}°</span>
-        </div>
-        <input
-          type="range"
-          min="20"
-          max="120"
-          step="1"
-          value={cameraPlugin?.fov ?? 45}
-          onChange={(e) => {
-            if (cameraPlugin) {
-              cameraPlugin.fov = parseInt(e.target.value);
-            }
-          }}
-          className="slider"
-        />
-
-        <div className="toggle-row" style={{ marginTop: '8px' }}>
-          <span>Depth of Field (Bokeh)</span>
-          <button
-            onClick={() => {
-              if (dofPlugin) {
-                dofPlugin.enabled = !dofPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${dofPlugin?.enabled ? 'active' : ''}`}
-          >
-            {dofPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {dofPlugin?.enabled && (
-          <div className="ssgi-params-panel">
-            <div className="control-header">
-              <span className="param-label">Focus Distance</span>
-              <span className="value-label">{dofPlugin.focusDistance.toFixed(1)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.1"
-              max="50"
-              step="0.1"
-              value={dofPlugin.focusDistance}
-              onChange={(e) => {
-                dofPlugin.focusDistance = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Focal Length</span>
-              <span className="value-label">{dofPlugin.focalLength.toFixed(1)}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="50"
-              step="1"
-              value={dofPlugin.focalLength}
-              onChange={(e) => {
-                dofPlugin.focalLength = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Bokeh Scale</span>
-              <span className="value-label">{dofPlugin.bokehScale.toFixed(1)}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="20"
-              step="0.5"
-              value={dofPlugin.bokehScale}
-              onChange={(e) => {
-                dofPlugin.bokehScale = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-          </div>
-        )}
-      </div>
-
-
-
-
-
-      {/* SSGI Controls */}
-      <div className="section">
-        <span className="section-label">Screen Space Global Illumination</span>
-
-        <div className="toggle-row">
-          <span>Enable SSGI (WebGPU)</span>
-          <button
-            onClick={() => {
-              if (ssgiPlugin) {
-                ssgiPlugin.enabled = !ssgiPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${ssgiPlugin?.enabled ? 'active' : ''}`}
-          >
-            {ssgiPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {ssgiPlugin?.enabled && (
-          <div className="ssgi-params-panel" id="ssgi-params">
-            <div className="control-header">
-              <span className="param-label">Slice Count</span>
-              <span className="value-label">{ssgiPlugin.sliceCount}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="4"
-              step="1"
-              value={ssgiPlugin.sliceCount}
-              onChange={(e) => {
-                ssgiPlugin.sliceCount = parseInt(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Step Count</span>
-              <span className="value-label">{ssgiPlugin.stepCount}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="32"
-              step="1"
-              value={ssgiPlugin.stepCount}
-              onChange={(e) => {
-                ssgiPlugin.stepCount = parseInt(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Radius</span>
-              <span className="value-label">{ssgiPlugin.radius}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="25"
-              step="1"
-              value={ssgiPlugin.radius}
-              onChange={(e) => {
-                ssgiPlugin.radius = parseInt(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Thickness</span>
-              <span className="value-label">{ssgiPlugin.thickness.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.01"
-              max="10"
-              step="0.05"
-              value={ssgiPlugin.thickness}
-              onChange={(e) => {
-                ssgiPlugin.thickness = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">GI Intensity</span>
-              <span className="value-label">{ssgiPlugin.giIntensity.toFixed(1)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="10"
-              step="0.1"
-              value={ssgiPlugin.giIntensity}
-              onChange={(e) => {
-                ssgiPlugin.giIntensity = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">AO Intensity</span>
-              <span className="value-label">{ssgiPlugin.aoIntensity.toFixed(1)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="4"
-              step="0.1"
-              value={ssgiPlugin.aoIntensity}
-              onChange={(e) => {
-                ssgiPlugin.aoIntensity = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="toggle-row" style={{ marginTop: '12px' }}>
-              <span>Temporal Filtering (TRAA)</span>
-              <button
-                onClick={() => {
-                  ssgiPlugin.temporalFiltering = !ssgiPlugin.temporalFiltering;
-                }}
-                className={`toggle-btn ${ssgiPlugin.temporalFiltering ? 'active' : ''}`}
-              >
-                {ssgiPlugin.temporalFiltering ? 'ON' : 'OFF'}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SSR Controls */}
-      <div className="section">
-        <span className="section-label">Screen Space Reflections (SSR)</span>
-
-        <div className="toggle-row">
-          <span>Enable SSR</span>
-          <button
-            onClick={() => {
-              if (ssrPlugin) {
-                ssrPlugin.enabled = !ssrPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${ssrPlugin?.enabled ? 'active' : ''}`}
-          >
-            {ssrPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {ssrPlugin?.enabled && (
-          <div className="ssgi-params-panel" id="ssr-params">
-            <div className="control-header">
-              <span className="param-label">Max Distance</span>
-              <span className="value-label">{ssrPlugin.maxDistance.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.1"
-              max="5.0"
-              step="0.1"
-              value={ssrPlugin.maxDistance}
-              onChange={(e) => {
-                ssrPlugin.maxDistance = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Opacity</span>
-              <span className="value-label">{ssrPlugin.opacity.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="1.0"
-              step="0.05"
-              value={ssrPlugin.opacity}
-              onChange={(e) => {
-                ssrPlugin.opacity = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Thickness</span>
-              <span className="value-label">{ssrPlugin.thickness.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.01"
-              max="1.0"
-              step="0.01"
-              value={ssrPlugin.thickness}
-              onChange={(e) => {
-                ssrPlugin.thickness = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Bloom Controls */}
-      <div className="section">
-        <span className="section-label">Bloom Post-Processing</span>
-
-        <div className="toggle-row">
-          <span>Enable Bloom</span>
-          <button
-            onClick={() => {
-              if (bloomPlugin) {
-                bloomPlugin.enabled = !bloomPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${bloomPlugin?.enabled ? 'active' : ''}`}
-          >
-            {bloomPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {bloomPlugin?.enabled && (
-          <div className="ssgi-params-panel" id="bloom-params">
-            <div className="control-header">
-              <span className="param-label">Strength</span>
-              <span className="value-label">{bloomPlugin.strength.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="3.0"
-              step="0.05"
-              value={bloomPlugin.strength}
-              onChange={(e) => {
-                bloomPlugin.strength = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Radius</span>
-              <span className="value-label">{bloomPlugin.radius.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="1.0"
-              step="0.05"
-              value={bloomPlugin.radius}
-              onChange={(e) => {
-                bloomPlugin.radius = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Threshold</span>
-              <span className="value-label">{bloomPlugin.threshold.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="2.0"
-              step="0.05"
-              value={bloomPlugin.threshold}
-              onChange={(e) => {
-                bloomPlugin.threshold = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Smooth Width</span>
-              <span className="value-label">{bloomPlugin.smoothWidth.toFixed(3)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="0.5"
-              step="0.005"
-              value={bloomPlugin.smoothWidth}
-              onChange={(e) => {
-                bloomPlugin.smoothWidth = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-          </div>
-        )}
-      </div>
-      
-      {/* Cinematic Post-Processing Controls */}
-      <div className="section">
-        <span className="section-label">Cinematic Post-Processing</span>
-
-        <div className="toggle-row">
-          <span>Enable Cinematic Effects</span>
-          <button
-            onClick={() => {
-              if (cinematicPlugin) {
-                cinematicPlugin.enabled = !cinematicPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${cinematicPlugin?.enabled ? 'active' : ''}`}
-          >
-            {cinematicPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {cinematicPlugin?.enabled && (
-          <div className="ssgi-params-panel" id="cinematic-params">
-            <div className="control-header">
-              <span className="param-label">Vignette Intensity</span>
-              <span className="value-label">{cinematicPlugin.vignette.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="2.0"
-              step="0.05"
-              value={cinematicPlugin.vignette}
-              onChange={(e) => {
-                cinematicPlugin.vignette = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Chromatic Aberration</span>
-              <span className="value-label">{cinematicPlugin.aberration.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="2.0"
-              step="0.05"
-              value={cinematicPlugin.aberration}
-              onChange={(e) => {
-                cinematicPlugin.aberration = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Film Grain Intensity</span>
-              <span className="value-label">{cinematicPlugin.grain.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="1.0"
-              step="0.01"
-              value={cinematicPlugin.grain}
-              onChange={(e) => {
-                cinematicPlugin.grain = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Exposure (Color Grading)</span>
-              <span className="value-label">{cinematicPlugin.exposure.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="3.0"
-              step="0.05"
-              value={cinematicPlugin.exposure}
-              onChange={(e) => {
-                cinematicPlugin.exposure = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Contrast (Color Grading)</span>
-              <span className="value-label">{cinematicPlugin.contrast.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="3.0"
-              step="0.05"
-              value={cinematicPlugin.contrast}
-              onChange={(e) => {
-                cinematicPlugin.contrast = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Saturation (Color Grading)</span>
-              <span className="value-label">{cinematicPlugin.saturation.toFixed(2)}</span>
-            </div>
-            <input
-              type="range"
-              min="0.0"
-              max="3.0"
-              step="0.05"
-              value={cinematicPlugin.saturation}
-              onChange={(e) => {
-                cinematicPlugin.saturation = parseFloat(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="toggle-row" style={{ marginTop: '12px' }}>
-              <span className="param-label">Enable 3D LUT (Remy 24)</span>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={cinematicPlugin.lutEnabled}
-                  onChange={(e) => {
-                    cinematicPlugin.lutEnabled = e.target.checked;
-                  }}
-                />
-                <span className="slider-round"></span>
-              </label>
-            </div>
-
-            {cinematicPlugin.lutEnabled && (
-              <>
-                <div className="control-header" style={{ marginTop: '8px' }}>
-                  <span className="param-label">3D LUT Intensity</span>
-                  <span className="value-label">{cinematicPlugin.lutIntensity.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0.0"
-                  max="1.0"
-                  step="0.05"
-                  value={cinematicPlugin.lutIntensity}
-                  onChange={(e) => {
-                    cinematicPlugin.lutIntensity = parseFloat(e.target.value);
-                  }}
-                  className="slider"
-                />
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Progressive Shadow Map Controls */}
-      <div className="section">
-        <span className="section-label">Progressive Shadow Map</span>
-
-        <div className="toggle-row">
-          <span>Enable Progressive Shadows</span>
-          <button
-            onClick={() => {
-              if (progressiveShadowPlugin) {
-                progressiveShadowPlugin.enabled = !progressiveShadowPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${progressiveShadowPlugin?.enabled ? 'active' : ''}`}
-          >
-            {progressiveShadowPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-
-        {progressiveShadowPlugin?.enabled && (
-          <div className="ssgi-params-panel" id="progressive-shadow-params">
-            <div className="control-header">
-              <span className="param-label">Blend Window</span>
-              <span className="value-label">{progressiveShadowPlugin.blendWindow}</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="500"
-              step="1"
-              value={progressiveShadowPlugin.blendWindow}
-              onChange={(e) => {
-                progressiveShadowPlugin.blendWindow = parseInt(e.target.value);
-              }}
-              className="slider"
-            />
-
-            <div className="control-header" style={{ marginTop: '8px' }}>
-              <span className="param-label">Light Radius</span>
-              <span className="value-label">{progressiveShadowPlugin.lightRadius}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="200"
-              step="5"
-              value={progressiveShadowPlugin.lightRadius}
-              onChange={(e) => {
-                progressiveShadowPlugin.lightRadius = parseInt(e.target.value);
-              }}
-              className="slider"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Blender Shortcuts Controls */}
-      <div className="section">
-        <span className="section-label">Blender Tools (G / R / S)</span>
-        <div className="toggle-row">
-          <span>Enable Blender Shortcuts</span>
-          <button
-            onClick={() => {
-              if (blenderPlugin) {
-                blenderPlugin.enabled = !blenderPlugin.enabled;
-              }
-            }}
-            className={`toggle-btn ${blenderPlugin?.enabled ? 'active' : ''}`}
-          >
-            {blenderPlugin?.enabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
-      </div>
-
-      <div className="sidebar-footer">
-        <div className="footer-stats">
-          <span>Engine: Three.js r165</span>
-          <span>State: MobX 6</span>
-        </div>
-      </div>
+    <div class="toggle-row" style={props.style}>
+      <span>{props.label}</span>
+      <button
+        onClick={props.onToggle}
+        class={() => `toggle-btn ${props.checked() ? 'active' : ''}`}
+      >
+        {() => (props.checked() ? 'ON' : 'OFF')}
+      </button>
     </div>
   );
-});
+}
+
+function SliderRow(props: {
+  label: string;
+  valueText: () => string;
+  min: number;
+  max: number;
+  step: number;
+  value: () => number;
+  onInput: (val: number) => void;
+  style?: Record<string, string>;
+}) {
+  return (
+    <>
+      <div class="control-header" style={props.style}>
+        <span class="param-label">{props.label}</span>
+        <span class="value-label">{props.valueText}</span>
+      </div>
+      <input
+        type="range"
+        min={String(props.min)}
+        max={String(props.max)}
+        step={String(props.step)}
+        value={() => String(props.value())}
+        onInput={(e) => {
+          if (e.target instanceof HTMLInputElement) {
+            props.onInput(parseFloat(e.target.value));
+          }
+        }}
+        class="slider"
+      />
+    </>
+  );
+}
+
+export const Sidebar = () => {
+  const state = createState({
+    lightIntensity: viewerStore.viewer?.lightIntensity ?? 2.0,
+  });
+
+  const env = () => getViewerPlugins().envPlugin;
+  const cam = () => getViewerPlugins().cameraPlugin;
+  const dof = () => getViewerPlugins().dofPlugin;
+  const ssgi = () => getViewerPlugins().ssgiPlugin;
+  const ssr = () => getViewerPlugins().ssrPlugin;
+  const bloom = () => getViewerPlugins().bloomPlugin;
+  const cine = () => getViewerPlugins().cinematicPlugin;
+  const psm = () => getViewerPlugins().progressiveShadowPlugin;
+  const blender = () => getViewerPlugins().blenderPlugin;
+  const root = () => {
+    void viewerStore.sceneGraphVersion;
+    return getViewerPlugins().runtimeRoot;
+  };
+
+  return (
+    <Show when={() => viewerStore.showSidebar}>
+      <div class="sidebar-container">
+        <div class="sidebar-header" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <img src={`${import.meta.env.BASE_URL}logos/trikomi.png`} style={{ height: '36px', width: 'auto', objectFit: 'contain' }} alt="Viewer Logo" />
+          <div>
+            <h2 class="title-gradient" style={{ margin: '0', fontSize: '1.25rem', lineHeight: '1.1' }}>Trikomi 3D Viewer</h2>
+            <span class="subtitle" style={{ margin: '0' }}>Powered by @trikomi/core</span>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        {/* Model Info Section */}
+        <div class="section">
+          <span class="section-label">Active Model</span>
+          <div class="model-badge">
+            <div class="status-indicator active" />
+            <span class="model-name">{() => root()?.object?.name || 'Scene Root'}</span>
+          </div>
+          <Show when={() => viewerStore.loadingProgress < 100}>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style={{ width: () => `${viewerStore.loadingProgress}%` }} />
+              <span class="progress-text">{() => `Loading Assets: ${viewerStore.loadingProgress}%`}</span>
+            </div>
+          </Show>
+        </div>
+
+        {/* Scene Graph Explorer */}
+        <Show when={() => (root()?.children.length ?? 0) > 0}>
+          <div class="section">
+            <span class="section-label">Scene Hierarchy</span>
+            <div style={{
+              maxHeight: '300px',
+              overflowY: 'auto',
+              background: 'rgba(0,0,0,0.2)',
+              borderRadius: '6px',
+              padding: '8px 4px',
+              marginTop: '8px',
+              border: '1px solid rgba(255,255,255,0.05)',
+            }}>
+              <For each={() => root()?.children ?? []} key={(n) => n.object.uuid}>
+                {(node) => <SceneGraphNode node={node.object} />}
+              </For>
+            </div>
+          </div>
+        </Show>
+
+        {/* Environment & Lighting Controls (IBL) */}
+        <div class="section">
+          <span class="section-label">Environment (HDRI)</span>
+          <ToggleRow
+            label="Show Environment"
+            checked={() => Boolean(env()?.showEnvironment)}
+            onToggle={() => {
+              const p = env();
+              if (p) p.showEnvironment = !p.showEnvironment;
+            }}
+          />
+          <Show when={() => Boolean(env()?.showEnvironment)}>
+            <div class="ssgi-params-panel">
+              <ToggleRow
+                label="Use as Background"
+                style={{ marginBottom: '8px' }}
+                checked={() => Boolean(env()?.useEnvAsBackground)}
+                onToggle={() => {
+                  const p = env();
+                  if (p) p.useEnvAsBackground = !p.useEnvAsBackground;
+                }}
+              />
+              <SliderRow
+                label="Rotation"
+                valueText={() => `${((env()?.rotation ?? 0) * (180 / Math.PI)).toFixed(0)}°`}
+                min={0}
+                max={Math.PI * 2}
+                step={0.01}
+                value={() => env()?.rotation ?? 0}
+                onInput={(v) => { const p = env(); if (p) p.rotation = v; }}
+              />
+              <SliderRow
+                label="Intensity"
+                style={{ marginTop: '8px' }}
+                valueText={() => `${(env()?.intensity ?? 1).toFixed(1)}x`}
+                min={0}
+                max={5}
+                step={0.1}
+                value={() => env()?.intensity ?? 1}
+                onInput={(v) => { const p = env(); if (p) p.intensity = v; }}
+              />
+              <Show when={() => Boolean(env()?.useEnvAsBackground)}>
+                <SliderRow
+                  label="BG Blurriness"
+                  style={{ marginTop: '8px' }}
+                  valueText={() => (env()?.blur ?? 0).toFixed(2)}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={() => env()?.blur ?? 0}
+                  onInput={(v) => { const p = env(); if (p) p.blur = v; }}
+                />
+              </Show>
+            </div>
+          </Show>
+        </div>
+
+        {/* Lighting Controls */}
+        <div class="section">
+          <div class="control-header">
+            <span class="section-label">Direct Light Intensity</span>
+            <span class="value-label">{() => `${state.lightIntensity.toFixed(1)}x`}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="4"
+            step="0.1"
+            value={() => String(state.lightIntensity)}
+            onInput={(e) => {
+              if (!(e.target instanceof HTMLInputElement)) return;
+              const val = parseFloat(e.target.value);
+              state.lightIntensity = val;
+              if (viewerStore.viewer) viewerStore.viewer.lightIntensity = val;
+            }}
+            class="slider"
+          />
+        </div>
+
+        {/* Camera & Lens */}
+        <div class="section">
+          <span class="section-label">Camera & Lens</span>
+          <SliderRow
+            label="Field of View"
+            valueText={() => `${cam()?.fov ?? 45}°`}
+            min={20}
+            max={120}
+            step={1}
+            value={() => cam()?.fov ?? 45}
+            onInput={(v) => { const p = cam(); if (p) p.fov = Math.round(v); }}
+          />
+          <ToggleRow
+            label="Depth of Field (Bokeh)"
+            style={{ marginTop: '8px' }}
+            checked={() => Boolean(dof()?.enabled)}
+            onToggle={() => { const p = dof(); if (p) p.enabled = !p.enabled; }}
+          />
+          <Show when={() => Boolean(dof()?.enabled)}>
+            <div class="ssgi-params-panel">
+              <SliderRow label="Focus Distance" valueText={() => (dof()?.focusDistance ?? 0).toFixed(1)} min={0.1} max={50} step={0.1} value={() => dof()?.focusDistance ?? 0.1} onInput={(v) => { const p = dof(); if (p) p.focusDistance = v; }} />
+              <SliderRow label="Focal Length" style={{ marginTop: '8px' }} valueText={() => (dof()?.focalLength ?? 0).toFixed(1)} min={1} max={50} step={1} value={() => dof()?.focalLength ?? 1} onInput={(v) => { const p = dof(); if (p) p.focalLength = v; }} />
+              <SliderRow label="Bokeh Scale" style={{ marginTop: '8px' }} valueText={() => (dof()?.bokehScale ?? 0).toFixed(1)} min={1} max={20} step={0.5} value={() => dof()?.bokehScale ?? 1} onInput={(v) => { const p = dof(); if (p) p.bokehScale = v; }} />
+            </div>
+          </Show>
+        </div>
+
+        {/* SSGI Controls */}
+        <div class="section">
+          <span class="section-label">Screen Space Global Illumination</span>
+          <ToggleRow
+            label="Enable SSGI (WebGPU)"
+            checked={() => Boolean(ssgi()?.enabled)}
+            onToggle={() => { const p = ssgi(); if (p) p.enabled = !p.enabled; }}
+          />
+          <Show when={() => Boolean(ssgi()?.enabled)}>
+            <div class="ssgi-params-panel" id="ssgi-params">
+              <SliderRow label="Slice Count" valueText={() => String(ssgi()?.sliceCount ?? 1)} min={1} max={4} step={1} value={() => ssgi()?.sliceCount ?? 1} onInput={(v) => { const p = ssgi(); if (p) p.sliceCount = Math.round(v); }} />
+              <SliderRow label="Step Count" style={{ marginTop: '8px' }} valueText={() => String(ssgi()?.stepCount ?? 1)} min={1} max={32} step={1} value={() => ssgi()?.stepCount ?? 1} onInput={(v) => { const p = ssgi(); if (p) p.stepCount = Math.round(v); }} />
+              <SliderRow label="Radius" style={{ marginTop: '8px' }} valueText={() => String(ssgi()?.radius ?? 1)} min={1} max={25} step={1} value={() => ssgi()?.radius ?? 1} onInput={(v) => { const p = ssgi(); if (p) p.radius = Math.round(v); }} />
+              <SliderRow label="Thickness" style={{ marginTop: '8px' }} valueText={() => (ssgi()?.thickness ?? 0).toFixed(2)} min={0.01} max={10} step={0.05} value={() => ssgi()?.thickness ?? 0.01} onInput={(v) => { const p = ssgi(); if (p) p.thickness = v; }} />
+              <SliderRow label="GI Intensity" style={{ marginTop: '8px' }} valueText={() => (ssgi()?.giIntensity ?? 0).toFixed(1)} min={0} max={10} step={0.1} value={() => ssgi()?.giIntensity ?? 0} onInput={(v) => { const p = ssgi(); if (p) p.giIntensity = v; }} />
+              <SliderRow label="AO Intensity" style={{ marginTop: '8px' }} valueText={() => (ssgi()?.aoIntensity ?? 0).toFixed(1)} min={0} max={4} step={0.1} value={() => ssgi()?.aoIntensity ?? 0} onInput={(v) => { const p = ssgi(); if (p) p.aoIntensity = v; }} />
+              <ToggleRow label="Temporal Filtering (TRAA)" style={{ marginTop: '12px' }} checked={() => Boolean(ssgi()?.temporalFiltering)} onToggle={() => { const p = ssgi(); if (p) p.temporalFiltering = !p.temporalFiltering; }} />
+            </div>
+          </Show>
+        </div>
+
+        {/* SSR Controls */}
+        <div class="section">
+          <span class="section-label">Screen Space Reflections (SSR)</span>
+          <ToggleRow label="Enable SSR" checked={() => Boolean(ssr()?.enabled)} onToggle={() => { const p = ssr(); if (p) p.enabled = !p.enabled; }} />
+          <Show when={() => Boolean(ssr()?.enabled)}>
+            <div class="ssgi-params-panel" id="ssr-params">
+              <SliderRow label="Max Distance" valueText={() => (ssr()?.maxDistance ?? 0).toFixed(2)} min={0.1} max={5.0} step={0.1} value={() => ssr()?.maxDistance ?? 0.1} onInput={(v) => { const p = ssr(); if (p) p.maxDistance = v; }} />
+              <SliderRow label="Opacity" style={{ marginTop: '8px' }} valueText={() => (ssr()?.opacity ?? 0).toFixed(2)} min={0} max={1} step={0.05} value={() => ssr()?.opacity ?? 0} onInput={(v) => { const p = ssr(); if (p) p.opacity = v; }} />
+              <SliderRow label="Thickness" style={{ marginTop: '8px' }} valueText={() => (ssr()?.thickness ?? 0).toFixed(2)} min={0.01} max={1} step={0.01} value={() => ssr()?.thickness ?? 0.01} onInput={(v) => { const p = ssr(); if (p) p.thickness = v; }} />
+            </div>
+          </Show>
+        </div>
+
+        {/* Bloom Controls */}
+        <div class="section">
+          <span class="section-label">Bloom Post-Processing</span>
+          <ToggleRow label="Enable Bloom" checked={() => Boolean(bloom()?.enabled)} onToggle={() => { const p = bloom(); if (p) p.enabled = !p.enabled; }} />
+          <Show when={() => Boolean(bloom()?.enabled)}>
+            <div class="ssgi-params-panel" id="bloom-params">
+              <SliderRow label="Strength" valueText={() => (bloom()?.strength ?? 0).toFixed(2)} min={0} max={3} step={0.05} value={() => bloom()?.strength ?? 0} onInput={(v) => { const p = bloom(); if (p) p.strength = v; }} />
+              <SliderRow label="Radius" style={{ marginTop: '8px' }} valueText={() => (bloom()?.radius ?? 0).toFixed(2)} min={0} max={1} step={0.05} value={() => bloom()?.radius ?? 0} onInput={(v) => { const p = bloom(); if (p) p.radius = v; }} />
+              <SliderRow label="Threshold" style={{ marginTop: '8px' }} valueText={() => (bloom()?.threshold ?? 0).toFixed(2)} min={0} max={2} step={0.05} value={() => bloom()?.threshold ?? 0} onInput={(v) => { const p = bloom(); if (p) p.threshold = v; }} />
+              <SliderRow label="Smooth Width" style={{ marginTop: '8px' }} valueText={() => (bloom()?.smoothWidth ?? 0).toFixed(3)} min={0} max={0.5} step={0.005} value={() => bloom()?.smoothWidth ?? 0} onInput={(v) => { const p = bloom(); if (p) p.smoothWidth = v; }} />
+            </div>
+          </Show>
+        </div>
+
+        {/* Cinematic Post-Processing */}
+        <div class="section">
+          <span class="section-label">Cinematic Post-Processing</span>
+          <ToggleRow label="Enable Cinematic Effects" checked={() => Boolean(cine()?.enabled)} onToggle={() => { const p = cine(); if (p) p.enabled = !p.enabled; }} />
+          <Show when={() => Boolean(cine()?.enabled)}>
+            <div class="ssgi-params-panel" id="cinematic-params">
+              <SliderRow label="Vignette Intensity" valueText={() => (cine()?.vignette ?? 0).toFixed(2)} min={0} max={2} step={0.05} value={() => cine()?.vignette ?? 0} onInput={(v) => { const p = cine(); if (p) p.vignette = v; }} />
+              <SliderRow label="Chromatic Aberration" style={{ marginTop: '8px' }} valueText={() => (cine()?.aberration ?? 0).toFixed(2)} min={0} max={2} step={0.05} value={() => cine()?.aberration ?? 0} onInput={(v) => { const p = cine(); if (p) p.aberration = v; }} />
+              <SliderRow label="Film Grain Intensity" style={{ marginTop: '8px' }} valueText={() => (cine()?.grain ?? 0).toFixed(2)} min={0} max={1} step={0.01} value={() => cine()?.grain ?? 0} onInput={(v) => { const p = cine(); if (p) p.grain = v; }} />
+              <SliderRow label="Exposure (Color Grading)" style={{ marginTop: '8px' }} valueText={() => (cine()?.exposure ?? 0).toFixed(2)} min={0} max={3} step={0.05} value={() => cine()?.exposure ?? 0} onInput={(v) => { const p = cine(); if (p) p.exposure = v; }} />
+              <SliderRow label="Contrast (Color Grading)" style={{ marginTop: '8px' }} valueText={() => (cine()?.contrast ?? 0).toFixed(2)} min={0} max={3} step={0.05} value={() => cine()?.contrast ?? 0} onInput={(v) => { const p = cine(); if (p) p.contrast = v; }} />
+              <SliderRow label="Saturation (Color Grading)" style={{ marginTop: '8px' }} valueText={() => (cine()?.saturation ?? 0).toFixed(2)} min={0} max={3} step={0.05} value={() => cine()?.saturation ?? 0} onInput={(v) => { const p = cine(); if (p) p.saturation = v; }} />
+              <div class="toggle-row" style={{ marginTop: '12px' }}>
+                <span class="param-label">Enable 3D LUT (Remy 24)</span>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    checked={() => Boolean(cine()?.lutEnabled)}
+                    onChange={(e) => {
+                      const p = cine();
+                      if (p && e.target instanceof HTMLInputElement) p.lutEnabled = e.target.checked;
+                    }}
+                  />
+                  <span class="slider-round" />
+                </label>
+              </div>
+              <Show when={() => Boolean(cine()?.lutEnabled)}>
+                <SliderRow label="3D LUT Intensity" style={{ marginTop: '8px' }} valueText={() => (cine()?.lutIntensity ?? 0).toFixed(2)} min={0} max={1} step={0.05} value={() => cine()?.lutIntensity ?? 0} onInput={(v) => { const p = cine(); if (p) p.lutIntensity = v; }} />
+              </Show>
+            </div>
+          </Show>
+        </div>
+
+        {/* Progressive Shadow Map */}
+        <div class="section">
+          <span class="section-label">Progressive Shadow Map</span>
+          <ToggleRow label="Enable Progressive Shadows" checked={() => Boolean(psm()?.enabled)} onToggle={() => { const p = psm(); if (p) p.enabled = !p.enabled; }} />
+          <Show when={() => Boolean(psm()?.enabled)}>
+            <div class="ssgi-params-panel" id="progressive-shadow-params">
+              <SliderRow label="Blend Window" valueText={() => String(psm()?.blendWindow ?? 1)} min={1} max={500} step={1} value={() => psm()?.blendWindow ?? 1} onInput={(v) => { const p = psm(); if (p) p.blendWindow = Math.round(v); }} />
+              <SliderRow label="Light Radius" style={{ marginTop: '8px' }} valueText={() => String(psm()?.lightRadius ?? 0)} min={0} max={200} step={5} value={() => psm()?.lightRadius ?? 0} onInput={(v) => { const p = psm(); if (p) p.lightRadius = Math.round(v); }} />
+            </div>
+          </Show>
+        </div>
+
+        {/* Blender Shortcuts */}
+        <div class="section">
+          <span class="section-label">Blender Tools (G / R / S)</span>
+          <ToggleRow label="Enable Blender Shortcuts" checked={() => Boolean(blender()?.enabled)} onToggle={() => { const p = blender(); if (p) p.enabled = !p.enabled; }} />
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="footer-stats">
+            <span>Engine: Three.js WebGPU</span>
+            <span>UI: @trikomi/core/ui</span>
+          </div>
+        </div>
+      </div>
+    </Show>
+  );
+};
+
 export default Sidebar;

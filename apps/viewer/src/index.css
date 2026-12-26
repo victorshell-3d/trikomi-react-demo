@@ -29,7 +29,9 @@
   padding: 0;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -41,8 +43,8 @@ body {
 }
 
 #root {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   position: relative;
   overflow: hidden;
 }
@@ -53,7 +55,7 @@ body {
   top: 16px;
   left: 16px;
   width: 280px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100% - 32px);
   overflow-y: auto;
   z-index: 10;
   
@@ -310,8 +312,8 @@ body {
     top: auto;
     bottom: 0;
     left: 0;
-    width: 100vw;
-    max-height: 50vh;
+    width: 100%;
+    max-height: 50%;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     border-bottom: none;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
@@ -384,7 +386,7 @@ body {
   transform: translateX(-50%);
   z-index: 10;
   
-  max-width: calc(100vw - 32px);
+  max-width: calc(100% - 32px);
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
@@ -410,7 +412,7 @@ body {
 
 .toolbar-container.with-sidebar {
   left: calc(50% + 148px);
-  max-width: calc(100vw - 328px);
+  max-width: calc(100% - 328px);
 }
 
 .toolbar-container:hover {
@@ -480,7 +482,7 @@ body {
   .toolbar-container.with-sidebar {
     bottom: 80px;
     left: 50%;
-    max-width: calc(100vw - 24px);
+    max-width: calc(100% - 24px);
   }
 
   .sidebar-container {
@@ -502,7 +504,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: fixed;
+    position: absolute;
     top: 20px;
     left: 20px;
     width: 48px;
@@ -566,7 +568,7 @@ body {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-  max-width: calc(100vw - 32px);
+  max-width: calc(100% - 32px);
   overflow-x: auto;
   scrollbar-width: none;
   transition: var(--transition-smooth);
@@ -578,7 +580,7 @@ body {
 
 .model-switcher.with-sidebar {
   left: calc(50% + 148px);
-  max-width: calc(100vw - 328px);
+  max-width: calc(100% - 328px);
 }
 
 .model-switcher-item {
@@ -630,7 +632,7 @@ body {
   .model-switcher.with-sidebar {
     bottom: 138px;
     left: 50%;
-    max-width: calc(100vw - 24px);
+    max-width: calc(100% - 24px);
     gap: 6px;
     padding: 5px 6px;
   }

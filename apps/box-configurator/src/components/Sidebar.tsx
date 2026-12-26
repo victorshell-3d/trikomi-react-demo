@@ -1,43 +1,54 @@
-import React, { useState, useEffect } from 'react';
-import { observer } from 'mobx-react-lite';
+import { createState, watch } from '@trikomi/core/ui';
 import { boxConfigStore as configStore } from '@trikomi/core/box';
 import { uiStore } from '../store/uiStore';
 import { StructureTab } from './tabs/StructureTab';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { RenderTab } from './tabs/RenderTab';
 
-export const Sidebar = observer(() => {
-  const [isControlsOpen, setIsControlsOpen] = useState(true);
-  const [activeTab, setActiveTab] = useState<'structure' | 'appearance' | 'render'>('structure');
+export function Sidebar() {
+  const state = createState({
+    isControlsOpen: true,
+    activeTab: 'structure' as 'structure' | 'appearance' | 'render',
+  });
 
   // Dispatch window resize event at the end of the sidebar transition to recalculate canvas widths smoothly
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      window.dispatchEvent(new Event('resize'));
-    }, 320);
-    return () => clearTimeout(timer);
-  }, [isControlsOpen]);
+  watch(
+    () => state.isControlsOpen,
+    () => {
+      const timer = setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 320);
+      return () => clearTimeout(timer);
+    },
+    { immediate: true }
+  );
 
   // Automatically switch tabs based on active selection
-  useEffect(() => {
-    if (configStore.selectedNodeId) {
-      setActiveTab('structure');
+  watch(
+    () => configStore.selectedNodeId,
+    (nodeId) => {
+      if (nodeId) {
+        state.activeTab = 'structure';
+      }
     }
-  }, [configStore.selectedNodeId]);
+  );
 
-  useEffect(() => {
-    if (configStore.selectedDesignElementId) {
-      setActiveTab('appearance');
+  watch(
+    () => configStore.selectedDesignElementId,
+    (elId) => {
+      if (elId) {
+        state.activeTab = 'appearance';
+      }
     }
-  }, [configStore.selectedDesignElementId]);
+  );
 
   return (
     <>
       {/* Toggle Button when panel is closed */}
       <button
         className="panel-toggle-btn"
-        onClick={() => setIsControlsOpen(true)}
-        style={{ display: isControlsOpen ? 'none' : 'flex' }}
+        onClick={() => { state.isControlsOpen = true; }}
+        style={() => ({ display: state.isControlsOpen ? 'none' : 'flex' })}
         title="Open Controls"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -48,13 +59,14 @@ export const Sidebar = observer(() => {
       </button>
 
       {/* Docked Controls Panel */}
-      <div className={`editor-panel ${!isControlsOpen ? 'collapsed' : ''}`}>
+      <div className={() => `editor-panel ${!state.isControlsOpen ? 'collapsed' : ''}`}>
         <div className="editor-panel-header" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <img src={`${import.meta.env.BASE_URL}logos/box.png`} style={{ height: '24px', width: 'auto', objectFit: 'contain' }} alt="Box Logo" />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
             <h1 style={{ fontSize: '13px', fontWeight: 700, margin: 0 }}>Box Configurator</h1>
-            {configStore.activeBoxTemplateId && (() => {
-              const tplName = configStore.boxTemplates.find(t => t.id === configStore.activeBoxTemplateId)?.name ?? configStore.activeBoxTemplateId;
+            {() => {
+              if (!configStore.activeBoxTemplateId) return null;
+              const tplName = configStore.boxTemplates.find((t) => t.id === configStore.activeBoxTemplateId)?.name ?? configStore.activeBoxTemplateId;
               return (
                 <span
                   title={tplName}
@@ -63,7 +75,7 @@ export const Sidebar = observer(() => {
                   {tplName}
                 </span>
               );
-            })()}
+            }}
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
@@ -85,7 +97,7 @@ export const Sidebar = observer(() => {
               Templates
             </button>
             <button
-              onClick={() => setIsControlsOpen(false)}
+              onClick={() => { state.isControlsOpen = false; }}
               style={{
                 background: 'none', border: 'none', color: 'var(--color-text-muted)',
                 cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center'
@@ -102,8 +114,8 @@ export const Sidebar = observer(() => {
         {/* Tabs Row */}
         <div className="sidebar-tabs">
           <button
-            className={`sidebar-tab-trigger ${activeTab === 'structure' ? 'active' : ''}`}
-            onClick={() => setActiveTab('structure')}
+            className={() => `sidebar-tab-trigger ${state.activeTab === 'structure' ? 'active' : ''}`}
+            onClick={() => { state.activeTab = 'structure'; }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -113,8 +125,8 @@ export const Sidebar = observer(() => {
             Structure
           </button>
           <button
-            className={`sidebar-tab-trigger ${activeTab === 'appearance' ? 'active' : ''}`}
-            onClick={() => setActiveTab('appearance')}
+            className={() => `sidebar-tab-trigger ${state.activeTab === 'appearance' ? 'active' : ''}`}
+            onClick={() => { state.activeTab = 'appearance'; }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.32831 18.2396 6.13626 17.75 7.05076 17.75H16.9492C17.8637 17.75 18.6717 18.2396 19.1414 19C20.9097 17.1962 22 14.7255 22 12" />
@@ -125,8 +137,8 @@ export const Sidebar = observer(() => {
             Appearance
           </button>
           <button
-            className={`sidebar-tab-trigger ${activeTab === 'render' ? 'active' : ''}`}
-            onClick={() => setActiveTab('render')}
+            className={() => `sidebar-tab-trigger ${state.activeTab === 'render' ? 'active' : ''}`}
+            onClick={() => { state.activeTab = 'render'; }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
@@ -137,57 +149,59 @@ export const Sidebar = observer(() => {
           </button>
         </div>
 
-        {configStore.assemblies.length > 1 && (
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid #262933', background: '#14171f', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Piece ({configStore.assemblies.length})
-              </span>
-              <div style={{ display: 'flex', gap: '4px' }}>
-                {configStore.assemblies.map((asm) => (
-                  <button
-                    key={asm.id}
-                    onClick={() => configStore.setActiveAssembly(asm.id)}
-                    style={{
-                      padding: '3px 8px',
-                      fontSize: '11px',
-                      borderRadius: '4px',
-                      border: '1px solid',
-                      borderColor: configStore.activeAssemblyId === asm.id ? '#3b82f6' : '#334155',
-                      background: configStore.activeAssemblyId === asm.id ? '#1d4ed8' : '#1e293b',
-                      color: '#f8fafc',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {asm.name}
-                  </button>
-                ))}
+        {() => {
+          if (configStore.assemblies.length <= 1) return null;
+          return (
+            <div style={{ padding: '10px 14px', borderBottom: '1px solid #262933', background: '#14171f', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {() => `Piece (${configStore.assemblies.length})`}
+                </span>
+                <div style={{ display: 'flex', gap: '4px' }}>
+                  {configStore.assemblies.map((asm) => (
+                    <button
+                      onClick={() => configStore.setActiveAssembly(asm.id)}
+                      style={() => ({
+                        padding: '3px 8px',
+                        fontSize: '11px',
+                        borderRadius: '4px',
+                        border: '1px solid',
+                        borderColor: configStore.activeAssemblyId === asm.id ? '#3b82f6' : '#334155',
+                        background: configStore.activeAssemblyId === asm.id ? '#1d4ed8' : '#1e293b',
+                        color: '#f8fafc',
+                        cursor: 'pointer',
+                      })}
+                    >
+                      {asm.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '11px', color: '#94a3b8', minWidth: '64px' }}>Open / Slide</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={() => configStore.assemblyOpenProgress}
+                  onInput={(e) => configStore.setAssemblyOpenProgress(parseFloat((e.currentTarget as HTMLInputElement).value))}
+                  style={{ flex: 1, accentColor: '#3b82f6' }}
+                />
+                <span style={{ fontSize: '11px', color: '#cbd5e1', minWidth: '32px', textAlign: 'right' }}>
+                  {() => `${Math.round(configStore.assemblyOpenProgress * 100)}%`}
+                </span>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '11px', color: '#94a3b8', minWidth: '64px' }}>Open / Slide</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={configStore.assemblyOpenProgress}
-                onChange={(e) => configStore.setAssemblyOpenProgress(parseFloat(e.target.value))}
-                style={{ flex: 1, accentColor: '#3b82f6' }}
-              />
-              <span style={{ fontSize: '11px', color: '#cbd5e1', minWidth: '32px', textAlign: 'right' }}>
-                {Math.round(configStore.assemblyOpenProgress * 100)}%
-              </span>
-            </div>
-          </div>
-        )}
+          );
+        }}
 
         <div className="sidebar-content">
-          {activeTab === 'structure' && <StructureTab />}
-          {activeTab === 'appearance' && <AppearanceTab />}
-          {activeTab === 'render' && <RenderTab />}
+          {() => state.activeTab === 'structure' && <StructureTab />}
+          {() => state.activeTab === 'appearance' && <AppearanceTab />}
+          {() => state.activeTab === 'render' && <RenderTab />}
         </div>
       </div>
     </>
   );
-});
+}

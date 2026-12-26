@@ -1,9 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, navigate } from '../router';
 import { useAuth } from '../context/AuthContext';
 
 const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
   const handleLogout = async () => {
     await logout();

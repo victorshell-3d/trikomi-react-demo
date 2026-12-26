@@ -1,49 +1,54 @@
 /* eslint-disable */
-import { useState, useEffect } from 'react';
+import { createState, watch } from '@trikomi/core/ui';
 import { getImageObjectURL } from '@trikomi/core/tour';
 
-export function useLocalImage(tourId, relativePath) {
-  const [objectUrl, setObjectUrl] = useState(null);
+export function useLocalImage(getTourId, getRelativePath) {
+  const state = createState({ objectUrl: null });
+  const readTourId = typeof getTourId === 'function' ? getTourId : () => getTourId;
+  const readPath = typeof getRelativePath === 'function' ? getRelativePath : () => getRelativePath;
 
-  useEffect(() => {
-    if (!relativePath) {
-      setObjectUrl(null);
-      return;
-    }
-
-    // If it's already a blob, data URI, or http URL, just use it
-    if (relativePath.startsWith('blob:') || relativePath.startsWith('data:') || relativePath.startsWith('http')) {
-      setObjectUrl(relativePath);
-      return;
-    }
-
-    let url = null;
-    let isMounted = true;
-
-    if (window.__STANDALONE__) {
-      const parts = relativePath.split('/');
-      const fileName = parts[parts.length - 1];
-      url = `./images/${fileName}`;
-      setObjectUrl(url);
-    } else {
-      getImageObjectURL(tourId, relativePath).then(resolvedUrl => {
-        console.log("Resolved local image:", relativePath, "to", resolvedUrl);
-        if (isMounted && resolvedUrl) {
-          url = resolvedUrl;
-          setObjectUrl(url);
-        }
-      }).catch(err => {
-        console.warn("Failed to load local image", relativePath, err);
-      });
-    }
-
-    return () => {
-      isMounted = false;
-      if (url && url.startsWith('blob:')) {
-        URL.revokeObjectURL(url);
+  watch(
+    () => [readTourId(), readPath()],
+    ([tourId, relativePath]) => {
+      if (!relativePath) {
+        state.objectUrl = null;
+        return;
       }
-    };
-  }, [tourId, relativePath]);
+      if (relativePath.startsWith('blob:') || relativePath.startsWith('data:') || relativePath.startsWith('http')) {
+        state.objectUrl = relativePath;
+        return;
+      }
 
-  return objectUrl;
+      let url = null;
+      let alive = true;
+
+      if (window.__STANDALONE__) {
+        const parts = relativePath.split('/');
+        const fileName = parts[parts.length - 1];
+        url = `./images/${fileName}`;
+        state.objectUrl = url;
+      } else {
+        getImageObjectURL(tourId, relativePath)
+          .then((resolvedUrl) => {
+            if (alive && resolvedUrl) {
+              url = resolvedUrl;
+              state.objectUrl = url;
+            }
+          })
+          .catch((err) => {
+            console.warn('Failed to load local image', relativePath, err);
+          });
+      }
+
+      return () => {
+        alive = false;
+        if (url && url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      };
+    },
+    { immediate: true }
+  );
+
+  return () => state.objectUrl;
 }

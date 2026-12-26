@@ -1,62 +1,51 @@
-import React, { useEffect, useState } from 'react';
-import { observer } from 'mobx-react-lite';
-import { useViewerStore, ThreeViewer, MeasurementPlugin } from '@trikomi/core';
 import * as THREE from 'three/webgpu';
-
-declare global {
-  interface Window {
-    __THREE_VIEWER_INSTANCE__?: ThreeViewer;
-  }
-}
+import { createState, onMount, Show } from '@trikomi/core/ui';
+import { ThreeViewer, MeasurementPlugin } from '@trikomi/core';
+import { viewerStore } from '../store';
 
 interface LabelProps {
-  text: string;
-  worldPos: [number, number, number];
+  text: () => string;
+  getWorldPos: () => [number, number, number];
   color: string;
 }
 
-const MeasurementLabel: React.FC<LabelProps> = ({ text, worldPos, color }) => {
-  const viewerStore = useViewerStore();
-  const [pos, setPos] = useState({ x: -1000, y: -1000 });
+const MeasurementLabel = ({ text, getWorldPos, color }: LabelProps) => {
+  const state = createState({ x: -1000, y: -1000 });
 
-  useEffect(() => {
-    let animationFrameId: number;
-    
+  onMount(() => {
+    let rafId = 0;
+    const vector = new THREE.Vector3();
+
     const updatePosition = () => {
-      const viewer = viewerStore.viewer as ThreeViewer;
+      const viewer = viewerStore.viewer as ThreeViewer | null;
       if (viewer && viewer.camera && viewer.container) {
-        const vector = new THREE.Vector3(worldPos[0], worldPos[1], worldPos[2]);
-        // Project to screen space (-1 to +1)
-        vector.project(viewer.camera);
-        
-        // Convert to container-relative coordinates
+        const [wx, wy, wz] = getWorldPos();
+        vector.set(wx, wy, wz).project(viewer.camera);
         const rect = viewer.container.getBoundingClientRect();
-        const x = (vector.x * 0.5 + 0.5) * rect.width;
-        const y = -(vector.y * 0.5 - 0.5) * rect.height;
-        
-        // Only show if it's in front of the camera
         if (vector.z < 1) {
-          setPos({ x, y });
+          state.x = (vector.x * 0.5 + 0.5) * rect.width;
+          state.y = -(vector.y * 0.5 - 0.5) * rect.height;
         } else {
-          setPos({ x: -1000, y: -1000 });
+          state.x = -1000;
+          state.y = -1000;
         }
       }
-      animationFrameId = requestAnimationFrame(updatePosition);
+      rafId = requestAnimationFrame(updatePosition);
     };
 
     updatePosition();
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [worldPos, viewerStore.viewer]);
+    return () => cancelAnimationFrame(rafId);
+  });
 
   return (
     <div
       style={{
         position: 'absolute',
-        left: pos.x,
-        top: pos.y,
+        left: () => `${state.x}px`,
+        top: () => `${state.y}px`,
         transform: 'translate(-50%, -50%)',
         backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        color: color,
+        color,
         padding: '2px 6px',
         borderRadius: '4px',
         fontSize: '12px',
@@ -64,7 +53,7 @@ const MeasurementLabel: React.FC<LabelProps> = ({ text, worldPos, color }) => {
         pointerEvents: 'none',
         whiteSpace: 'nowrap',
         border: `1px solid ${color}`,
-        zIndex: 100
+        zIndex: '100',
       }}
     >
       {text}
@@ -72,21 +61,49 @@ const MeasurementLabel: React.FC<LabelProps> = ({ text, worldPos, color }) => {
   );
 };
 
-export const MeasurementOverlay: React.FC = observer(() => {
-  const viewerStore = useViewerStore();
-
-  const measurementPlugin = viewerStore.viewer?.getPlugin(MeasurementPlugin);
-  if (!measurementPlugin?.enabled || !measurementPlugin?.measurementData) {
-    return null;
-  }
-
-  const data = measurementPlugin.measurementData;
+export const MeasurementOverlay = () => {
+  const getData = () => {
+    const mp = viewerStore.viewer?.getPlugin(MeasurementPlugin);
+    return mp?.enabled && mp.measurementData ? mp.measurementData : null;
+  };
 
   return (
-    <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 100 }}>
-      <MeasurementLabel text={`X: ${parseFloat(data.x).toFixed(2)}`} worldPos={[parseFloat(data.midX[0]), parseFloat(data.midX[1]), parseFloat(data.midX[2])]} color="#ff6b6b" />
-      <MeasurementLabel text={`Y: ${parseFloat(data.y).toFixed(2)}`} worldPos={[parseFloat(data.midY[0]), parseFloat(data.midY[1]), parseFloat(data.midY[2])]} color="#51cf66" />
-      <MeasurementLabel text={`Z: ${parseFloat(data.z).toFixed(2)}`} worldPos={[parseFloat(data.midZ[0]), parseFloat(data.midZ[1]), parseFloat(data.midZ[2])]} color="#339af0" />
-    </div>
+    <Show when={() => getData() !== null}>
+      <div style={{ position: 'absolute', top: '0', left: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '100' }}>
+        <MeasurementLabel
+          text={() => {
+            const d = getData();
+            return d ? `X: ${parseFloat(d.x).toFixed(2)}` : '';
+          }}
+          getWorldPos={() => {
+            const d = getData();
+            return d ? [parseFloat(d.midX[0]), parseFloat(d.midX[1]), parseFloat(d.midX[2])] : [0, 0, 0];
+          }}
+          color="#ff6b6b"
+        />
+        <MeasurementLabel
+          text={() => {
+            const d = getData();
+            return d ? `Y: ${parseFloat(d.y).toFixed(2)}` : '';
+          }}
+          getWorldPos={() => {
+            const d = getData();
+            return d ? [parseFloat(d.midY[0]), parseFloat(d.midY[1]), parseFloat(d.midY[2])] : [0, 0, 0];
+          }}
+          color="#51cf66"
+        />
+        <MeasurementLabel
+          text={() => {
+            const d = getData();
+            return d ? `Z: ${parseFloat(d.z).toFixed(2)}` : '';
+          }}
+          getWorldPos={() => {
+            const d = getData();
+            return d ? [parseFloat(d.midZ[0]), parseFloat(d.midZ[1]), parseFloat(d.midZ[2])] : [0, 0, 0];
+          }}
+          color="#339af0"
+        />
+      </div>
+    </Show>
   );
-});
+};

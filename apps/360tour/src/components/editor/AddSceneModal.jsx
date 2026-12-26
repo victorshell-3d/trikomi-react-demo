@@ -1,44 +1,50 @@
-import { useState } from 'react';
+import { createState } from '@trikomi/core/ui';
 
-const AddSceneModal = ({ isOpen, onClose, onAdd }) => {
-  const [sceneName, setSceneName] = useState('');
-
-  if (!isOpen) return null;
+const AddSceneModal = (props) => {
+  const readIsOpen = () => (typeof props.isOpen === 'function' ? props.isOpen() : Boolean(props.isOpen));
+  const state = createState({ sceneName: '' });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!sceneName.trim()) return;
-    onAdd(sceneName);
-    setSceneName('');
-    onClose();
+    if (!state.sceneName.trim()) return;
+    props.onAdd(state.sceneName);
+    state.sceneName = '';
+    props.onClose();
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-box modal-sm">
-        <div className="modal-head">
-          <span className="modal-head-title">Add New Scene</span>
-          <button className="modal-close-btn" onClick={onClose}>×</button>
-        </div>
-        <div className="modal-body">
-          <form onSubmit={handleSubmit}>
-            <label className="label">Scene Name</label>
-            <input
-              type="text"
-              value={sceneName}
-              onChange={(e) => setSceneName(e.target.value)}
-              className="input-field"
-              placeholder="e.g., Living Room"
-              autoFocus
-            />
-            <div className="flex gap-2" style={{ marginTop: 16 }}>
-              <button type="button" onClick={onClose} className="btn btn-secondary" style={{ flex: 1 }}>Cancel</button>
-              <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Add</button>
+    <>
+      {() => {
+        if (!readIsOpen()) return null;
+        return (
+          <div className="modal-overlay">
+            <div className="modal-box modal-sm">
+              <div className="modal-head">
+                <span className="modal-head-title">Add New Scene</span>
+                <button className="modal-close-btn" onClick={props.onClose}>×</button>
+              </div>
+              <div className="modal-body">
+                <form onSubmit={handleSubmit}>
+                  <label className="label">Scene Name</label>
+                  <input
+                    type="text"
+                    value={() => state.sceneName}
+                    onInput={(e) => { state.sceneName = e.currentTarget.value; }}
+                    className="input-field"
+                    placeholder="e.g., Living Room"
+                    autoFocus
+                  />
+                  <div className="flex gap-2" style={{ marginTop: '16px' }}>
+                    <button type="button" onClick={props.onClose} className="btn btn-secondary" style={{ flex: 1 }}>Cancel</button>
+                    <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>Add</button>
+                  </div>
+                </form>
+              </div>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
+          </div>
+        );
+      }}
+    </>
   );
 };
 

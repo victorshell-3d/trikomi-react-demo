@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
 
@@ -36,6 +35,9 @@ export default defineConfig(({ command }) => {
     '@trikomi/core/eyewear': path.resolve(__dirname, '../../../trikomi/packages/eyewear/src/index.ts'),
     '@trikomi/core/tour': path.resolve(__dirname, '../../../trikomi/packages/tour/src/index.ts'),
     '@trikomi/core/viewer': path.resolve(__dirname, '../../../trikomi/packages/viewer/src/index.ts'),
+    '@trikomi/core/ui/jsx-runtime': path.resolve(__dirname, '../../../trikomi/packages/ui/src/jsx-runtime.ts'),
+    '@trikomi/core/ui/jsx-dev-runtime': path.resolve(__dirname, '../../../trikomi/packages/ui/src/jsx-dev-runtime.ts'),
+    '@trikomi/core/ui': path.resolve(__dirname, '../../../trikomi/packages/ui/src/index.ts'),
     '@trikomi/core/box': path.resolve(__dirname, '../../../trikomi/packages/box/src/index.ts'),
     '@trikomi/core': path.resolve(__dirname, '../../../trikomi/packages/core/src/index.ts'),
     '@trikomi/jewelry': path.resolve(__dirname, '../../../trikomi/packages/jewelry/src/index.ts'),
@@ -52,6 +54,7 @@ export default defineConfig(({ command }) => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           builder: path.resolve(__dirname, 'builder.html'),
+          widget: path.resolve(__dirname, 'widget-demo.html'),
         },
       },
     },
@@ -65,7 +68,11 @@ export default defineConfig(({ command }) => {
       alias: dynamicAlias,
       dedupe: ['three', 'mobx']
     },
-    plugins: [react(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: '@trikomi/core/ui',
+    },
+    plugins: [...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],
     optimizeDeps: {
       exclude: ['@trikomi/core']

@@ -1,22 +1,20 @@
-import React from 'react';
-import { observer } from 'mobx-react-lite';
-import { useViewerPlugins } from '../../hooks/useViewerPlugins';
+import { createState, watch } from '@trikomi/core/ui';
+import { getViewerPlugins } from '../../hooks/useViewerPlugins';
 
-const StudioEnvironmentCard = observer(() => {
-  const { viewer, envPlugin, cameraPlugin, orbitControlsPlugin, gridHelperPlugin } = useViewerPlugins();
-  const [lightIntensity, setLightIntensity] = React.useState(viewer?.lightIntensity ?? 1.0);
+function StudioEnvironmentCard() {
+  const state = createState({
+    lightIntensity: getViewerPlugins().viewer?.lightIntensity ?? 1.0,
+  });
 
-  React.useEffect(() => {
-    if (viewer) {
-      setLightIntensity(viewer.lightIntensity);
-    }
-  }, [viewer]);
-
-  const envIntensity = envPlugin?.intensity ?? 1.0;
-  const envRotationDeg = Math.round(((envPlugin?.rotation ?? 0) * 180) / Math.PI);
-  const cameraFov = cameraPlugin?.fov ?? 45;
-  const autoRotate = orbitControlsPlugin?.autoRotate ?? false;
-  const showGrid = gridHelperPlugin?.enabled ?? false;
+  watch(
+    () => getViewerPlugins().viewer,
+    (viewer) => {
+      if (viewer) {
+        state.lightIntensity = viewer.lightIntensity;
+      }
+    },
+    { immediate: true }
+  );
 
   return (
     <div className="control-card">
@@ -42,13 +40,12 @@ const StudioEnvironmentCard = observer(() => {
           min="0.5"
           max="4.0"
           step="0.1"
-          value={lightIntensity}
-          onChange={e => {
-            const val = parseFloat(e.target.value);
-            setLightIntensity(val);
-            if (viewer) {
-              viewer.lightIntensity = val;
-            }
+          value={() => state.lightIntensity}
+          onInput={(e) => {
+            const val = parseFloat((e.currentTarget as HTMLInputElement).value);
+            state.lightIntensity = val;
+            const { viewer } = getViewerPlugins();
+            if (viewer) viewer.lightIntensity = val;
           }}
         />
       </div>
@@ -60,11 +57,10 @@ const StudioEnvironmentCard = observer(() => {
           min="0.0"
           max="3.0"
           step="0.1"
-          value={envIntensity}
-          onChange={e => {
-            if (envPlugin) {
-              envPlugin.intensity = parseFloat(e.target.value);
-            }
+          value={() => getViewerPlugins().envPlugin?.intensity ?? 1.0}
+          onInput={(e) => {
+            const { envPlugin } = getViewerPlugins();
+            if (envPlugin) envPlugin.intensity = parseFloat((e.currentTarget as HTMLInputElement).value);
           }}
         />
       </div>
@@ -76,11 +72,10 @@ const StudioEnvironmentCard = observer(() => {
           min="0"
           max="360"
           step="5"
-          value={envRotationDeg}
-          onChange={e => {
-            if (envPlugin) {
-              envPlugin.rotation = (parseFloat(e.target.value) * Math.PI) / 180;
-            }
+          value={() => Math.round(((getViewerPlugins().envPlugin?.rotation ?? 0) * 180) / Math.PI)}
+          onInput={(e) => {
+            const { envPlugin } = getViewerPlugins();
+            if (envPlugin) envPlugin.rotation = (parseFloat((e.currentTarget as HTMLInputElement).value) * Math.PI) / 180;
           }}
         />
       </div>
@@ -92,11 +87,10 @@ const StudioEnvironmentCard = observer(() => {
           min="20"
           max="90"
           step="1"
-          value={cameraFov}
-          onChange={e => {
-            if (cameraPlugin) {
-              cameraPlugin.fov = parseInt(e.target.value, 10);
-            }
+          value={() => getViewerPlugins().cameraPlugin?.fov ?? 45}
+          onInput={(e) => {
+            const { cameraPlugin } = getViewerPlugins();
+            if (cameraPlugin) cameraPlugin.fov = parseInt((e.currentTarget as HTMLInputElement).value, 10);
           }}
         />
       </div>
@@ -106,11 +100,10 @@ const StudioEnvironmentCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={autoRotate}
-            onChange={e => {
-              if (orbitControlsPlugin) {
-                orbitControlsPlugin.autoRotate = e.target.checked;
-              }
+            checked={() => getViewerPlugins().orbitControlsPlugin?.autoRotate ?? false}
+            onChange={(e) => {
+              const { orbitControlsPlugin } = getViewerPlugins();
+              if (orbitControlsPlugin) orbitControlsPlugin.autoRotate = (e.currentTarget as HTMLInputElement).checked;
             }}
           />
           <span className="toggle-slider"></span>
@@ -122,11 +115,10 @@ const StudioEnvironmentCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={showGrid}
-            onChange={e => {
-              if (gridHelperPlugin) {
-                gridHelperPlugin.enabled = e.target.checked;
-              }
+            checked={() => getViewerPlugins().gridHelperPlugin?.enabled ?? false}
+            onChange={(e) => {
+              const { gridHelperPlugin } = getViewerPlugins();
+              if (gridHelperPlugin) gridHelperPlugin.enabled = (e.currentTarget as HTMLInputElement).checked;
             }}
           />
           <span className="toggle-slider"></span>
@@ -134,11 +126,9 @@ const StudioEnvironmentCard = observer(() => {
       </div>
     </div>
   );
-});
+}
 
-const AdvancedShadersCard = observer(() => {
-  const { progressiveShadowPlugin, floorPlugin, ssgiPlugin } = useViewerPlugins();
-
+function AdvancedShadersCard() {
   return (
     <div className="control-card">
       <div className="control-card-title">
@@ -153,75 +143,80 @@ const AdvancedShadersCard = observer(() => {
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={progressiveShadowPlugin?.enabled ?? true}
-            onChange={e => {
-              if (progressiveShadowPlugin) {
-                progressiveShadowPlugin.enabled = e.target.checked;
-              }
+            checked={() => getViewerPlugins().progressiveShadowPlugin?.enabled ?? true}
+            onChange={(e) => {
+              const { progressiveShadowPlugin } = getViewerPlugins();
+              if (progressiveShadowPlugin) progressiveShadowPlugin.enabled = (e.currentTarget as HTMLInputElement).checked;
             }}
           />
           <span className="toggle-slider"></span>
         </label>
       </div>
 
-      {progressiveShadowPlugin?.enabled && (
-        <div className="control-group">
-          <label>Shadow Strength ({progressiveShadowPlugin.opacity.toFixed(2)})</label>
-          <input
-            type="range"
-            min="0.0"
-            max="1.0"
-            step="0.05"
-            value={progressiveShadowPlugin.opacity}
-            onChange={e => {
-              progressiveShadowPlugin.opacity = parseFloat(e.target.value);
-            }}
-          />
-        </div>
-      )}
+      {() => {
+        const progressiveShadowPlugin = getViewerPlugins().progressiveShadowPlugin;
+        if (!progressiveShadowPlugin?.enabled) return null;
+        return (
+          <div className="control-group">
+            <label>{() => `Shadow Strength (${progressiveShadowPlugin.opacity.toFixed(2)})`}</label>
+            <input
+              type="range"
+              min="0.0"
+              max="1.0"
+              step="0.05"
+              value={() => progressiveShadowPlugin.opacity}
+              onInput={(e) => {
+                progressiveShadowPlugin.opacity = parseFloat((e.currentTarget as HTMLInputElement).value);
+              }}
+            />
+          </div>
+        );
+      }}
 
       <div className="toggle-switch-container">
         <span className="toggle-switch-label">Floor Reflection</span>
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={floorPlugin?.enabled ?? true}
-            onChange={e => {
-              if (floorPlugin) {
-                floorPlugin.enabled = e.target.checked;
-              }
+            checked={() => getViewerPlugins().floorPlugin?.enabled ?? true}
+            onChange={(e) => {
+              const { floorPlugin } = getViewerPlugins();
+              if (floorPlugin) floorPlugin.enabled = (e.currentTarget as HTMLInputElement).checked;
             }}
           />
           <span className="toggle-slider"></span>
         </label>
       </div>
 
-      {floorPlugin?.enabled && (
-        <div className="control-group">
-          <label>Reflection Strength ({floorPlugin.reflectionOpacity.toFixed(2)})</label>
-          <input
-            type="range"
-            min="0.0"
-            max="1.0"
-            step="0.05"
-            value={floorPlugin.reflectionOpacity}
-            onChange={e => {
-              floorPlugin.reflectionOpacity = parseFloat(e.target.value);
-            }}
-          />
-        </div>
-      )}
+      {() => {
+        const floorPlugin = getViewerPlugins().floorPlugin;
+        if (!floorPlugin?.enabled) return null;
+        return (
+          <div className="control-group">
+            <label>{() => `Reflection Strength (${floorPlugin.reflectionOpacity.toFixed(2)})`}</label>
+            <input
+              type="range"
+              min="0.0"
+              max="1.0"
+              step="0.05"
+              value={() => floorPlugin.reflectionOpacity}
+              onInput={(e) => {
+                floorPlugin.reflectionOpacity = parseFloat((e.currentTarget as HTMLInputElement).value);
+              }}
+            />
+          </div>
+        );
+      }}
 
       <div className="toggle-switch-container">
         <span className="toggle-switch-label">Global Illumination (SSGI)</span>
         <label className="toggle-switch">
           <input
             type="checkbox"
-            checked={ssgiPlugin?.enabled ?? false}
-            onChange={e => {
-              if (ssgiPlugin) {
-                ssgiPlugin.enabled = e.target.checked;
-              }
+            checked={() => getViewerPlugins().ssgiPlugin?.enabled ?? false}
+            onChange={(e) => {
+              const { ssgiPlugin } = getViewerPlugins();
+              if (ssgiPlugin) ssgiPlugin.enabled = (e.currentTarget as HTMLInputElement).checked;
             }}
           />
           <span className="toggle-slider"></span>
@@ -229,18 +224,14 @@ const AdvancedShadersCard = observer(() => {
       </div>
     </div>
   );
-});
+}
 
-const CameraViewportsCard = observer(() => {
-  const { orbitControlsPlugin } = useViewerPlugins();
-
+function CameraViewportsCard() {
   const snapCamera = (view: 'reset' | 'X' | '-X' | 'Y' | '-Y' | 'Z' | '-Z') => {
+    const { orbitControlsPlugin } = getViewerPlugins();
     if (!orbitControlsPlugin) return;
-    if (view === 'reset') {
-      orbitControlsPlugin.resetView();
-    } else {
-      orbitControlsPlugin.setView(view);
-    }
+    if (view === 'reset') orbitControlsPlugin.resetView();
+    else orbitControlsPlugin.setView(view);
   };
 
   return (
@@ -260,9 +251,9 @@ const CameraViewportsCard = observer(() => {
       </div>
     </div>
   );
-});
+}
 
-export const RenderTab = observer(() => {
+export function RenderTab() {
   return (
     <>
       <StudioEnvironmentCard />
@@ -270,4 +261,4 @@ export const RenderTab = observer(() => {
       <CameraViewportsCard />
     </>
   );
-});
+}

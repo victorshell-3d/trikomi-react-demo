@@ -79,7 +79,7 @@ button {
    3. ATMOSPHERIC OBSIDIAN 3D VIEWPORT STAGE
    ========================================================================= */
 .studio-stage {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
@@ -986,7 +986,7 @@ body.ui-hidden .reg-tick {
    12. MINIMAL TOP-CENTER TOAST NOTIFICATION
    ========================================================================= */
 .toast {
-  position: fixed;
+  position: absolute;
   top: 76px;
   left: 50%;
   z-index: 40;

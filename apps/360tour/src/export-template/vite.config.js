@@ -1,14 +1,16 @@
 /* eslint-disable */
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
 export default defineConfig({
   base: '/',
   root: resolve(__dirname),
-  plugins: [react()],
   resolve: {
     dedupe: ['three', 'mobx'],
+  },
+  esbuild: {
+    jsx: 'automatic',
+    jsxImportSource: '@trikomi/core/ui',
   },
   build: {
     outDir: resolve(__dirname, '../../../../public/export-dist'),

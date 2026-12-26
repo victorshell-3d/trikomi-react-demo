@@ -1,5 +1,4 @@
 import { makeAutoObservable } from 'mobx';
-import { createContext, useContext } from 'react';
 import { GARMENT_CATALOG, type WearDefinition } from '../catalog/garmentCatalog';
 import {
   ENV_MAP_OPTIONS,
@@ -378,12 +377,3 @@ export class ConfiguratorStore {
 }
 
 export const configStore = new ConfiguratorStore();
-export const ConfigStoreContext = createContext<ConfiguratorStore>(configStore);
-
-export const useConfigStore = () => {
-  const store = useContext(ConfigStoreContext);
-  if (!store) {
-    throw new Error('useConfigStore must be used within a ConfigStoreContext.Provider');
-  }
-  return store;
-};

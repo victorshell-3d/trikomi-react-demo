@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopify / WooCommerce Widget Demo — &lt;trikomi-tour&gt;</title>
+    <script>
+      window.trikomi_config = {
+        apiKey: 'vk_live_5ebtdzpw7zradamp',
+        fallbackJwt: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJraWQiOiJ2a19saXZlXzVlYnRkenB3N3pyYWRhbXAiLCJkIjpbInZpY3RvcnNoZWxsLmNvbSIsImxvY2FsaG9zdCIsIjEyNy4wLjAuMSJdLCJwbHVnaW5zIjpbIjNEIFZpZXdlciIsIkpld2VscnkgQ29uZmlndXJhdG9yIiwiU3BvcnRzd2VhciBDb25maWd1cmF0b3IiLCJCb3ggUGFja2FnaW5nIENvbmZpZ3VyYXRvciIsIkZhY2UgTW90aW9uIENhcHR1cmUiLCJFeWV3ZWFyIFZpcnR1YWwgVHJ5LU9uIiwiMzYwXHUwMGIwIFZpcnR1YWwgVG91ciIsIlZpcnR1YWwgM0QgRXhoaWJpdGlvbiJdLCJmZWF0dXJlcyI6WyJWU1QwMDIiLCJWU1QwMDMiLCJWU1QwMDUiLCJWU1QwMDYiLCJWU1QwMDgiLCJWU1QxMDMiLCJWU1QxMDciLCJWU1Q0MDYiLCJWU1Q5MDEiLCJWU1QwMDEiLCJWU1QwMDQiLCJWU1QyMDEiLCJWU1QxMDQiLCJWU1QxMDYiLCJWU1QyMDIiLCJWU1QyMDMiLCJWU1QyMDQiLCJWU1QzMDEiLCJWU1QzMDIiLCJWU1QzMDMiLCJWU1QzMDQiLCJWU1QzMDUiLCJWU1QzMDYiLCJWU1Q0MDEiLCJWU1Q0MDIiLCJWU1Q0MDMiLCJWU1Q0MDQiLCJWU1Q0MDUiLCJWU1Q1MDEiLCJWU1Q1MDIiLCJWU1Q1MDMiLCJWU1Q1MDgiLCJWU1Q1MTIiLCJWU1QyMDUiLCJWU1QyMDYiXSwiZSI6MjEwNjcwMjk3ODAwMCwidSI6MSwiYiI6ZmFsc2V9.-7QG9Lmb-P7Y3kZdYD35DYUXKXb9qwxZumujbkfIhbLeUBPfp35-XLLz2y5pe_McUtkiVqlmKa46X78OBvHRPA'
+      };
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; }
+      header { background: #fff; border-bottom: 1px solid #e5e5e7; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+      .brand { font-weight: 700; letter-spacing: 0.08em; font-size: 14px; }
+      .badge { font-size: 12px; background: #eef2ff; color: #4338ca; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+      .layout { max-width: 1320px; margin: 24px auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+      .viewer-card { background: #0d1117; border-radius: 14px; overflow: hidden; height: 640px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); }
+      .product-card { background: #fff; border: 1px solid #e5e5e7; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+      h1 { margin: 0; font-size: 20px; }
+      .price { font-size: 18px; font-weight: 600; color: #111; }
+      .desc { margin: 0; font-size: 13px; color: #555; line-height: 1.5; }
+      button.add-cart { width: 100%; padding: 12px 16px; border: none; border-radius: 10px; background: #111827; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+      button.add-cart:hover { background: #1f2937; }
+      pre { margin: 0; padding: 12px; border-radius: 8px; background: #0f172a; color: #a5f3fc; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+      .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; font-weight: 600; }
+      #cart-toast { font-size: 12px; color: #065f46; background: #d1fae5; padding: 8px 10px; border-radius: 8px; display: none; }
+      @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .viewer-card { height: 480px; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">SAMPLE STOREFRONT</div>
+      <div class="badge">Shadow DOM &bull; Zero React &bull; &lt;trikomi-tour&gt;</div>
+    </header>
+
+    <main class="layout">
+      <div class="viewer-card">
+        <trikomi-tour id="tk-tour"></trikomi-tour>
+      </div>
+
+      <aside class="product-card">
+        <div>
+          <h1>360° Interactive Showroom Tour</h1>
+          <div class="price">Virtual Tour Embed</div>
+        </div>
+        <p class="desc">
+          Simulates embedding the zero-React 360° virtual tour inside a merchant's Shopify Liquid or WooCommerce product page via Shadow DOM.
+        </p>
+
+        <form id="storefront-cart-form">
+          <input type="hidden" id="tk-config-json" name="properties[Trikomi Config]" value="{}" />
+          <button type="submit" class="add-cart">Book Viewing (Demo)</button>
+        </form>
+
+        <div id="cart-toast"></div>
+
+        <div>
+          <div class="label">Live Hidden Input Value (<code>trikomi:change</code>)</div>
+          <pre id="config-preview">Waiting for widget...</pre>
+        </div>
+
+        <div>
+          <div class="label">Merchant Embed Snippet</div>
+          <pre>&lt;trikomi-tour id="tk-tour"&gt;&lt;/trikomi-tour&gt;
+&lt;input type="hidden" id="tk-config-json"
+  name="properties[Trikomi Config]" /&gt;</pre>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/widget.tsx"></script>
+    <script>
+      const tour = document.getElementById('tk-tour');
+      const hiddenInput = document.getElementById('tk-config-json');
+      const preview = document.getElementById('config-preview');
+      const form = document.getElementById('storefront-cart-form');
+      const toast = document.getElementById('cart-toast');
+
+      tour.addEventListener('trikomi:change', (event) => {
+        const json = JSON.stringify(event.detail, null, 2);
+        hiddenInput.value = json;
+        preview.textContent = json;
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        toast.style.display = 'block';
+        toast.textContent = 'Submitted with properties[Trikomi Config]: ' + hiddenInput.value.replace(/\s+/g, ' ');
+      });
+    </script>
+  </body>
+</html>

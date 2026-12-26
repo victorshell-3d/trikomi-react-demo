@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three/webgpu';
-import { observer } from 'mobx-react-lite';
-import { EnvironmentPlugin, useViewerStore } from '@trikomi/core';
+import { createState, For, onMount, Show } from '@trikomi/core/ui';
+import { EnvironmentPlugin } from '@trikomi/core';
+import { viewerStore } from '../store';
 
 export interface EnvMapOption {
   id: string;
@@ -19,125 +19,123 @@ export const ENV_MAP_OPTIONS: EnvMapOption[] = [
   { id: 'loft', label: 'Modern Loft', url: `${import.meta.env.BASE_URL}environments/b3563c52-0260-4e85-a5bc-615b2bfa0974.webp` },
 ];
 
-export const EnvMapMenu: React.FC = observer(() => {
-  const viewerStore = useViewerStore();
-  const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string>(ENV_MAP_OPTIONS[0].id);
-  const [loadingId, setLoadingId] = useState<string | null>(null);
-  const cacheRef = useRef<Map<string, THREE.Texture>>(new Map());
-  const rootRef = useRef<HTMLDivElement>(null);
+export const EnvMapMenu = () => {
+  const state = createState({
+    open: false,
+    activeId: ENV_MAP_OPTIONS[0].id,
+    loadingId: null as string | null,
+    get activeLabel() {
+      return ENV_MAP_OPTIONS.find((e) => e.id === state.activeId)?.label ?? 'Classic Studio';
+    },
+  });
 
-  useEffect(() => {
+  const cache = new Map<string, THREE.Texture>();
+  let rootEl: HTMLDivElement | null = null;
+
+  onMount(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
+      if (rootEl && e.target instanceof Node && !rootEl.contains(e.target)) {
+        state.open = false;
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') state.open = false;
     };
     document.addEventListener('mousedown', onDocClick);
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('mousedown', onDocClick);
       document.removeEventListener('keydown', onKeyDown);
-    };
-  }, []);
-
-  useEffect(() => {
-    const cache = cacheRef.current;
-    return () => {
       cache.forEach((tex) => tex.dispose());
       cache.clear();
     };
-  }, []);
+  });
 
   const handleSelect = (opt: EnvMapOption) => {
     const viewer = viewerStore.viewer;
     const envPlugin = viewer?.getPlugin(EnvironmentPlugin);
     if (!viewer || !envPlugin) return;
 
-    const cached = cacheRef.current.get(opt.id);
+    const cached = cache.get(opt.id);
     if (cached) {
-      setActiveId(opt.id);
+      state.activeId = opt.id;
       envPlugin.changeMap(cached, envPlugin.showEnvironment, envPlugin.useEnvAsBackground);
-      setOpen(false);
+      state.open = false;
       return;
     }
 
-    setLoadingId(opt.id);
+    state.loadingId = opt.id;
     const loader = new THREE.TextureLoader();
     loader.load(
       opt.url,
       (tex) => {
         tex.mapping = THREE.EquirectangularReflectionMapping;
         tex.colorSpace = THREE.SRGBColorSpace;
-        cacheRef.current.set(opt.id, tex);
+        cache.set(opt.id, tex);
         if (viewer.renderer.initialized) {
           viewer.renderer.initTexture(tex);
         }
-        setActiveId(opt.id);
-        setLoadingId(null);
+        state.activeId = opt.id;
+        state.loadingId = null;
         envPlugin.changeMap(tex, envPlugin.showEnvironment, envPlugin.useEnvAsBackground);
-        setOpen(false);
+        state.open = false;
       },
       undefined,
       (err) => {
         console.error(`Failed to load environment map ${opt.url}:`, err);
-        setLoadingId(null);
-      },
+        state.loadingId = null;
+      }
     );
   };
 
-  const activeLabel = ENV_MAP_OPTIONS.find((e) => e.id === activeId)?.label ?? 'Classic Studio';
-
   return (
-    <div className="env-menu" ref={rootRef}>
+    <div class="env-menu" ref={(el) => { rootEl = el; }}>
       <button
         type="button"
-        className={`env-menu-trigger${open ? ' open' : ''}`}
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
+        class={() => `env-menu-trigger${state.open ? ' open' : ''}`}
+        onClick={() => { state.open = !state.open; }}
+        aria-expanded={() => String(state.open)}
         aria-haspopup="menu"
         aria-label="Switch Environment Map"
         title="Switch Environment Map"
       >
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
           <path d="M2 12h20" />
         </svg>
-        <span className="env-menu-trigger-label">{activeLabel}</span>
-        <svg className="env-menu-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <span class="env-menu-trigger-label">{() => state.activeLabel}</span>
+        <svg class="env-menu-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
 
-      {open && (
-        <div className="env-menu-popover" role="menu" aria-label="Environment Maps">
-          <div className="env-menu-header">Environment Maps</div>
-          {ENV_MAP_OPTIONS.map((opt) => {
-            const isActive = opt.id === activeId;
-            const isLoading = opt.id === loadingId;
-            return (
+      <Show when={() => state.open}>
+        <div class="env-menu-popover" role="menu" aria-label="Environment Maps">
+          <div class="env-menu-header">Environment Maps</div>
+          <For each={() => ENV_MAP_OPTIONS} key={(opt) => opt.id}>
+            {(opt) => (
               <button
-                key={opt.id}
                 type="button"
                 role="menuitemradio"
-                aria-checked={isActive}
-                className={`env-menu-item${isActive ? ' active' : ''}`}
+                aria-checked={() => String(opt.id === state.activeId)}
+                class={() => `env-menu-item${opt.id === state.activeId ? ' active' : ''}`}
                 onClick={() => handleSelect(opt)}
               >
-                <img src={opt.url} alt="" className="env-menu-thumb" loading="lazy" />
-                <span className="env-menu-item-label">{isLoading ? 'Loading...' : opt.label}</span>
-                {isActive && <span className="env-menu-dot" aria-hidden="true" />}
+                <img src={opt.url} alt="" class="env-menu-thumb" loading="lazy" />
+                <span class="env-menu-item-label">
+                  {() => (opt.id === state.loadingId ? 'Loading...' : opt.label)}
+                </span>
+                <Show when={() => opt.id === state.activeId}>
+                  <span class="env-menu-dot" aria-hidden="true" />
+                </Show>
               </button>
-            );
-          })}
+            )}
+          </For>
         </div>
-      )}
+      </Show>
     </div>
   );
-});
+};
 
 export default EnvMapMenu;
