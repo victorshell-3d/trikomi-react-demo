@@ -43,9 +43,14 @@ export interface OverlaySnapshot {
   outlineGap?: number;
 }
 
+const DEFAULT_PATTERN_ID = GARMENT_CATALOG[0].patterns[0].id;
+
 interface PersistedSnapshot {
   selectedWearId: WearDefinition['id'];
-  selectedPatternId: string;
+  selectedPatternId?: string;
+  selectedPatternByCategory: Record<GarmentCategory, string>;
+  customPatternSvgByCategory?: Partial<Record<GarmentCategory, string>>;
+  colorsByCategory?: Partial<Record<GarmentCategory, string[]>>;
   garmentCategory: GarmentCategory;
   topConfig: TopConfig;
   bottomStyle: BottomStyle;
@@ -61,10 +66,15 @@ interface PersistedSnapshot {
 /** Pure UI state for the sportswear configurator wrapper. Engine state lives in SportswearPlugin. */
 export class ConfiguratorStore {
   public selectedWearId: WearDefinition['id'] = GARMENT_CATALOG[0].id;
-  public selectedPatternId: string = GARMENT_CATALOG[0].patterns[0].id;
+  public selectedPatternByCategory: Record<GarmentCategory, string> = {
+    top: DEFAULT_PATTERN_ID,
+    bottom: DEFAULT_PATTERN_ID,
+  };
+  public customPatternSvgByCategory: Partial<Record<GarmentCategory, string>> = {};
+  public colorsByCategory: Partial<Record<GarmentCategory, string[]>> = {};
   public activePlacementId: string = '';
 
-  // Smart toggleable garment builder state backed by master6.t3d & bottomWearMaster.t3d
+  // Smart toggleable garment builder state backed by sportswearMaster.t3d
   public garmentCategory: GarmentCategory = 'top';
   public topConfig: TopConfig = {
     cut: 'setin',
@@ -132,7 +142,12 @@ export class ConfiguratorStore {
   private captureSnapshot(): PersistedSnapshot {
     return {
       selectedWearId: this.selectedWearId,
-      selectedPatternId: this.selectedPatternId,
+      selectedPatternByCategory: { ...this.selectedPatternByCategory },
+      customPatternSvgByCategory: { ...this.customPatternSvgByCategory },
+      colorsByCategory: {
+        ...(this.colorsByCategory.top ? { top: [...this.colorsByCategory.top] } : {}),
+        ...(this.colorsByCategory.bottom ? { bottom: [...this.colorsByCategory.bottom] } : {}),
+      },
       garmentCategory: this.garmentCategory,
       topConfig: { ...this.topConfig },
       bottomStyle: this.bottomStyle,
@@ -150,7 +165,14 @@ export class ConfiguratorStore {
     this.isRestoring = true;
     try {
       this.selectedWearId = snap.selectedWearId;
-      this.selectedPatternId = snap.selectedPatternId;
+      this.selectedPatternByCategory = { ...snap.selectedPatternByCategory };
+      this.customPatternSvgByCategory = snap.customPatternSvgByCategory
+        ? { ...snap.customPatternSvgByCategory }
+        : {};
+      this.colorsByCategory = {
+        ...(snap.colorsByCategory?.top ? { top: [...snap.colorsByCategory.top] } : {}),
+        ...(snap.colorsByCategory?.bottom ? { bottom: [...snap.colorsByCategory.bottom] } : {}),
+      };
       this.garmentCategory = snap.garmentCategory;
       this.topConfig = { ...snap.topConfig };
       this.bottomStyle = snap.bottomStyle;
@@ -193,7 +215,26 @@ export class ConfiguratorStore {
       if (!raw) return;
       const parsed = JSON.parse(raw) as Partial<PersistedSnapshot>;
       if (parsed.selectedWearId) this.selectedWearId = parsed.selectedWearId;
-      if (parsed.selectedPatternId) this.selectedPatternId = parsed.selectedPatternId;
+      if (parsed.selectedPatternByCategory) {
+        this.selectedPatternByCategory = {
+          top: parsed.selectedPatternByCategory.top || DEFAULT_PATTERN_ID,
+          bottom: parsed.selectedPatternByCategory.bottom || DEFAULT_PATTERN_ID,
+        };
+      } else if (parsed.selectedPatternId) {
+        this.selectedPatternByCategory = {
+          top: parsed.selectedPatternId,
+          bottom: parsed.selectedPatternId,
+        };
+      }
+      if (parsed.customPatternSvgByCategory) {
+        this.customPatternSvgByCategory = { ...parsed.customPatternSvgByCategory };
+      }
+      if (parsed.colorsByCategory) {
+        this.colorsByCategory = {
+          ...(Array.isArray(parsed.colorsByCategory.top) ? { top: [...parsed.colorsByCategory.top] } : {}),
+          ...(Array.isArray(parsed.colorsByCategory.bottom) ? { bottom: [...parsed.colorsByCategory.bottom] } : {}),
+        };
+      }
       if (parsed.garmentCategory === 'top' || parsed.garmentCategory === 'bottom') {
         this.garmentCategory = parsed.garmentCategory;
       }
@@ -222,6 +263,10 @@ export class ConfiguratorStore {
     if (!next) return;
     this.past.push(this.captureSnapshot());
     this.applySnapshot(next);
+  }
+
+  get selectedPatternId(): string {
+    return this.selectedPatternByCategory[this.garmentCategory];
   }
 
   get activePresetId(): string {
@@ -320,15 +365,30 @@ export class ConfiguratorStore {
   setSelectedWear(wearId: WearDefinition['id'], patternId: string) {
     this.recordChange();
     this.selectedWearId = wearId;
-    this.selectedPatternId = patternId;
+    this.selectedPatternByCategory[this.garmentCategory] = patternId;
     this.persist();
   }
 
-  setSelectedPattern(patternId: string) {
-    if (this.selectedPatternId === patternId) return;
+  setSelectedPattern(patternId: string, category: GarmentCategory = this.garmentCategory) {
+    if (this.selectedPatternByCategory[category] === patternId) return;
     this.recordChange();
-    this.selectedPatternId = patternId;
+    this.selectedPatternByCategory[category] = patternId;
     this.persist();
+  }
+
+  setCustomPatternSvg(svgUrl: string, category: GarmentCategory = this.garmentCategory) {
+    this.customPatternSvgByCategory[category] = svgUrl;
+    this.persist();
+  }
+
+  setCategoryColors(colors: string[], category: GarmentCategory = this.garmentCategory) {
+    this.colorsByCategory[category] = [...colors];
+    this.persist();
+  }
+
+  getCategoryColors(category: GarmentCategory = this.garmentCategory): string[] | undefined {
+    const colors = this.colorsByCategory[category];
+    return colors ? [...colors] : undefined;
   }
 
   addRosterPlayer(name: string, number: string, size: GarmentSize): RosterEntry {

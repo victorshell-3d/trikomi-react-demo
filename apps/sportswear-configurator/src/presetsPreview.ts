@@ -1305,20 +1305,27 @@ async function loadAssets(encryptionKey: string) {
     zonesManifest = zonesRes.ok ? ((await zonesRes.json()) as UVZonesManifest) : null;
     aoManifest = aoRes.ok ? ((await aoRes.json()) as AoManifest) : null;
 
-    const [topRes, bottomRes] = await Promise.all([
-      fetch(`${MODELS_URL}/master6.t3d`),
-      fetch(`${MODELS_URL}/bottomWearMaster.t3d`),
-    ]);
-    if (!topRes.ok) throw new Error(`master6.t3d HTTP ${topRes.status}`);
-    if (!bottomRes.ok) throw new Error(`bottomWearMaster.t3d HTTP ${bottomRes.status}`);
+    const masterRes = await fetch(`${MODELS_URL}/sportswearMaster.t3d`);
+    if (!masterRes.ok) throw new Error(`sportswearMaster.t3d HTTP ${masterRes.status}`);
+    const masterBuf = await masterRes.arrayBuffer();
 
-    const [topBuf, bottomBuf] = await Promise.all([topRes.arrayBuffer(), bottomRes.arrayBuffer()]);
-
-    setStatus('Decrypting master6.t3d & bottomWearMaster.t3d...');
-    const [newTop, newBottom] = await Promise.all([
-      T3DLoader.parse(topBuf, { encryptionKey: trimmed, wipeCpuBuffers: false }),
-      T3DLoader.parse(bottomBuf, { encryptionKey: trimmed, wipeCpuBuffers: false }),
-    ]);
+    setStatus('Decrypting sportswearMaster.t3d...');
+    const mergedGroup = await T3DLoader.parse(masterBuf, { encryptionKey: trimmed, wipeCpuBuffers: false });
+    const newTop = new THREE.Group();
+    newTop.name = 'T3D_TopGroup';
+    const newBottom = new THREE.Group();
+    newBottom.name = 'T3D_BottomGroup';
+    const bottomNameSet = new Set(manifest.bottomPresets.flatMap((p) => p.meshNames));
+    for (const child of [...mergedGroup.children]) {
+      const primIdx = child.name.lastIndexOf('_prim');
+      const stripped = primIdx > 0 ? child.name.slice(0, primIdx) : child.name;
+      const isBottom = bottomNameSet.has(child.name) || bottomNameSet.has(stripped);
+      if (isBottom) {
+        newBottom.add(child);
+      } else {
+        newTop.add(child);
+      }
+    }
 
     clearModels();
     const MODEL_SCALE = 0.01;

@@ -67,9 +67,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798364920551.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798389563417.tgz"
   },
   "resolutions": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798364920551.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798389563417.tgz"
   }
 }

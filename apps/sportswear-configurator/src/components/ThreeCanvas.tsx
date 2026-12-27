@@ -18,39 +18,65 @@ import { useViewerPlugins } from '../hooks/useViewerPlugins';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 const MODELS_URL = `${BASE_URL}models`;
-const OVERLAYS_STORAGE_KEY = 'trikomi_sportswear_overlays_v1';
+const OVERLAYS_STORAGE_KEY = 'trikomi_sportswear_overlays_v2';
+const LEGACY_OVERLAYS_STORAGE_KEY = 'trikomi_sportswear_overlays_v1';
 const lover = 'moni9391!';
 
-interface SavedOverlayState {
-  logos: Array<{
-    id: string;
-    src: string;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    rotation: number;
-    isText?: boolean;
-    role?: 'playerName' | 'playerNumber' | 'custom';
-    text?: string;
-    fontFamily?: string;
-    textColor?: string;
-    strokeColor?: string;
-    strokeWidth?: number;
-    outlineOffset?: number;
-    outlineGap?: number;
-  }>;
+interface OverlayItemState {
+  id: string;
+  src: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  isText?: boolean;
+  role?: 'playerName' | 'playerNumber' | 'custom';
+  text?: string;
+  fontFamily?: string;
+  textColor?: string;
+  strokeColor?: string;
+  strokeWidth?: number;
+  outlineOffset?: number;
+  outlineGap?: number;
 }
 
-function loadSavedOverlays(): SavedOverlayState | null {
+interface SavedOverlayState {
+  top: OverlayItemState[];
+  bottom: OverlayItemState[];
+}
+
+function loadSavedOverlays(): SavedOverlayState {
   try {
     const raw = window.localStorage.getItem(OVERLAYS_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SavedOverlayState>;
-    if (!Array.isArray(parsed.logos)) return null;
-    return { logos: parsed.logos };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SavedOverlayState>;
+      return {
+        top: Array.isArray(parsed.top) ? parsed.top : [],
+        bottom: Array.isArray(parsed.bottom) ? parsed.bottom : [],
+      };
+    }
+    const legacyRaw = window.localStorage.getItem(LEGACY_OVERLAYS_STORAGE_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as { logos?: OverlayItemState[] };
+      if (Array.isArray(legacy.logos)) {
+        return { top: legacy.logos, bottom: [] };
+      }
+    }
   } catch {
-    return null;
+    // Ignore corrupted storage
+  }
+  return { top: [], bottom: [] };
+}
+
+function hasAnySavedOverlaysKey(): boolean {
+  try {
+    return (
+      window.localStorage.getItem(OVERLAYS_STORAGE_KEY) !== null ||
+      window.localStorage.getItem(LEGACY_OVERLAYS_STORAGE_KEY) !== null
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -63,6 +89,8 @@ export const ThreeCanvas: React.FC = observer(() => {
   const envTexCacheRef = useRef<Map<string, THREE.Texture>>(new Map());
   const envLoadedOnceRef = useRef<boolean>(false);
   const manifestsRef = useRef<{ manifest: PresetManifest; aoManifest: AoManifest | null } | null>(null);
+  const overlaysBySideRef = useRef<SavedOverlayState>({ top: [], bottom: [] });
+  const isSwitchingSideRef = useRef<boolean>(false);
 
   const [unlocked, setUnlocked] = useState<boolean>(false);
   const [unlockError, setUnlockError] = useState<string>('');
@@ -85,14 +113,20 @@ export const ThreeCanvas: React.FC = observer(() => {
       const aoManifest = aoRes.ok ? ((await aoRes.json()) as AoManifest) : null;
       manifestsRef.current = { manifest, aoManifest };
 
-      const initialSvg = getPatternSvgForCategory(
-        configStore.selectedPatternId,
-        configStore.garmentCategory
-      );
+      const initialSide = configStore.garmentCategory;
+      const initialPatternId = configStore.selectedPatternByCategory[initialSide];
+      const initialSvg =
+        initialPatternId === 'custom' && configStore.customPatternSvgByCategory[initialSide]
+          ? configStore.customPatternSvgByCategory[initialSide]!
+          : getPatternSvgForCategory(initialPatternId, initialSide);
+
+      const topMeshNames = Array.from(new Set(manifest.topPresets.flatMap((p) => p.meshNames)));
+      const bottomMeshNames = Array.from(new Set(manifest.bottomPresets.flatMap((p) => p.meshNames)));
 
       await plugin.loadT3DPresets({
-        topUrl: `${MODELS_URL}/master6.t3d`,
-        bottomUrl: `${MODELS_URL}/bottomWearMaster.t3d`,
+        modelUrl: `${MODELS_URL}/sportswearMaster.t3d`,
+        topMeshNames,
+        bottomMeshNames,
         encryptionKey: trimmed,
         fabricsBaseUrl: `${MODELS_URL}/fabrics`,
         trimsBaseUrl: `${MODELS_URL}/trims`,
@@ -100,15 +134,33 @@ export const ThreeCanvas: React.FC = observer(() => {
         svg: initialSvg,
       });
 
-      // Restore saved logos & texts (or seed default back number "09" for top wear on first visit)
+      // Restore independent saved colors for initial side if present
+      const initialColors = configStore.getCategoryColors(initialSide);
+      if (initialColors && initialColors.length > 0) {
+        plugin.parts.forEach((p, idx) => {
+          if (initialColors[idx]) plugin.setPartColor(p.id, initialColors[idx]);
+        });
+        await plugin.refreshCompositorTexture();
+      } else {
+        configStore.setCategoryColors(plugin.parts.map((p) => p.color), initialSide);
+      }
+
+      // Restore independent per-side overlays (seed default back number "09" for top only on first visit)
+      const hasSaved = hasAnySavedOverlaysKey();
       const saved = loadSavedOverlays();
-      if (saved) {
-        plugin.logos.splice(0, plugin.logos.length, ...saved.logos);
-      } else if (
-        configStore.garmentCategory === 'top' &&
+      overlaysBySideRef.current = {
+        top: saved.top.map((l) => ({ ...l })),
+        bottom: saved.bottom.map((l) => ({ ...l })),
+      };
+      const activeOverlays = overlaysBySideRef.current[initialSide];
+      plugin.logos.splice(0, plugin.logos.length, ...activeOverlays.map((l) => ({ ...l })));
+      if (
+        !hasSaved &&
+        initialSide === 'top' &&
         !plugin.logos.some((l) => l.isText && l.role === 'playerNumber')
       ) {
         plugin.applyRosterPlayer('', '09');
+        overlaysBySideRef.current.top = plugin.logos.map((l) => ({ ...l }));
       }
 
       setUnlocked(true);
@@ -149,6 +201,8 @@ export const ThreeCanvas: React.FC = observer(() => {
     viewer.addPlugin(new OrbitControlsPlugin());
     viewer.addPlugin(new ExportPlugin());
 
+    viewer.getPlugin(OrbitControlsPlugin).controls.maxDistance = 80;
+
     const sportswear = new SportswearPlugin({
       textureBasePath: `${BASE_URL}textures/`,
       materialName: 'main',
@@ -158,6 +212,8 @@ export const ThreeCanvas: React.FC = observer(() => {
     viewer.camera.position.set(0, 1, 3);
     viewer.directionalLight.position.set(2, 5, 3);
     viewer.directionalLight.intensity = 1.1;
+    viewer.directionalLight.castShadow = false;
+    viewer.renderer.shadowMap.enabled = false;
 
     viewerStore.viewer = viewer;
 
@@ -227,14 +283,46 @@ export const ThreeCanvas: React.FC = observer(() => {
     const preset = list.find((p) => p.id === presetId) ?? list[0];
     if (!preset) return;
     const aoFile = aoManifest?.[side]?.[preset.id];
+    const prevSide = prevSideRef.current;
     sportswearPlugin.setActiveT3DPreset({
       side,
       presetId: preset.id,
       meshNames: preset.meshNames,
       aoFile,
     });
-    if (prevSideRef.current !== null && prevSideRef.current !== side && selectedPatternId !== 'custom') {
-      void sportswearPlugin.setPattern(getPatternSvgForCategory(selectedPatternId, side), true);
+    if (prevSide !== null && prevSide !== side) {
+      isSwitchingSideRef.current = true;
+      // 1. Save outgoing side's live overlays & colors independently
+      overlaysBySideRef.current[prevSide] = sportswearPlugin.logos.map((l) => ({ ...l }));
+      configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), prevSide);
+
+      // 2. Restore incoming side's independent overlays
+      sportswearPlugin.selectedLogoId = null;
+      const incomingLogos = overlaysBySideRef.current[side].map((l) => ({ ...l }));
+      sportswearPlugin.logos.splice(0, sportswearPlugin.logos.length, ...incomingLogos);
+
+      // 3. Load incoming side's independent pattern & colors
+      const targetPatternId = configStore.selectedPatternByCategory[side];
+      const targetSvg =
+        targetPatternId === 'custom' && configStore.customPatternSvgByCategory[side]
+          ? configStore.customPatternSvgByCategory[side]!
+          : getPatternSvgForCategory(targetPatternId, side);
+      const targetColors = configStore.getCategoryColors(side);
+      void (async () => {
+        try {
+          await sportswearPlugin.setPattern(targetSvg, false);
+          if (targetColors && targetColors.length > 0) {
+            sportswearPlugin.parts.forEach((p, idx) => {
+              if (targetColors[idx]) sportswearPlugin.setPartColor(p.id, targetColors[idx]);
+            });
+            await sportswearPlugin.refreshCompositorTexture();
+          } else {
+            configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), side);
+          }
+        } finally {
+          isSwitchingSideRef.current = false;
+        }
+      })();
     }
     prevSideRef.current = side;
     const showLogoGuides = new URLSearchParams(window.location.search).get('logos') === 'true';
@@ -243,7 +331,7 @@ export const ThreeCanvas: React.FC = observer(() => {
         ? getLogoPlacements(configStore.garmentCategory, configStore.topConfig, configStore.bottomStyle)
         : []
     );
-  }, [unlocked, sportswearPlugin, side, presetId, selectedPatternId]);
+  }, [unlocked, sportswearPlugin, side, presetId, selectedPatternId, configStore]);
 
   // QA shortcut: when ?logos=true, Left/Right arrows cycle through all 40 presets (37 top + 3 bottom)
   useEffect(() => {
@@ -287,10 +375,10 @@ export const ThreeCanvas: React.FC = observer(() => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [unlocked, configStore]);
 
-  // Persist all logos/texts AND connect full overlay Undo/Redo bridge
+  // Persist independent per-side overlays & colors AND connect full overlay Undo/Redo bridge
   useEffect(() => {
     if (!unlocked || !sportswearPlugin) return;
-    const serializeOverlays = () =>
+    const serializeOverlays = (): OverlayItemState[] =>
       sportswearPlugin.logos.map((l) => ({
         id: l.id,
         src: l.src,
@@ -310,7 +398,16 @@ export const ThreeCanvas: React.FC = observer(() => {
         outlineGap: l.outlineGap,
       }));
 
-    let lastJson = JSON.stringify({ logos: serializeOverlays() });
+    const persistBySide = () => {
+      try {
+        window.localStorage.setItem(OVERLAYS_STORAGE_KEY, JSON.stringify(overlaysBySideRef.current));
+      } catch {
+        // Ignore storage quota overflow for very large uploaded images
+      }
+    };
+
+    let lastSide = configStore.garmentCategory;
+    let lastJson = JSON.stringify(serializeOverlays());
     let lastSnapshot = serializeOverlays();
     let restoringOverlay = false;
 
@@ -318,38 +415,50 @@ export const ThreeCanvas: React.FC = observer(() => {
       get: serializeOverlays,
       set: (items) => {
         restoringOverlay = true;
+        const activeSide = configStore.garmentCategory;
         sportswearPlugin.logos.splice(0, sportswearPlugin.logos.length, ...items.map((it) => ({ ...it })));
+        overlaysBySideRef.current[activeSide] = items.map((it) => ({ ...it }));
+        lastSide = activeSide;
         lastSnapshot = items.map((it) => ({ ...it }));
-        lastJson = JSON.stringify({ logos: lastSnapshot });
-        try {
-          window.localStorage.setItem(OVERLAYS_STORAGE_KEY, lastJson);
-        } catch {
-          // Ignore quota errors
-        }
+        lastJson = JSON.stringify(lastSnapshot);
+        persistBySide();
         restoringOverlay = false;
       },
     });
 
-    const dispose = reaction(
-      () => JSON.stringify({ logos: serializeOverlays() }),
+    const disposeOverlays = reaction(
+      () => JSON.stringify(serializeOverlays()),
       (serialized) => {
-        if (restoringOverlay) return;
-        if (serialized !== lastJson) {
+        if (restoringOverlay || isSwitchingSideRef.current) return;
+        const activeSide = configStore.garmentCategory;
+        const parsed = JSON.parse(serialized) as OverlayItemState[];
+        overlaysBySideRef.current[activeSide] = parsed.map((l) => ({ ...l }));
+        if (activeSide === lastSide && serialized !== lastJson) {
           configStore.recordExternalChange(lastSnapshot);
-          lastJson = serialized;
-          lastSnapshot = (JSON.parse(serialized) as SavedOverlayState).logos;
         }
-        try {
-          window.localStorage.setItem(OVERLAYS_STORAGE_KEY, serialized);
-        } catch {
-          // Ignore storage quota overflow for very large uploaded images
-        }
+        lastSide = activeSide;
+        lastJson = serialized;
+        lastSnapshot = parsed;
+        persistBySide();
       },
       { delay: 250 }
     );
 
+    const disposeColors = reaction(
+      () => sportswearPlugin.parts.map((p) => p.color).join(','),
+      () => {
+        if (restoringOverlay || isSwitchingSideRef.current) return;
+        configStore.setCategoryColors(
+          sportswearPlugin.parts.map((p) => p.color),
+          configStore.garmentCategory
+        );
+      },
+      { delay: 150 }
+    );
+
     return () => {
-      dispose();
+      disposeOverlays();
+      disposeColors();
       configStore.registerOverlayBridge(null);
     };
   }, [unlocked, sportswearPlugin, configStore]);

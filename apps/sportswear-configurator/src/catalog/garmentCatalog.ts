@@ -81,7 +81,7 @@ export const GARMENT_CATALOG: WearDefinition[] = [
   {
     id: 'tshirt',
     name: 'T-Shirt',
-    url: `${BASE}models/master6.t3d`,
+    url: `${BASE}models/sportswearMaster.t3d`,
     thumb: makeWearPlaceholderThumb('M20 12l4 4a8 8 0 0 0 16 0l4-4 12 6-5 12-7-3v25H20V27l-7 3-5-12 12-6z'),
     mat: 'main',
     patterns: [...ALL_PATTERNS],
@@ -89,7 +89,7 @@ export const GARMENT_CATALOG: WearDefinition[] = [
   {
     id: 'hoodie',
     name: 'Hoodie',
-    url: `${BASE}models/master6.t3d`,
+    url: `${BASE}models/sportswearMaster.t3d`,
     thumb: makeWearPlaceholderThumb('M22 14c0-5 4-8 10-8s10 3 10 8l12 6-3 26-7-2v10H20V44l-7 2-3-26 12-6z'),
     mat: 'main',
     patterns: [...ALL_PATTERNS],
@@ -97,7 +97,7 @@ export const GARMENT_CATALOG: WearDefinition[] = [
   {
     id: 'fullsleeve',
     name: 'Full-Sleeve',
-    url: `${BASE}models/master6.t3d`,
+    url: `${BASE}models/sportswearMaster.t3d`,
     thumb: makeWearPlaceholderThumb('M20 12l4 4a8 8 0 0 0 16 0l4-4 14 10-4 24-7-2 2-15-5-3v26H20V26l-5 3 2 15-7 2-4-24 14-10z'),
     mat: 'main',
     patterns: [...ALL_PATTERNS],
@@ -105,7 +105,7 @@ export const GARMENT_CATALOG: WearDefinition[] = [
   {
     id: 'polo',
     name: 'Polo',
-    url: `${BASE}models/master6.t3d`,
+    url: `${BASE}models/sportswearMaster.t3d`,
     thumb: makeWearPlaceholderThumb('M22 10h20l2 4 11 5-4 11-7-3v25H20V27l-7 3-4-11 11-5 2-4zm10 4v10'),
     mat: 'main',
     patterns: [...ALL_PATTERNS],

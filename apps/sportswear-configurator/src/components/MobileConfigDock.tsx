@@ -108,6 +108,7 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
     setCustomPattern(next);
     configStore.setSelectedPattern('custom');
     const url = svgToDataUrl(buildPatternSVG(next, 'sw-'));
+    configStore.setCustomPatternSvg(url);
     void sportswearPlugin?.setPattern(url, true);
   };
 
@@ -210,6 +211,23 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
 
   const currentWear = getWearById(configStore.selectedWearId);
   const parts = sportswearPlugin?.parts ?? [];
+
+  const hasModifiedColors = parts.some(
+    (p) => p.originalColor && p.color.toUpperCase() !== p.originalColor.toUpperCase()
+  );
+
+  const handleResetColors = () => {
+    if (!sportswearPlugin || parts.length === 0) return;
+    parts.forEach((p) => {
+      if (p.originalColor) {
+        sportswearPlugin.setPartColor(p.id, p.originalColor);
+      }
+    });
+    configStore.setCategoryColors(
+      sportswearPlugin.parts.map((p) => p.color),
+      configStore.garmentCategory
+    );
+  };
   const activePartId = sportswearPlugin?.activePartId ?? '';
   const activePart = parts.find((p) => p.id === activePartId) || parts[0];
   const logos = (sportswearPlugin?.logos ?? []).filter((l) => !l.isText);
@@ -600,6 +618,17 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                         />
                       </label>
                     )}
+
+                    <button
+                      type="button"
+                      className="quick-part-pill"
+                      onClick={handleResetColors}
+                      disabled={!hasModifiedColors}
+                      title="Reset colors to original pattern"
+                      style={{ opacity: hasModifiedColors ? 1 : 0.45 }}
+                    >
+                      ↺ Reset
+                    </button>
                   </div>
                 </>
               )}
@@ -1379,6 +1408,16 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
               </button>
             );
           })}
+          <button
+            type="button"
+            className="quick-part-pill"
+            onClick={handleResetColors}
+            disabled={!hasModifiedColors}
+            title="Reset colors to original pattern"
+            style={{ opacity: hasModifiedColors ? 1 : 0.45 }}
+          >
+            ↺ Reset
+          </button>
         </div>
       )}
 
