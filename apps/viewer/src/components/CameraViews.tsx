@@ -26,19 +26,17 @@ export const CameraViews: React.FC = observer(() => {
 
   return (
     <div style={{
-      position: 'absolute',
-      top: '20px',
-      right: '20px',
+      position: 'relative',
       display: 'grid',
       gridTemplateColumns: 'repeat(3, 1fr)',
       gap: '4px',
-      background: 'rgba(20, 20, 20, 0.8)',
-      backdropFilter: 'blur(10px)',
+      background: 'rgba(20, 20, 20, 0.85)',
+      backdropFilter: 'blur(12px)',
       padding: '8px',
-      borderRadius: '8px',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-      zIndex: 100,
-      boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+      borderRadius: '10px',
+      border: '1px solid rgba(255, 255, 255, 0.12)',
+      boxShadow: '0 4px 16px rgba(0,0,0,0.35)',
+      flexShrink: 0
     }}>
       <div style={{ gridColumn: '1 / -1', textAlign: 'center', fontSize: '10px', color: '#888', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '1px' }}>
         Camera Views

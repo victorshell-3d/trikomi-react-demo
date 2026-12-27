@@ -98,6 +98,7 @@ export default function App() {
   const historyPointer = historyState.index;
   const historyLength = historyState.items.length;
   const [fineTuneOpen, setFineTuneOpen] = useState(false);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [moodIndex, setMoodIndex] = useState(0);
   const [activeTool, setActiveTool] = useState<'geometry' | 'materials' | 'lighting' | 'camera'>('materials');
   const [wireframe, setWireframe] = useState(false);
@@ -371,6 +372,15 @@ export default function App() {
           </div>
 
           <div className="header-actions hud-interactive">
+            <button
+              type="button"
+              className={`atelier-glass mobile-materials-btn${mobileInspectorOpen ? ' active' : ''}`}
+              aria-expanded={mobileInspectorOpen}
+              onClick={() => setMobileInspectorOpen((v) => !v)}
+            >
+              {mobileInspectorOpen ? 'Close' : 'Materials'}
+            </button>
+
             <button type="button" className="atelier-glass icon-circle-btn" title="Copy Share Link" onClick={handleShare}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -437,15 +447,33 @@ export default function App() {
             </button>
           </aside>
 
-          {/* Right Floating Inspector Panel */}
-          <aside className="atelier-glass inspector hud-interactive">
+          {/* Right Floating Inspector Panel (bottom sheet on <= 780px when toggled) */}
+          <aside className={`atelier-glass inspector hud-interactive${mobileInspectorOpen ? ' mobile-open' : ''}`}>
             <div className="inspector-header">
               <h2 className="inspector-title">Materials</h2>
-              <button type="button" className="reset-btn" title="Reset to Default" onClick={handleReset}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                </svg>
-              </button>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <button type="button" className="reset-btn" title="Reset to Default" onClick={handleReset}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="mobile-inspector-close"
+                  aria-label="Close Materials"
+                  onClick={() => setMobileInspectorOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div className="mobile-quick-tools">
+              <button type="button" className="mobile-qt-btn" disabled={historyPointer <= 0} onClick={handleUndo}>Undo</button>
+              <button type="button" className="mobile-qt-btn" disabled={historyPointer >= historyLength - 1} onClick={handleRedo}>Redo</button>
+              <button type="button" className={`mobile-qt-btn${wireframe ? ' active' : ''}`} onClick={() => handleToolClick('geometry')}>Wire</button>
+              <button type="button" className="mobile-qt-btn" onClick={() => handleToolClick('lighting')}>Light</button>
+              <button type="button" className="mobile-qt-btn" onClick={() => handleToolClick('camera')}>Snap</button>
             </div>
 
             <section className="control-section">

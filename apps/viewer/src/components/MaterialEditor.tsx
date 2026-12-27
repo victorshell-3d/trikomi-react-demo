@@ -86,21 +86,19 @@ export const MaterialEditor: React.FC = observer(() => {
   return (
     <div
       style={{
-        position: 'absolute',
-        top: '24px',
-        right: '24px',
-        width: '240px',
-        maxHeight: 'calc(100vh - 48px)',
+        position: 'relative',
+        width: 'min(240px, calc(100vw - 24px))',
+        maxHeight: 'calc(100dvh - 220px)',
         overflowY: 'auto',
-        backgroundColor: 'rgba(15, 15, 20, 0.85)',
+        backgroundColor: 'rgba(15, 15, 20, 0.88)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         borderRadius: '12px',
-        padding: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
+        padding: '14px',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
         color: '#f8f9fa',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-        zIndex: 50,
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
+        flexShrink: 0,
         fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
       }}
     >

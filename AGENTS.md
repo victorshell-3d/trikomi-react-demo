@@ -63,3 +63,11 @@ On initial load in **every** app, the main 3D model must be framed for a clean c
 - Note: `resetView()` lives on `OrbitControlsPlugin` (not `CameraPlugin`) and frames `viewer.runtimeRoot.children[0]?.nativeObject`.
 - Do **not** rely on hardcoded initial camera coordinates when `resetView()` can frame the model dynamically.
 - For procedural apps that mount their primary group directly on `viewer.scene`, ensure the model is registered in `viewer.runtimeRoot` before calling `orbitPlugin.resetView()`, or provide an equivalent `Box3`-based close-up fallback only when `runtimeRoot` is empty.
+
+## 10. Browser Verification Protocol (No SwiftShader — Hardware GPU Remote Chrome Only)
+Whenever capturing screenshots, inspecting runtime errors, or verifying WebGPU/WebGL apps in Chrome:
+- **NEVER use SwiftShader**: Do **not** pass `--enable-unsafe-swiftshader` or `--use-gl=swiftshader` (software WebGPU stalls, times out, or produces blank canvases).
+- **ALWAYS use real hardware GPU Chrome remote debugging with a custom temporary profile**:
+  - Launch `/usr/bin/google-chrome` with `--remote-debugging-port=<port>` and a dedicated custom `--user-data-dir=<scratch/profile-dir>` (never the user's default `~/.config/google-chrome` profile).
+  - Pass `--no-sandbox --ignore-certificate-errors --no-first-run --no-default-browser-check`.
+  - Clean up the temporary Chrome process and profile directory after capturing screenshots or metrics.

@@ -57,7 +57,7 @@ body[data-mood="nocturne"] {
 
 html, body, #root {
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-edge);
   color: var(--text-ivory);
@@ -1007,6 +1007,13 @@ body.ui-hidden .reg-tick {
   transform: translate(-50%, 0);
 }
 
+/* Mobile-only inspector trigger & quick actions (hidden on desktop) */
+.mobile-materials-btn,
+.mobile-inspector-close,
+.mobile-quick-tools {
+  display: none;
+}
+
 /* =========================================================================
    13. RESPONSIVE SAFEGUARDS
    ========================================================================= */
@@ -1027,13 +1034,119 @@ body.ui-hidden .reg-tick {
   }
   .brand-wordmark,
   .model-pill,
-  .tool-rail,
-  .hero-spec,
-  .utility-cluster {
+  .hero-spec {
     display: none;
+  }
+  .tool-rail {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 12px;
+    top: 66px;
+    padding: 6px 5px;
+    gap: 6px;
+    z-index: 45;
+  }
+  .tool-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .tool-btn::after {
+    display: none;
+  }
+  .utility-cluster {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    right: 12px;
+    top: 66px;
+    min-width: 0;
+    gap: 6px;
+    z-index: 45;
+  }
+  .utility-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+  }
+  .mobile-materials-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-ivory);
+  }
+  .mobile-materials-btn.active {
+    background: rgba(200, 182, 255, 0.2);
+    border-color: rgba(200, 182, 255, 0.65);
+    color: #ffffff;
+  }
+  .mobile-inspector-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--text-ivory);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .mobile-quick-tools {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .mobile-qt-btn {
+    height: 32px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-ivory);
+  }
+  .mobile-qt-btn.active {
+    background: rgba(200, 182, 255, 0.22);
+    border-color: rgba(200, 182, 255, 0.6);
+  }
+  .mobile-qt-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .btn-save {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 11px;
+  }
+  .icon-circle-btn {
+    width: 36px;
+    height: 36px;
   }
   .inspector {
     display: none;
+  }
+  .inspector.mobile-open {
+    display: flex;
+    position: fixed;
+    left: auto;
+    right: 12px;
+    bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+    width: min(280px, calc(100vw - 64px));
+    max-height: calc(100dvh - 208px);
+    padding: 16px;
+    gap: 14px;
+    z-index: 60;
+    overflow-y: auto;
+    background: rgba(14, 13, 18, 0.92);
   }
   .bottom-bar {
     flex-direction: column;

@@ -333,12 +333,8 @@ export const AtelierViewport = forwardRef<AtelierViewportHandle, AtelierViewport
       if (!box.isEmpty()) {
         const size = box.getSize(new THREE.Vector3());
         box.getCenter(targetCenter);
-        const vFov = THREE.MathUtils.degToRad(state.camera.fov);
-        const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(0.1, state.camera.aspect));
-        const fitHeight = size.y / 0.58 / (2 * Math.tan(vFov / 2));
-        const fitWidth = size.x / 0.62 / (2 * Math.tan(hFov / 2));
-        const fittedDist = Math.max(fitHeight, fitWidth) + size.z * 0.5;
-        targetDist = Math.max(dist, fittedDist);
+        const maxDim = Math.max(size.x, size.y, size.z);
+        targetDist = maxDim * 1.5;
       }
 
       const cached: CachedPiece = {
