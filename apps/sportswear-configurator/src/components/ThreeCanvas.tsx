@@ -399,6 +399,42 @@ export const ThreeCanvas: React.FC = observer(() => {
         </div>
       )}
 
+      {!unlocked && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              border: '1px solid rgba(15, 23, 42, 0.14)',
+              background: 'rgba(15, 23, 42, 0.84)',
+              backdropFilter: 'blur(10px)',
+              color: 'rgba(255, 255, 255, 0.94)',
+              fontSize: '0.82rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            <span className="loading-spinner-dot" />
+            <span>Initializing...</span>
+          </div>
+        </div>
+      )}
+
       {isLoading && unlocked && (
         <div className="canvas-loading-pill" role="status" aria-live="polite">
           <span className="loading-spinner-dot" />

@@ -160,6 +160,41 @@ export const ThreeCanvas = observer(() => {
         style={{ width: '100%', height: '100%', outline: 'none', background: '#03050c' }}
       />
 
+      {!isAuthComplete && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 30,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(12, 11, 18, 0.78)',
+              backdropFilter: 'blur(10px)',
+              color: 'rgba(255, 255, 255, 0.92)',
+              fontSize: '0.82rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Initializing...
+          </div>
+        </div>
+      )}
+
       <div style={{ position: 'absolute', bottom: '20px', left: '20px', display: 'flex', gap: '1rem', alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ background: 'rgba(0,0,0,0.6)', padding: '5px 12px', borderRadius: '4px', border: '1px solid rgba(0, 242, 254, 0.3)', fontSize: '0.65rem', color: '#00f2fe' }}>
           VST_ENGINE_SHIELD: ACTIVE

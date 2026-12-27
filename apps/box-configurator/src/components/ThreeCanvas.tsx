@@ -12,6 +12,7 @@ import {
   GridHelperPlugin,
   FloorPlugin,
   CenterModelPlugin,
+  modelManager,
   useViewerStore,
 } from '@trikomi/core';
 import { BoxPlugin } from '@trikomi/core/box';
@@ -557,6 +558,7 @@ export const ThreeCanvas = observer(() => {
   const viewerStore = useViewerStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const [showEstimator, setShowEstimator] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -618,13 +620,26 @@ export const ThreeCanvas = observer(() => {
     viewer.addPlugin(new CameraPlugin());
     viewer.addPlugin(new GridHelperPlugin());
     viewer.addPlugin(new CenterModelPlugin({ center: true, floor: true }));
-    viewer.addPlugin(new BoxPlugin(configStore));
+    const boxPlugin = new BoxPlugin(configStore);
+    viewer.addPlugin(boxPlugin);
 
     configStore.setViewerInstance(viewer);
 
-    // Initial camera position (facing -Z front & -X side)
-    viewer.camera.position.set(-3, 3, -5);
-    viewer.camera.lookAt(0, 0, 0);
+    viewer.runtimeRoot.clear();
+    viewer.runtimeRoot.add(modelManager.convert(boxPlugin.builder.root));
+    orbitPlugin.resetView();
+    if (orbitPlugin.controls) {
+      const t = orbitPlugin.controls.target;
+      viewer.camera.position.set(
+        t.x - (viewer.camera.position.x - t.x),
+        viewer.camera.position.y,
+        t.z - (viewer.camera.position.z - t.z)
+      );
+      orbitPlugin.controls.update();
+    }
+    requestAnimationFrame(() => {
+      if (!disposed) setIsInitializing(false);
+    });
 
     const resizeObserver = new ResizeObserver(() => {
       if (viewer && typeof viewer.handleResize === 'function') {
@@ -698,6 +713,41 @@ export const ThreeCanvas = observer(() => {
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: 'radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%)' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+
+      {isInitializing && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 30,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(12, 11, 18, 0.78)',
+              backdropFilter: 'blur(10px)',
+              color: 'rgba(255, 255, 255, 0.92)',
+              fontSize: '0.82rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Initializing...
+          </div>
+        </div>
+      )}
 
       <ThreeCanvasToolbar
         handleZoom={handleZoom}

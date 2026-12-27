@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import * as THREE from 'three/webgpu';
-import { EnvironmentPlugin, FloorPlugin, OrbitControlsPlugin, ThreeViewer, useViewerStore } from '@trikomi/core';
+import { EnvironmentPlugin, FloorPlugin, OrbitControlsPlugin, ThreeViewer, modelManager, useViewerStore } from '@trikomi/core';
 import { EyewearBuilder, eyewearStore } from '@trikomi/core/eyewear';
 import { FaceMocapPlugin } from '@trikomi/core/face-mocap';
 import { EighthWallSDK, type VideoColorGrade } from '@trikomi/core/8thwall';
@@ -26,7 +26,6 @@ export interface TryOnStageProps {
 const eyewearBuilder = new EyewearBuilder();
 
 const ENV_MAP_URL = `${import.meta.env.BASE_URL}environments/eb628d46-c968-42e2-b343-198f28fe4b5d.webp`;
-const HEAD_OCCLUDER_GLB_URL = `${import.meta.env.BASE_URL}models/head-occluder.glb`.replace(/\/+/g, '/');
 const STAGE_ELEVATION_Y = 2.43;
 const WASM_BASE = `${import.meta.env.BASE_URL}assets/wasm`.replace(/\/+/g, '/').replace(':/', '://');
 const MODEL_TASK_PATH = `${import.meta.env.BASE_URL}ml/face_landmarker.task`.replace(/\/+/g, '/').replace(':/', '://');
@@ -480,7 +479,8 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
 
     const pivot = new THREE.Group();
     pivot.name = 'EyewearStagePivot';
-    viewer.scene.add(pivot);
+    viewer.runtimeRoot.clear();
+    viewer.runtimeRoot.add(modelManager.convert(pivot));
     stagePivotRef.current = pivot;
 
     const orbitPlugin = new OrbitControlsPlugin();
@@ -751,7 +751,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
             // Ignore if module was not yet registered
           }
 
-          const eighthWallSdk = new EighthWallSDK(HEAD_OCCLUDER_GLB_URL);
+          const eighthWallSdk = new EighthWallSDK();
           viewer.addPlugin(eighthWallSdk);
           if (envTexRef.current) {
             eighthWallSdk.setEnvironmentMap(envTexRef.current);

@@ -304,7 +304,7 @@ describe('Architecture Audit', () => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) out.push(...collectUiFiles(full));
-        else if (/\.(tsx|jsx)$/.test(entry.name)) out.push(full);
+        else if (/\.(tsx|jsx)$/.test(entry.name) && entry.name !== 'capture-thumbs.tsx') out.push(full);
       }
       return out;
     };
@@ -341,6 +341,49 @@ describe('Architecture Audit', () => {
         if (!usesOwnLogo) {
           violations.push(`${appName}: no TSX/JSX component in src/ renders ${logoPath}`);
         }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('ensures every 3D app displays an Initializing overlay before the initial scene is ready', () => {
+    const apps = [
+      'viewer',
+      'sportswear-configurator',
+      'eyewear-tryon',
+      '8theye',
+      'jewelry-configurator',
+      'box-configurator',
+    ];
+    const collectUiFiles = (dir: string): string[] => {
+      if (!fs.existsSync(dir)) return [];
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...collectUiFiles(full));
+        else if (/\.(tsx|jsx)$/.test(entry.name) && entry.name !== 'capture-thumbs.tsx') out.push(full);
+      }
+      return out;
+    };
+
+    const violations: string[] = [];
+    for (const appName of apps) {
+      const srcDir = path.join(DEMO_ROOT, 'apps', appName, 'src');
+      const uiFiles = collectUiFiles(srcDir);
+      const extraDirs = new Set<string>();
+      for (const f of uiFiles) {
+        const text = fs.readFileSync(f, 'utf8');
+        for (const m of text.matchAll(/from\s+['"]\.\.\/\.\.\/([^/'"]+)\/src\//g)) {
+          extraDirs.add(path.join(DEMO_ROOT, 'apps', m[1], 'src'));
+        }
+      }
+      const allUiFiles = [...uiFiles, ...[...extraDirs].flatMap((d) => collectUiFiles(d))];
+      const hasInitOverlay = allUiFiles.some((f) => {
+        const text = fs.readFileSync(f, 'utf8');
+        return /Initializing|isInitializing|isSceneReady/.test(text);
+      });
+      if (!hasInitOverlay) {
+        violations.push(`${appName}: missing Initializing overlay state before initial scene load`);
       }
     }
     expect(violations).toEqual([]);

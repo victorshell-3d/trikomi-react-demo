@@ -9,7 +9,6 @@ import { createShowcaseKiosk, disposeShowcaseKiosk, placeOnPedestal } from './Sh
 const eyewearBuilder = new EyewearBuilder();
 
 const ENV_MAP_URL = `${import.meta.env.BASE_URL}environments/eb628d46-c968-42e2-b343-198f28fe4b5d.webp`;
-const HEAD_OCCLUDER_URL = `${import.meta.env.BASE_URL}models/head_occluder.obj`;
 const WASM_BASE = `${import.meta.env.BASE_URL}assets/wasm`.replace(/\/+/g, '/').replace(':/', '://');
 const MODEL_TASK_PATH = `${import.meta.env.BASE_URL}ml/face_landmarker.task`.replace(/\/+/g, '/').replace(':/', '://');
 
@@ -542,8 +541,6 @@ export const Eyewear3DView: React.FC<Eyewear3DViewProps> = observer(({ studioMod
         viewer.camera.lookAt(0, 0, -1);
         viewer.camera.fov = 63;
         viewer.camera.updateProjectionMatrix();
-
-        mocapPlugin.loadOccluder(HEAD_OCCLUDER_URL).catch(() => {});
 
         const arRoot = new THREE.Group();
         arRoot.name = 'BuilderEyewearArRoot';
