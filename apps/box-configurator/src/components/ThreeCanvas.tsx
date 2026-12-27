@@ -47,11 +47,18 @@ const ThreeCanvasToolbar = observer(({
 
   return (
     <div
+      className="three-canvas-toolbar"
       style={{
         position: 'absolute',
-        bottom: '16px',
+        bottom: 'max(16px, env(safe-area-inset-bottom, 0px))',
         left: '50%',
         transform: 'translateX(-50%)',
+        maxWidth: 'calc(100% - 24px)',
+        overflowX: 'auto',
+        overflowY: 'hidden',
+        whiteSpace: 'nowrap',
+        scrollbarWidth: 'none',
+        WebkitOverflowScrolling: 'touch',
         background: 'rgba(26, 29, 36, 0.85)',
         backdropFilter: 'blur(8px)',
         border: '1px solid var(--color-border)',

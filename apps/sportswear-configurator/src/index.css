@@ -124,8 +124,7 @@
 }
 
 .luxury-studio-stage:not(.split-uv-active) .canvas-wrapper {
-  left: 72px;
-  width: calc(100% - 72px);
+
   transition: left 0.22s ease, width 0.22s ease;
 }
 
@@ -133,6 +132,16 @@
   left: 50%;
   right: auto;
   transform: translateX(-50%);
+  max-width: calc(100vw - 120px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.luxury-studio-stage:not(.split-uv-active) .luxury-brand-header::-webkit-scrollbar {
+  display: none;
 }
 
 /* Design Color Zone Selector Row (sits neatly above Pattern strip) */
@@ -1893,5 +1902,59 @@ html, body, #root {
   .uv-editor-sidebar {
     border-left: none;
     border-top: 1px solid rgba(15, 23, 42, 0.08);
+  }
+}
+
+/* TRIK-45 & TRIK-46: Prevent header/card/strip overflow on tablet and mobile */
+.dock-tooltip-bubble > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .luxury-studio-stage:not(.split-uv-active) .luxury-brand-header {
+    top: 12px;
+    left: 12px;
+    right: 84px;
+    transform: none;
+    max-width: none;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .luxury-studio-stage:not(.split-uv-active) .camera-view-grid-box {
+    top: 12px;
+    right: 12px;
+  }
+
+  .luxury-studio-stage:not(.split-uv-active) .dock-tooltip-bubble {
+    top: 84px;
+    right: 10px;
+    width: min(280px, calc(100vw - 90px));
+    max-height: calc(100vh - 210px);
+    padding: 12px;
+  }
+
+  .quick-design-colors-row,
+  .quick-pattern-strip {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 640px) {
+  .luxury-studio-stage:not(.split-uv-active) .luxury-brand-header .brand-divider,
+  .luxury-studio-stage:not(.split-uv-active) .luxury-brand-header .brand-sub {
+    display: none;
+  }
+
+  .luxury-studio-stage:not(.split-uv-active) .luxury-brand-header .brand-mark {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .luxury-studio-stage:not(.split-uv-active) .luxury-brand-header button {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
   }
 }

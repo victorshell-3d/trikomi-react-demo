@@ -50,3 +50,16 @@ Whenever the user asks to generate thumbnails/snaps for **any** configurator or 
   4. Flush a few frames, capture synchronously right after `renderer.render(scene, camera)` via `renderer.domElement.toDataURL('image/png')`, display previews over a checkerboard grid with fallback `Save` links, and POST each PNG to the receiver.
   5. Give the user the exact `https://localhost:3000/apps/<app>/thumbs-export.html` URL to open once in their browser.
   6. After export completes, verify all PNG dimensions/modes (`RGBA`) and file sizes, stop the temporary receiver daemon, remove the temporary `thumbs-export.html` / `src/thumbsExport.ts` files, and reference the assets via `${import.meta.env.BASE_URL}thumbs/<id>.png` so both local dev and GitHub Pages builds resolve cleanly.
+
+## 8. Jira Access Configuration
+Whenever the user asks to check or query Jira tickets:
+- **Config file**: `/home/vijaykc/.config/jira/config.json` (keys: `host`, `email`, `token`, `project`).
+  - Read this file **in-memory only** (e.g., via Node `require`/`fs.readFileSync`); **never** print, log, or commit `host`, `email`, or `token` values.
+- **API endpoint**: `POST <host>/rest/api/3/search/jql` with HTTP Basic Auth (`base64(email:token)`), `Content-Type: application/json`, and requested `fields` (e.g., `["summary", "status", "issuetype", "priority", "assignee", "created", "updated"]`).
+- **Status filter caveat**: In this project (`TRIK`), Jira's `Done` status is not mapped to the `Done` `statusCategory`, so `statusCategory != Done` can return `Done` issues. Always filter by explicit `status.name` (e.g., `status.name.toLowerCase() !== "done"`) and print a status breakdown.
+
+## 9. Mandatory Initial Model Close-Up Framing (`OrbitControlsPlugin.resetView()`)
+On initial load in **every** app, the main 3D model must be framed for a clean close-up view using `OrbitControlsPlugin.resetView()` (`maxDim * 1.5` around the model's `Box3` center).
+- Note: `resetView()` lives on `OrbitControlsPlugin` (not `CameraPlugin`) and frames `viewer.runtimeRoot.children[0]?.nativeObject`.
+- Do **not** rely on hardcoded initial camera coordinates when `resetView()` can frame the model dynamically.
+- For procedural apps that mount their primary group directly on `viewer.scene`, ensure the model is registered in `viewer.runtimeRoot` before calling `orbitPlugin.resetView()`, or provide an equivalent `Box3`-based close-up fallback only when `runtimeRoot` is empty.

@@ -290,4 +290,59 @@ describe('Architecture Audit', () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it('ensures every app uses its own matching logo from root index.html in its UI header/sidebar and favicon', () => {
+    const rootIndexPath = path.join(DEMO_ROOT, 'index.html');
+    const rootHtml = fs.readFileSync(rootIndexPath, 'utf8');
+    const cardRegex = /<a[^>]*href="\/apps\/([^/"]+)\/index\.html"[^>]*>[\s\S]*?<img[^>]*src="\.\/(logos\/[^"]+)"/g;
+    const entries = [...rootHtml.matchAll(cardRegex)];
+    expect(entries.length).toBeGreaterThan(0);
+
+    const collectUiFiles = (dir: string): string[] => {
+      if (!fs.existsSync(dir)) return [];
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...collectUiFiles(full));
+        else if (/\.(tsx|jsx)$/.test(entry.name)) out.push(full);
+      }
+      return out;
+    };
+
+    const violations: string[] = [];
+    for (const [, appName, logoPath] of entries) {
+      const appDir = path.join(DEMO_ROOT, 'apps', appName);
+      const appIndexPath = path.join(appDir, 'index.html');
+      if (!fs.existsSync(appIndexPath)) {
+        violations.push(`${appName}: missing index.html`);
+        continue;
+      }
+      const appHtml = fs.readFileSync(appIndexPath, 'utf8');
+      const expectedHref = `%BASE_URL%${logoPath}`;
+      if (!appHtml.includes(`rel="icon"`) || !appHtml.includes(`href="${expectedHref}"`)) {
+        violations.push(`${appName}: expected favicon href="${expectedHref}"`);
+      }
+      const logoAssetPath = path.join(DEMO_ROOT, 'public', logoPath);
+      if (!fs.existsSync(logoAssetPath)) {
+        violations.push(`${appName}: missing logo asset public/${logoPath}`);
+      }
+      const srcDir = path.join(appDir, 'src');
+      const uiFiles = collectUiFiles(srcDir);
+      if (uiFiles.length > 0) {
+        const extraDirs = new Set<string>();
+        for (const f of uiFiles) {
+          const text = fs.readFileSync(f, 'utf8');
+          for (const m of text.matchAll(/from\s+['"]\.\.\/\.\.\/([^/'"]+)\/src\//g)) {
+            extraDirs.add(path.join(DEMO_ROOT, 'apps', m[1], 'src'));
+          }
+        }
+        const allUiFiles = [...uiFiles, ...[...extraDirs].flatMap((d) => collectUiFiles(d))];
+        const usesOwnLogo = allUiFiles.some((f) => fs.readFileSync(f, 'utf8').includes(logoPath));
+        if (!usesOwnLogo) {
+          violations.push(`${appName}: no TSX/JSX component in src/ renders ${logoPath}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });

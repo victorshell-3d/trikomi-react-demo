@@ -336,6 +336,14 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
 
     placeOnPedestal(pivot, PEDESTAL_TOP_Y + STAGE_ELEVATION_Y);
 
+    if (!zoomed && viewer.runtimeRoot?.children?.[0]?.nativeObject) {
+      orbitPlugin.resetView();
+      orbitPlugin.enabled = true;
+      controls.enabled = true;
+      controls.update();
+      return;
+    }
+
     const box = new THREE.Box3().setFromObject(pivot);
     const lookTarget = box.isEmpty() ? new THREE.Vector3(0, 0.25, 0) : box.getCenter(new THREE.Vector3());
     if (!box.isEmpty()) {
@@ -637,7 +645,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
       if (isEighthWall) {
         const existingEighthWall = viewer.getPlugin(EighthWallSDK);
         if (existingEighthWall) {
-          viewer.removePlugin(existingEighthWall.id);
+          viewer.removePlugin(EighthWallSDK);
         }
         if (eighthWallModelRef.current) {
           disposeGroup(eighthWallModelRef.current);
@@ -656,7 +664,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
         }
         const existingMocap = viewer.getPlugin(FaceMocapPlugin);
         if (existingMocap) {
-          viewer.removePlugin(existingMocap.id);
+          viewer.removePlugin(FaceMocapPlugin);
         }
         if (occluderMeshRef.current) {
           if (occluderMeshRef.current.parent) {
@@ -753,7 +761,7 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
           }
           await eighthWallSdk.initialize();
           if (cancelled) {
-            viewer.removePlugin(eighthWallSdk.id);
+            viewer.removePlugin(EighthWallSDK);
             return;
           }
 
@@ -814,6 +822,10 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
         viewer.camera.position.set(0, 0, 0);
         viewer.camera.rotation.set(0, 0, 0);
         viewer.camera.lookAt(0, 0, -1);
+        if (orbitPluginRef.current?.controls) {
+          orbitPluginRef.current.controls.target.set(0, 0, -1);
+          orbitPluginRef.current.controls.update();
+        }
 
         const syncArCameraFov = () => {
           const baseFov = 63;

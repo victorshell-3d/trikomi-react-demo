@@ -124,26 +124,6 @@ export const Sidebar: React.FC = observer(() => {
               }}
               className="slider"
             />
-
-            {envPlugin.useEnvAsBackground && (
-              <>
-                <div className="control-header" style={{ marginTop: '8px' }}>
-                  <span className="param-label">BG Blurriness</span>
-                  <span className="value-label">{envPlugin.blur.toFixed(2)}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={envPlugin.blur}
-                  onChange={(e) => {
-                    envPlugin.blur = parseFloat(e.target.value);
-                  }}
-                  className="slider"
-                />
-              </>
-            )}
           </div>
         )}
       </div>

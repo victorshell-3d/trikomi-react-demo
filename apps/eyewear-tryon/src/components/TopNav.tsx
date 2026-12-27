@@ -1,7 +1,7 @@
 import React from 'react';
 import { NAV_ITEMS } from '../data/eyewearData';
 import { NavSection } from '../types/eyewear';
-import { BagIcon, BrandLogoMark, SearchIcon } from './Icons';
+import { BagIcon, SearchIcon } from './Icons';
 
 export interface TopNavProps {
   activeNav: NavSection;
@@ -31,7 +31,12 @@ export const TopNav: React.FC<TopNavProps> = ({
             onSelectNav('Eyewear Studio');
           }}
         >
-          <BrandLogoMark className="trikomi-brand__mark" size={28} />
+          <img
+            src={`${import.meta.env.BASE_URL}logos/eyewear.png`}
+            className="trikomi-brand__mark"
+            style={{ height: '28px', width: 'auto', objectFit: 'contain' }}
+            alt="Eyewear Logo"
+          />
           <span className="trikomi-brand__name">TRIKOMI</span>
         </a>
 

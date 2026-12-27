@@ -319,18 +319,12 @@ export default function App() {
         {/* 1. Top Navigation Bar */}
         <header className="top-bar">
           <div className="brand hud-interactive" title="TRIKOMI Atelier">
-            <svg className="brand-mark" viewBox="0 0 32 32" fill="none">
-              <defs>
-                <linearGradient id="prismFill" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#f4f1ea" />
-                  <stop offset="52%" stopColor="#c8b6ff" />
-                  <stop offset="100%" stopColor="#7c7591" />
-                </linearGradient>
-              </defs>
-              <polygon points="16,3 29,26 3,26" stroke="url(#prismFill)" strokeWidth="1.2" fill="none" />
-              <line x1="16" y1="3" x2="16" y2="26" stroke="url(#prismFill)" strokeWidth="0.9" opacity="0.65" />
-              <polygon points="16,12 22,22 10,22" fill="url(#prismFill)" opacity="0.32" />
-            </svg>
+            <img
+              src={`${import.meta.env.BASE_URL}logos/jewel.png`}
+              className="brand-mark"
+              style={{ height: '28px', width: 'auto', objectFit: 'contain' }}
+              alt="Jewelry Logo"
+            />
             <span className="brand-wordmark">TRIKOMI</span>
           </div>
 

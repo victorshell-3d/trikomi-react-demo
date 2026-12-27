@@ -46,6 +46,11 @@ const App = observer(() => {
       {/* Sleek Minimal Luxury Brand Header */}
       {!isUVEditorOpen && (
         <header className="luxury-brand-header">
+          <img
+            src={`${import.meta.env.BASE_URL}logos/jersey.png`}
+            style={{ height: '24px', width: 'auto', objectFit: 'contain' }}
+            alt="Sportswear Logo"
+          />
           <span className="brand-mark">TRIKOMI</span>
           <span className="brand-divider">/</span>
           <span className="brand-sub">{configStore.activePresetLabel}</span>

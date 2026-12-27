@@ -10,7 +10,19 @@ import templatesData from './data/templates.json';
 import { uiStore } from './store/uiStore';
 import './index.css';
 
-configStore.setTemplates(templatesData as BoxTemplatesData);
+const rawTemplates = templatesData as BoxTemplatesData;
+const resolvedTemplates: BoxTemplatesData = {
+  ...rawTemplates,
+  boxTemplates: rawTemplates.boxTemplates?.map((tpl) => ({
+    ...tpl,
+    designElements: tpl.designElements?.map((el) =>
+      typeof el.src === 'string' && el.src.startsWith('/')
+        ? { ...el, src: `${import.meta.env.BASE_URL}${el.src.slice(1)}` }
+        : el
+    ),
+  })),
+};
+configStore.setTemplates(resolvedTemplates);
 
 /** Options passed in by the widget host (e.g. a CMS embed or iframe parent). */
 export interface WidgetOptions {
