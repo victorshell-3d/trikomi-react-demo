@@ -121,6 +121,7 @@ export const App: React.FC<AppProps> = ({ trackingBackend = 'mediapipe' }) => {
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<'styles' | 'customize' | null>(null);
   const hydratedRef = useRef<boolean>(false);
 
   const cartCount = useMemo(
@@ -747,6 +748,23 @@ export const App: React.FC<AppProps> = ({ trackingBackend = 'mediapipe' }) => {
         />
       ) : (
         <div className="trikomi-workspace">
+          <div className="trikomi-panel-toggles" role="toolbar" aria-label="Studio Panels">
+            <button
+              type="button"
+              className={`trikomi-panel-toggle-btn ${mobilePanel === 'styles' ? 'trikomi-panel-toggle-btn--active' : ''}`}
+              onClick={() => setMobilePanel((prev) => (prev === 'styles' ? null : 'styles'))}
+            >
+              {mobilePanel === 'styles' ? 'Close Styles ×' : 'Styles'}
+            </button>
+            <button
+              type="button"
+              className={`trikomi-panel-toggle-btn ${mobilePanel === 'customize' ? 'trikomi-panel-toggle-btn--active' : ''}`}
+              onClick={() => setMobilePanel((prev) => (prev === 'customize' ? null : 'customize'))}
+            >
+              {mobilePanel === 'customize' ? 'Close Customize ×' : 'Customize'}
+            </button>
+          </div>
+
           {activeNav === 'Collections' && (
             <div className="trikomi-collections-bar" role="tablist" aria-label="Curated Collections">
               {COLLECTION_GROUPS.map((grp) => (
@@ -764,52 +782,56 @@ export const App: React.FC<AppProps> = ({ trackingBackend = 'mediapipe' }) => {
             </div>
           )}
 
-          <CategoryRail
-            activeCategory={activeCategory}
-            onSelectCategory={(cat) => {
-              setActiveCategory(cat);
-              setActiveFilter('All');
-            }}
-          />
+          <div
+            className={`trikomi-drawer-group trikomi-drawer-group--left ${mobilePanel === 'styles' ? 'is-open' : ''}`}
+          >
+            <CategoryRail
+              activeCategory={activeCategory}
+              onSelectCategory={(cat) => {
+                setActiveCategory(cat);
+                setActiveFilter('All');
+              }}
+            />
 
-          <ExplorePanel
-            products={filteredProducts}
-            selectedProductId={selectedProduct.id}
-            activeFilter={activeFilter}
-            totalStylesCount={allCatalog.length}
-            titleOverride={
-              activeNav === 'My Looks'
-                ? `My Looks (${filteredProducts.length})`
-                : activeNav === 'Collections'
-                  ? 'Collections'
-                  : 'Explore Styles'
-            }
-            emptyMessage={
-              activeNav === 'My Looks'
-                ? 'No saved looks yet. Click ♥ on any frame or save a custom build in Builder.'
-                : 'No eyewear styles match your current filter.'
-            }
-            wishlistedIds={wishlistedIds}
-            searchOpen={searchOpen}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onFilterChange={setActiveFilter}
-            onSelectProduct={handleSelectProduct}
-            onToggleWishlistId={handleToggleWishlistById}
-            onDeleteProduct={handleDeleteFrame}
-            onBrowseAll={() => {
-              setActiveNav('Eyewear Studio');
-              setActiveCategory('Frames');
-              setActiveFilter('All');
-              setSearchQuery('');
-            }}
-            onExplorePremium={() => {
-              setActiveNav('Collections');
-              setActiveCollection('titanium');
-              setActiveFilter('All');
-              showToast('Exploring Titanium & Premium Collection');
-            }}
-          />
+            <ExplorePanel
+              products={filteredProducts}
+              selectedProductId={selectedProduct.id}
+              activeFilter={activeFilter}
+              totalStylesCount={allCatalog.length}
+              titleOverride={
+                activeNav === 'My Looks'
+                  ? `My Looks (${filteredProducts.length})`
+                  : activeNav === 'Collections'
+                    ? 'Collections'
+                    : 'Explore Styles'
+              }
+              emptyMessage={
+                activeNav === 'My Looks'
+                  ? 'No saved looks yet. Click ♥ on any frame or save a custom build in Builder.'
+                  : 'No eyewear styles match your current filter.'
+              }
+              wishlistedIds={wishlistedIds}
+              searchOpen={searchOpen}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onFilterChange={setActiveFilter}
+              onSelectProduct={handleSelectProduct}
+              onToggleWishlistId={handleToggleWishlistById}
+              onDeleteProduct={handleDeleteFrame}
+              onBrowseAll={() => {
+                setActiveNav('Eyewear Studio');
+                setActiveCategory('Frames');
+                setActiveFilter('All');
+                setSearchQuery('');
+              }}
+              onExplorePremium={() => {
+                setActiveNav('Collections');
+                setActiveCollection('titanium');
+                setActiveFilter('All');
+                showToast('Exploring Titanium & Premium Collection');
+              }}
+            />
+          </div>
 
           <TryOnStage
             product={selectedProduct}
@@ -818,34 +840,38 @@ export const App: React.FC<AppProps> = ({ trackingBackend = 'mediapipe' }) => {
             onSnapshotCaptured={showToast}
           />
 
-          <CustomizePanel
-            product={selectedProduct}
-            selectedComboId={selectedComboId}
-            editingComboId={editingComboId}
-            customCombos={customCombos}
-            comboOverrides={comboOverrides}
-            deletedComboIds={deletedComboIds}
-            selectedColorHex={selectedColorHex}
-            selectedFinish={selectedFinish}
-            selectedLensId={selectedLensId}
-            antiReflective={antiReflective}
-            blueLightFilter={blueLightFilter}
-            fit={fit}
-            isWishlisted={wishlistedIds.includes(selectedProduct.id)}
-            onComboChange={(id) => applyCombo(id)}
-            onApplyCustomCombo={handleApplyCustomCombo}
-            onSaveCustomCombo={handleSaveCustomCombo}
-            onUpdateCombo={handleUpdateCombo}
-            onDeleteCombo={handleDeleteCombo}
-            onColorChange={handleColorChange}
-            onFinishChange={handleFinishChange}
-            onLensTintChange={handleLensChange}
-            onToggleAntiReflective={handleToggleAntiReflective}
-            onToggleBlueLightFilter={handleToggleBlueLightFilter}
-            onFitChange={handleFitChange}
-            onAddToCart={handleAddToCart}
-            onToggleWishlist={handleToggleWishlist}
-          />
+          <div
+            className={`trikomi-drawer-group trikomi-drawer-group--right ${mobilePanel === 'customize' ? 'is-open' : ''}`}
+          >
+            <CustomizePanel
+              product={selectedProduct}
+              selectedComboId={selectedComboId}
+              editingComboId={editingComboId}
+              customCombos={customCombos}
+              comboOverrides={comboOverrides}
+              deletedComboIds={deletedComboIds}
+              selectedColorHex={selectedColorHex}
+              selectedFinish={selectedFinish}
+              selectedLensId={selectedLensId}
+              antiReflective={antiReflective}
+              blueLightFilter={blueLightFilter}
+              fit={fit}
+              isWishlisted={wishlistedIds.includes(selectedProduct.id)}
+              onComboChange={(id) => applyCombo(id)}
+              onApplyCustomCombo={handleApplyCustomCombo}
+              onSaveCustomCombo={handleSaveCustomCombo}
+              onUpdateCombo={handleUpdateCombo}
+              onDeleteCombo={handleDeleteCombo}
+              onColorChange={handleColorChange}
+              onFinishChange={handleFinishChange}
+              onLensTintChange={handleLensChange}
+              onToggleAntiReflective={handleToggleAntiReflective}
+              onToggleBlueLightFilter={handleToggleBlueLightFilter}
+              onFitChange={handleFitChange}
+              onAddToCart={handleAddToCart}
+              onToggleWishlist={handleToggleWishlist}
+            />
+          </div>
         </div>
       )}
 

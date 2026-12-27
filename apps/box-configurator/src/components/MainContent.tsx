@@ -41,25 +41,6 @@ export const MainContent = observer(() => {
         >
           3D Mockup
         </button>
-        {activeTemplateName && (
-          <button
-            className="view-switcher-btn view-switcher-template-btn"
-            onClick={() => uiStore.setLandingPageOpen(true)}
-            title={`Active Template: ${activeTemplateName} (Click to switch)`}
-            style={{
-              marginLeft: '6px',
-              paddingLeft: '10px',
-              borderLeft: '1px solid rgba(255,255,255,0.12)',
-              color: '#c7d2fe',
-              maxWidth: '220px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {activeTemplateName}
-          </button>
-        )}
       </div>
       <div
         className="editor-2d-wrapper"
@@ -72,6 +53,16 @@ export const MainContent = observer(() => {
         style={{ display: viewMode === '2d' ? 'none' : 'block' }}
       >
         <ThreeCanvas />
+        {activeTemplateName && (
+          <button
+            type="button"
+            className="preset-watermark"
+            onClick={() => uiStore.setLandingPageOpen(true)}
+            title={`Active Template: ${activeTemplateName} (Click to switch)`}
+          >
+            {activeTemplateName}
+          </button>
+        )}
       </div>
     </div>
   );

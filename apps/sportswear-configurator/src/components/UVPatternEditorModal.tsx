@@ -249,15 +249,25 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
       setPan({ x: 0, y: 0 });
     }, []);
 
-    const handleCanvasWrapWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      if (e.ctrlKey || !e.shiftKey) {
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        setZoom((z) => Math.max(0.6, Math.min(5, Number((z * factor).toFixed(3)))));
-      } else {
-        setPan((p) => ({ x: p.x - e.deltaY, y: p.y }));
-      }
-    }, []);
+    const canvasWrapRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      const el = canvasWrapRef.current;
+      if (!isOpen || !el) return;
+      const onWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        if (e.ctrlKey || !e.shiftKey) {
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          setZoom((z) => Math.max(0.6, Math.min(5, Number((z * factor).toFixed(3)))));
+        } else {
+          setPan((p) => ({ x: p.x - e.deltaY, y: p.y }));
+        }
+      };
+      el.addEventListener('wheel', onWheel, { passive: false });
+      return () => {
+        el.removeEventListener('wheel', onWheel);
+      };
+    }, [isOpen]);
 
     const handleCanvasWrapPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
       if (e.button === 1 || (e.button === 0 && (e.altKey || spaceHeldRef.current))) {
@@ -839,8 +849,8 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
           <div className="uv-editor-body">
             {/* Left: Single SVG Composition Stage with GPU Outline Guides Underneath */}
             <div
+              ref={canvasWrapRef}
               className={`uv-editor-canvas-wrap ${isPanning ? 'is-panning' : ''}`}
-              onWheel={handleCanvasWrapWheel}
               onPointerDownCapture={handleCanvasWrapPointerDown}
               onDoubleClick={resetView}
             >

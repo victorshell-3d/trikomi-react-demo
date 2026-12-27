@@ -1260,41 +1260,146 @@ body.xr-tryon-active .trikomi-backdrop {
    Responsive Breakpoints
    ========================================================================== */
 
+.trikomi-panel-toggles {
+  display: none;
+}
+
+.trikomi-drawer-group {
+  display: contents;
+}
+
 @media (max-width: 1023px) {
+  body {
+    overflow: hidden;
+  }
+
+  .trikomi-app {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   .trikomi-workspace {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 14px;
-    padding: 10px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .trikomi-panel-toggles {
+    position: fixed;
+    top: 82px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 42;
+  }
+
+  .trikomi-panel-toggle-btn {
+    pointer-events: auto;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    background: rgba(14, 15, 26, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .trikomi-panel-toggle-btn--active {
+    background: linear-gradient(135deg, rgba(124, 92, 255, 0.92), rgba(85, 52, 244, 0.92));
+    border-color: rgba(210, 200, 255, 0.65);
+  }
+
+  .trikomi-drawer-group {
+    display: none;
+    position: fixed;
+    top: 126px;
+    bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+    width: min(300px, calc(100vw - 24px));
+    z-index: 45;
+    pointer-events: auto;
+    overflow: hidden;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .trikomi-drawer-group.is-open {
+    display: flex;
+  }
+
+  .trikomi-drawer-group--left {
+    left: 16px;
+  }
+
+  .trikomi-drawer-group--right {
+    right: 16px;
   }
 
   .trikomi-rail {
-    grid-column: 1 / -1;
-    order: -1;
     width: 100%;
     flex-direction: row;
     justify-content: flex-start;
     overflow-x: auto;
-    padding: 8px;
-    background: rgba(12, 13, 24, 0.76);
+    gap: 6px;
+    padding: 6px;
+    background: rgba(12, 13, 24, 0.86);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    flex-shrink: 0;
+  }
+
+  .trikomi-rail__item {
+    width: auto;
+    min-width: 62px;
+    height: 46px;
+    padding: 0 10px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+
+  .trikomi-rail__item--active {
+    height: 46px;
   }
 
   .trikomi-explore-wrapper,
   .trikomi-customizer-wrapper {
+    width: 100%;
     height: auto;
-    max-height: none;
+    flex: 1;
+    max-height: 100%;
     min-height: 0;
+    overflow: hidden;
+  }
+
+  .trikomi-explore {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .trikomi-customizer {
+    height: 100%;
+    overflow-y: auto;
   }
 
   .trikomi-stage {
-    grid-column: 1 / -1;
-    min-height: 360px;
-    height: auto;
-    order: -2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -1302,13 +1407,14 @@ body.xr-tryon-active .trikomi-backdrop {
   }
 
   .trikomi-stage__viewport {
-    min-height: 360px;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
   }
 
   .trikomi-dock {
-    position: absolute;
-    bottom: 12px;
+    position: fixed;
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     margin: 0;
@@ -1317,12 +1423,16 @@ body.xr-tryon-active .trikomi-backdrop {
 
   .trikomi-promo-card {
     margin-left: 0;
+    padding: 10px 12px;
   }
-}
 
-@media (max-width: 680px) {
-  .trikomi-workspace {
-    grid-template-columns: 1fr;
+  .trikomi-promo-card__visual {
+    width: 78px;
+    height: 40px;
+  }
+
+  .trikomi-footer {
+    padding: 8px 16px max(12px, env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1330,27 +1440,51 @@ body.xr-tryon-active .trikomi-backdrop {
   .trikomi-topnav {
     height: 58px;
     padding: 0 12px;
+    gap: 8px;
   }
 
   .trikomi-topnav__left {
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
   }
 
   .trikomi-brand__name {
     font-size: 13px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
   }
 
   .trikomi-topnav__actions {
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
   }
 
   .trikomi-nav {
     display: none;
   }
 
+  .trikomi-panel-toggles {
+    top: 68px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .trikomi-drawer-group {
+    top: 112px;
+    bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+    width: min(300px, calc(100vw - 24px));
+  }
+
+  .trikomi-drawer-group--left {
+    left: 12px;
+  }
+
+  .trikomi-drawer-group--right {
+    right: 12px;
+  }
+
   .trikomi-dock {
-    bottom: 12px;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
     gap: 12px;
     padding: 6px 12px;
     max-width: calc(100vw - 24px);
@@ -1358,9 +1492,10 @@ body.xr-tryon-active .trikomi-backdrop {
 
   .trikomi-footer {
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
     text-align: center;
-    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    font-size: 9.5px;
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1373,6 +1508,7 @@ body.xr-tryon-active .trikomi-backdrop {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: 2;
   overflow: hidden;
   pointer-events: auto;

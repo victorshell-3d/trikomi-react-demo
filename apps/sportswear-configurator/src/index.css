@@ -1426,11 +1426,17 @@ html, body, #root {
 
 .uv-editor-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
+  gap: 8px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.uv-editor-header > div:first-child {
+  min-width: 180px;
+  flex: 1 1 200px;
 }
 
 .uv-editor-title {
@@ -1442,14 +1448,15 @@ html, body, #root {
 
 .uv-editor-subtitle {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--color-dark-muted);
 }
 
 .uv-editor-header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 8px;
 }
 
 .uv-editor-toggle {
@@ -1712,40 +1719,156 @@ html, body, #root {
   grid-template-columns: minmax(0, 1fr) 268px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
+  /* Small/tablet screens (and narrow split windows): dedicate full viewport to the 2D SVG Pattern Studio */
   .luxury-studio-stage.split-uv-active .canvas-wrapper {
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 40vh;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
   }
 
-  .luxury-studio-stage.split-uv-active .alive-bottom-dock {
-    left: 50%;
-    bottom: calc(60vh + 10px);
-    max-width: calc(100% - 20px);
-  }
-
+  .luxury-studio-stage.split-uv-active .alive-bottom-dock,
   .luxury-studio-stage.split-uv-active .dock-tooltip-bubble {
-    left: 50%;
-    bottom: calc(60vh + 78px);
-    max-width: calc(100% - 20px);
+    display: none;
   }
 
   .uv-split-dock {
-    top: 40vh;
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
+    height: 100dvh;
     border-right: none;
-    border-top: 1px solid rgba(15, 23, 42, 0.14);
-    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
+    border-top: none;
+    box-shadow: none;
+    z-index: 1200;
+  }
+
+  .uv-split-dock.uv-fullscreen {
+    top: 0;
+    height: 100dvh;
+  }
+
+  .uv-editor-modal {
+    width: 100vw;
+    max-height: 100dvh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .uv-editor-modal.uv-split-panel {
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .uv-editor-header {
+    gap: 8px 10px;
+    padding: 10px 14px;
+  }
+
+  .uv-editor-title {
+    font-size: 15px;
+  }
+
+  .uv-editor-subtitle {
+    font-size: 11px;
+  }
+
+  .uv-editor-header-actions {
+    gap: 6px 8px;
+  }
+
+  .uv-editor-close-btn {
+    margin-left: auto;
+    padding: 6px 12px;
+  }
+
+  .uv-editor-body {
+    grid-template-columns: minmax(0, 1fr) 290px;
   }
 
   .uv-split-panel .uv-editor-body {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+
+  .uv-editor-canvas-wrap {
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  .uv-svg-handle {
+    width: 24px;
+    height: 24px;
+  }
+
+  .uv-svg-handle-resize {
+    right: -12px;
+    bottom: -12px;
+  }
+
+  .uv-svg-handle-rotate {
+    top: -32px;
+  }
+}
+
+@media (max-width: 780px) {
+  .uv-editor-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .uv-editor-body,
+  .uv-split-panel .uv-editor-body {
     grid-template-columns: 1fr;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .uv-editor-canvas-wrap {
+    padding: 10px;
+    min-height: clamp(240px, 42dvh, 420px);
+    overflow: hidden;
+  }
+
+  .uv-editor-canvas-stack {
+    max-width: min(100%, 420px);
+  }
+
+  .uv-editor-sidebar {
+    border-left: none;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 12px;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  .uv-editor-header-actions {
+    gap: 5px 6px;
+  }
+
+  .uv-editor-toggle {
+    font-size: 11px;
+  }
+
+  .uv-zoom-controls .uv-editor-secondary-btn {
+    padding: 4px 6px;
+    min-width: 24px;
+    font-size: 11px;
+  }
+
+  .uv-editor-canvas-wrap {
+    min-height: clamp(220px, 38dvh, 320px);
+    padding: 8px;
+  }
+
+  .uv-editor-sidebar {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .uv-editor-btn-row {
+    flex-wrap: wrap;
   }
 }
 
