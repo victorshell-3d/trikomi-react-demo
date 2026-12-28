@@ -154,7 +154,7 @@
   <g transform="translate(67.2, 1071.2) scale(0.87821, 1.59964)">
     <use href="#__zoneLeftSleeveBody"/>
   </g>
-  <g transform="translate(91.5, 1924.4) scale(0.78101, -1.74657)">
+  <g transform="translate(67.2, 1924.4) scale(0.87821, -1.74657)">
     <use href="#__zoneLeftSleeveBody"/>
   </g>
 
@@ -162,7 +162,7 @@
   <g transform="translate(620.1, 1071.2) scale(0.87823, 1.59964)">
     <use href="#__zoneRightSleeveBody"/>
   </g>
-  <g transform="translate(644.4, 1924.4) scale(0.78103, -1.74657)">
+  <g transform="translate(620.1, 1924.4) scale(0.87823, -1.74657)">
     <use href="#__zoneRightSleeveBody"/>
   </g>
 
