@@ -202,8 +202,10 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
     islandsRef.current = islands;
     const [bgColor, setBgColor] = useState('#111827');
     const [baseSvgPreviewUrl, setBaseSvgPreviewUrl] = useState<string | null>(null);
+    const [showBaseSvg, setShowBaseSvg] = useState(true);
+    const [bgIsPattern, setBgIsPattern] = useState(false);
     const baseSvgUrlRef = useRef<string | null>(null);
-    baseSvgUrlRef.current = baseSvgPreviewUrl;
+    baseSvgUrlRef.current = showBaseSvg ? baseSvgPreviewUrl : null;
     const [zoom, setZoom] = useState(1);
     const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -614,21 +616,23 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
       const svgMarkup = buildPatternSVG(config, `svg-${Date.now()}-`);
       const dataUrl = svgToDataUrl(svgMarkup);
 
-      let x = 0;
-      let y = 0;
-      let width = 1;
-      let height = 1;
-      let name = `Full UV · ${config.engine}`;
-
-      if (target === 'zone') {
-        const z = zones.find((item) => item.id === activeZoneId);
-        if (!z) return;
-        x = z.uMin;
-        y = 1 - z.vMax;
-        width = z.uMax - z.uMin;
-        height = z.vMax - z.vMin;
-        name = `${z.label} · ${config.engine}`;
+      if (target === 'full') {
+        setBaseSvgPreviewUrl(dataUrl);
+        setShowBaseSvg(true);
+        setBgIsPattern(true);
+        setSelectedLayerId(null);
+        baseSvgUrlRef.current = dataUrl;
+        syncUnifiedSvg(layersRef.current, bgColor);
+        return;
       }
+
+      const z = zones.find((item) => item.id === activeZoneId);
+      if (!z) return;
+      const x = z.uMin;
+      const y = 1 - z.vMax;
+      const width = z.uMax - z.uMin;
+      const height = z.vMax - z.vMin;
+      const name = `${z.label} · ${config.engine}`;
 
       const newLayer: UnifiedSvgLayer = {
         id: `layer-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -648,7 +652,7 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
         },
       };
 
-      const next = target === 'full' ? [newLayer, ...layersRef.current] : [...layersRef.current, newLayer];
+      const next = [...layersRef.current, newLayer];
       setSelectedLayerId(newLayer.id);
       commitLayers(next);
     };
@@ -707,6 +711,11 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
             frame: { ...nextCfg.frame },
           },
         });
+      } else if (!sel && bgIsPattern && showBaseSvg) {
+        const dataUrl = svgToDataUrl(buildPatternSVG(nextCfg, `svg-${Date.now()}-`));
+        setBaseSvgPreviewUrl(dataUrl);
+        baseSvgUrlRef.current = dataUrl;
+        syncUnifiedSvg(layersRef.current, bgColor);
       }
     };
 
@@ -821,6 +830,19 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                   }}
                 />
               </label>
+              <label className="uv-editor-toggle" title="Toggle base garment SVG">
+                <input
+                  type="checkbox"
+                  checked={showBaseSvg}
+                  onChange={(e) => {
+                    const nextShow = e.target.checked;
+                    setShowBaseSvg(nextShow);
+                    baseSvgUrlRef.current = nextShow ? baseSvgPreviewUrl : null;
+                    syncUnifiedSvg(layersRef.current, bgColor);
+                  }}
+                />
+                Base SVG
+              </label>
               <label className="uv-editor-toggle" title="Hold Alt while dragging to bypass">
                 <input
                   type="checkbox"
@@ -867,7 +889,7 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                 onPointerLeave={() => setHoveredZoneId(null)}
               >
                 {/* Layer -1: Active garment design SVG aligned to exact UV [0..1] viewport */}
-                {baseSvgPreviewUrl && (
+                {showBaseSvg && baseSvgPreviewUrl && (
                   <img
                     src={baseSvgPreviewUrl}
                     alt="Active garment design"
@@ -988,13 +1010,13 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                 <div className="uv-editor-section-title">
                   Zones ({zones.length})
                 </div>
-                <div className="uv-editor-island-list" style={{ maxHeight: 132 }}>
+                <div className="uv-editor-island-list">
                   {zones.map((z) => (
                     <button
                       key={z.id}
                       type="button"
                       className={`uv-editor-island-item ${z.id === activeZoneId ? 'active' : ''}`}
-                      onClick={() => setActiveZoneId(z.id)}
+                      onClick={() => setActiveZoneId((prev) => (prev === z.id ? null : z.id))}
                       onPointerEnter={() => setHoveredZoneId(z.id)}
                       onPointerLeave={() => setHoveredZoneId((prev) => (prev === z.id ? null : prev))}
                     >
@@ -1021,6 +1043,7 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                   <button
                     type="button"
                     className="uv-editor-primary-btn"
+                    title={activeZone ? `Generate pattern for ${activeZone.label}` : 'Select a zone first'}
                     onClick={() => generatePatternLayer('zone')}
                     disabled={!activeZone}
                   >
@@ -1029,9 +1052,10 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                   <button
                     type="button"
                     className="uv-editor-secondary-btn"
+                    title="Replace base SVG with a full-canvas background pattern"
                     onClick={() => generatePatternLayer('full')}
                   >
-                    Full UV Area
+                    Full BG
                   </button>
                 </div>
                 <button
@@ -1042,7 +1066,25 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                   + Upload Infographic / Image (SVG/PNG)
                 </button>
 
-                <div className="pattern-gen-panel" style={{ marginTop: 6 }}>
+                {(() => {
+                  const canEditPattern = Boolean(
+                    (selectedLayer && selectedLayer.kind === 'pattern') ||
+                    (!selectedLayer && bgIsPattern && showBaseSvg)
+                  );
+                  return (
+                    <fieldset
+                      disabled={!canEditPattern}
+                      title={canEditPattern ? undefined : 'Select a pattern layer or click Full BG first'}
+                      style={{
+                        border: 'none',
+                        padding: 0,
+                        margin: 0,
+                        minWidth: 0,
+                        opacity: canEditPattern ? 1 : 0.45,
+                        cursor: canEditPattern ? 'auto' : 'not-allowed',
+                      }}
+                    >
+                      <div className="pattern-gen-panel" style={{ marginTop: 6 }}>
                   <label className="pattern-gen-field" style={{ gridColumn: '1 / -1' }}>
                     <span className="pattern-gen-label">Preset</span>
                     <select
@@ -1313,6 +1355,9 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                     </button>
                   </div>
                 </div>
+                    </fieldset>
+                  );
+                })()}
               </div>
 
               <div className="uv-editor-section">
@@ -1322,7 +1367,7 @@ export const UVPatternEditorModal: React.FC<UVPatternEditorModalProps> = observe
                     No layers yet. Generate a pattern or upload an infographic.
                   </p>
                 ) : (
-                  <div className="uv-editor-island-list" style={{ maxHeight: 130 }}>
+                  <div className="uv-editor-layer-list">
                     {[...layers].reverse().map((layer) => (
                       <div
                         key={layer.id}

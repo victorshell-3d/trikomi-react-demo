@@ -39,6 +39,7 @@ type ActivePanel =
   | 'pattern'
   | 'color'
   | 'texture'
+  | 'appearance'
   | 'logo'
   | 'text'
   | 'roster'
@@ -255,18 +256,18 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
         >
           {/* 1. SMART TOGGLEABLE GARMENT BUILDER */}
           {activePanel === 'wear' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 310, maxWidth: 460 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
               {/* Category switch: Top vs Bottom */}
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {(['top', 'bottom'] as const).map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     className={`micro-pill-btn ${configStore.garmentCategory === cat ? 'active' : ''}`}
                     onClick={() => configStore.setGarmentCategory(cat)}
-                    style={{ flex: 1, justifyContent: 'center' }}
+                    style={{ flex: '1 1 0', minWidth: 0, justifyContent: 'center', whiteSpace: 'nowrap', padding: '7px 10px' }}
                   >
-                    <span className="pill-text">{cat === 'top' ? 'Top Wear (33)' : 'Bottom Wear (3)'}</span>
+                    <span className="pill-text">{cat === 'top' ? 'Top Wear (37)' : 'Bottom Wear (3)'}</span>
                   </button>
                 ))}
               </div>
@@ -378,9 +379,9 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
               )}
 
               {/* Live resolved preset badge */}
-              <div style={{ fontSize: 11, color: '#475569', borderTop: '1px solid #e2e8f0', paddingTop: 6, display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                <strong style={{ color: '#0f172a' }}>{configStore.activePresetLabel}</strong>
-                <code style={{ fontSize: 10, color: '#6366f1' }}>{configStore.activePresetId}</code>
+              <div style={{ fontSize: 11, color: '#475569', borderTop: '1px solid #e2e8f0', paddingTop: 6, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '4px 10px', minWidth: 0 }}>
+                <strong style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>{configStore.activePresetLabel}</strong>
+                <code style={{ fontSize: 10, color: '#6366f1', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{configStore.activePresetId}</code>
               </div>
             </div>
           )}
@@ -592,8 +593,15 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                       return (
                         <button
                           key={hex}
+                          type="button"
                           className={`micro-swatch ${isSelected ? 'selected' : ''}`}
-                          style={{ backgroundColor: hex }}
+                          disabled={!activePartId}
+                          style={{
+                            backgroundColor: hex,
+                            opacity: activePartId ? 1 : 0.45,
+                            cursor: activePartId ? 'pointer' : 'not-allowed',
+                          }}
+                          title={activePartId ? hex : 'Select a color part first'}
                           onClick={() => {
                             if (sportswearPlugin && activePartId) {
                               sportswearPlugin.setPartColor(activePartId, hex);
@@ -637,7 +645,7 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
 
           {/* 4. FABRIC PANEL */}
           {activePanel === 'texture' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 420 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', minWidth: 0, maxWidth: 420 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {FABRIC_OPTIONS.map((opt) => (
                   <button
@@ -650,47 +658,63 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                   </button>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: 6, borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
-                <button
-                  type="button"
-                  className={`micro-pill-btn ${configStore.showAo ? 'active' : ''}`}
-                  onClick={() => configStore.setShowAo(!configStore.showAo)}
-                >
-                  <span className="pill-text">Baked AO</span>
-                </button>
-                <button
-                  type="button"
-                  className={`micro-pill-btn ${configStore.innerWhite ? 'active' : ''}`}
-                  onClick={() => configStore.setInnerWhite(!configStore.innerWhite)}
-                >
-                  <span className="pill-text">Inner White Lining</span>
-                </button>
-                <button
-                  type="button"
-                  className={`micro-pill-btn ${configStore.showStitches ? 'active' : ''}`}
-                  onClick={() => configStore.setShowStitches(!configStore.showStitches)}
-                >
-                  <span className="pill-text">Hem Stitches</span>
-                </button>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
-                <button
-                  type="button"
-                  className={`micro-pill-btn ${configStore.showEnvMap ? 'active' : ''}`}
-                  onClick={() => configStore.setShowEnvMap(!configStore.showEnvMap)}
-                >
-                  <span className="pill-text">{configStore.showEnvMap ? 'Show Envmap: On' : 'Show Envmap: Off'}</span>
-                </button>
-                {ENV_MAP_OPTIONS.map((envOpt) => (
+            </div>
+          )}
+
+          {/* 4b. APPEARANCE PANEL */}
+          {activePanel === 'appearance' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', minWidth: 0, maxWidth: 420 }}>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748b', marginBottom: 5 }}>
+                  Details
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   <button
-                    key={envOpt.id}
                     type="button"
-                    className={`micro-pill-btn ${configStore.envMapId === envOpt.id ? 'active' : ''}`}
-                    onClick={() => configStore.setEnvMapId(envOpt.id)}
+                    className={`micro-pill-btn ${configStore.showAo ? 'active' : ''}`}
+                    onClick={() => configStore.setShowAo(!configStore.showAo)}
                   >
-                    <span className="pill-text">{envOpt.label}</span>
+                    <span className="pill-text">Baked AO</span>
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className={`micro-pill-btn ${configStore.innerWhite ? 'active' : ''}`}
+                    onClick={() => configStore.setInnerWhite(!configStore.innerWhite)}
+                  >
+                    <span className="pill-text">Inner White Lining</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`micro-pill-btn ${configStore.showStitches ? 'active' : ''}`}
+                    onClick={() => configStore.setShowStitches(!configStore.showStitches)}
+                  >
+                    <span className="pill-text">Hem Stitches</span>
+                  </button>
+                </div>
+              </div>
+              <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
+                <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748b', marginBottom: 5 }}>
+                  Environment
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <button
+                    type="button"
+                    className={`micro-pill-btn ${configStore.showEnvMap ? 'active' : ''}`}
+                    onClick={() => configStore.setShowEnvMap(!configStore.showEnvMap)}
+                  >
+                    <span className="pill-text">{configStore.showEnvMap ? 'Show Envmap: On' : 'Show Envmap: Off'}</span>
+                  </button>
+                  {ENV_MAP_OPTIONS.map((envOpt) => (
+                    <button
+                      key={envOpt.id}
+                      type="button"
+                      className={`micro-pill-btn ${configStore.envMapId === envOpt.id ? 'active' : ''}`}
+                      onClick={() => configStore.setEnvMapId(envOpt.id)}
+                    >
+                      <span className="pill-text">{envOpt.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -726,32 +750,39 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                   {validPlacements.map((p) => {
-                    const isAct = configStore.activePlacementId === p.id;
+                    const hasActiveLogo = Boolean(
+                      selectedLogoId && logos.some((l) => l.id === selectedLogoId)
+                    );
+                    const isAct = hasActiveLogo && configStore.activePlacementId === p.id;
                     return (
                       <button
                         key={p.id}
                         type="button"
                         className={`micro-pill-btn ${isAct ? 'active' : ''}`}
-                        title={p.label}
+                        disabled={!hasActiveLogo}
+                        style={{
+                          opacity: hasActiveLogo ? 1 : 0.45,
+                          cursor: hasActiveLogo ? 'pointer' : 'not-allowed',
+                        }}
+                        title={hasActiveLogo ? p.label : 'Select or upload a logo first'}
                         onClick={() => {
+                          if (!hasActiveLogo || !sportswearPlugin || !selectedLogoId) return;
                           configStore.setActivePlacement(p.id);
-                          if (sportswearPlugin && selectedLogoId) {
-                            const existing = sportswearPlugin.logos.find(
-                              (l) => l.id === selectedLogoId && !l.isText
-                            );
-                            if (existing) {
-                              const aspect = existing.height > 0 ? existing.width / existing.height : 1;
-                              const nextW = aspect >= 1 ? p.size : Math.round(p.size * aspect);
-                              const nextH = aspect >= 1 ? Math.round(p.size / aspect) : p.size;
-                              sportswearPlugin.updateLogo(existing.id, {
-                                x: p.x - nextW / 2,
-                                y: p.y - nextH / 2,
-                                width: nextW,
-                                height: nextH,
-                              });
-                            }
+                          const existing = sportswearPlugin.logos.find(
+                            (l) => l.id === selectedLogoId && !l.isText
+                          );
+                          if (existing) {
+                            const aspect = existing.height > 0 ? existing.width / existing.height : 1;
+                            const nextW = aspect >= 1 ? p.size : Math.round(p.size * aspect);
+                            const nextH = aspect >= 1 ? Math.round(p.size / aspect) : p.size;
+                            sportswearPlugin.updateLogo(existing.id, {
+                              x: p.x - nextW / 2,
+                              y: p.y - nextH / 2,
+                              width: nextW,
+                              height: nextH,
+                            });
                           }
-                          sportswearPlugin?.setView(p.cameraView);
+                          sportswearPlugin.setView(p.cameraView);
                         }}
                       >
                         <span className="pill-text">{p.shortLabel}</span>
@@ -899,26 +930,31 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                 {SPORTS_FONTS.map((f) => {
                   const activeText = texts.find((t) => t.id === selectedLogoId);
                   const curFont = activeText?.fontFamily || selectedFont;
-                  const isSel = curFont === f.id;
+                  const isSel = Boolean(activeText) && curFont === f.id;
                   return (
                     <button
                       key={f.id}
                       type="button"
                       className={`micro-pill-btn ${isSel ? 'active' : ''}`}
-                      style={{ fontFamily: `"${f.id}", sans-serif` }}
+                      disabled={!activeText}
+                      style={{
+                        fontFamily: `"${f.id}", sans-serif`,
+                        opacity: activeText ? 1 : 0.45,
+                        cursor: activeText ? 'pointer' : 'not-allowed',
+                      }}
+                      title={activeText ? f.label : 'Select a text overlay first'}
                       onClick={() => {
+                        if (!activeText || !sportswearPlugin) return;
                         setSelectedFont(f.id);
-                        if (activeText && sportswearPlugin) {
-                          const prevCx = activeText.x + activeText.width / 2;
-                          const prevCy = activeText.y + activeText.height / 2;
-                          sportswearPlugin.updateText(activeText.id, { fontFamily: f.id });
-                          const updated = sportswearPlugin.logos.find((l) => l.id === activeText.id);
-                          if (updated) {
-                            sportswearPlugin.updateLogo(activeText.id, {
-                              x: prevCx - updated.width / 2,
-                              y: prevCy - updated.height / 2,
-                            });
-                          }
+                        const prevCx = activeText.x + activeText.width / 2;
+                        const prevCy = activeText.y + activeText.height / 2;
+                        sportswearPlugin.updateText(activeText.id, { fontFamily: f.id });
+                        const updated = sportswearPlugin.logos.find((l) => l.id === activeText.id);
+                        if (updated) {
+                          sportswearPlugin.updateLogo(activeText.id, {
+                            x: prevCx - updated.width / 2,
+                            y: prevCy - updated.height / 2,
+                          });
                         }
                       }}
                     >
@@ -984,9 +1020,15 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                         <button
                           key={m.id}
                           type="button"
-                          className={`micro-pill-btn ${curMode === m.id ? 'active' : ''}`}
+                          className={`micro-pill-btn ${activeText && curMode === m.id ? 'active' : ''}`}
                           disabled={!activeText}
+                          style={{
+                            opacity: activeText ? 1 : 0.45,
+                            cursor: activeText ? 'pointer' : 'not-allowed',
+                          }}
+                          title={activeText ? m.label : 'Select a text overlay first'}
                           onClick={() => {
+                            if (!activeText) return;
                             if (m.id === 'none') {
                               applyTextPatch({ strokeWidth: 0, outlineGap: 0, outlineOffset: 0 });
                             } else if (m.id === 'outline') {
@@ -1058,35 +1100,63 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                 );
               })()}
 
-              <div className="swatch-ribbon" style={{ marginTop: '8px' }}>
-                {COLOR_PALETTE.map((hex) => {
-                  const activeText = texts.find((t) => t.id === selectedLogoId);
-                  const currentHex = activeText?.textColor || selectedTextColor;
-                  const isSelected = currentHex.toLowerCase() === hex.toLowerCase();
-                  return (
-                    <button
-                      key={hex}
-                      className={`micro-swatch ${isSelected ? 'selected' : ''}`}
-                      style={{ backgroundColor: hex }}
-                      onClick={() => handleTextColorSelect(hex)}
-                      title={hex}
-                    />
-                  );
-                })}
+              {(() => {
+                const activeText = texts.find((t) => t.id === selectedLogoId);
+                return (
+                  <div className="swatch-ribbon" style={{ marginTop: '8px' }}>
+                    {COLOR_PALETTE.map((hex) => {
+                      const currentHex = activeText?.textColor || selectedTextColor;
+                      const isSelected = Boolean(activeText) && currentHex.toLowerCase() === hex.toLowerCase();
+                      return (
+                        <button
+                          key={hex}
+                          type="button"
+                          className={`micro-swatch ${isSelected ? 'selected' : ''}`}
+                          disabled={!activeText}
+                          style={{
+                            backgroundColor: hex,
+                            opacity: activeText ? 1 : 0.45,
+                            cursor: activeText ? 'pointer' : 'not-allowed',
+                          }}
+                          onClick={() => {
+                            if (!activeText) return;
+                            handleTextColorSelect(hex);
+                          }}
+                          title={activeText ? hex : 'Select a text overlay first'}
+                        />
+                      );
+                    })}
 
-                <label className="native-picker-trigger" title="Custom Text Color">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  <input
-                    type="color"
-                    value={texts.find((t) => t.id === selectedLogoId)?.textColor || selectedTextColor}
-                    onInput={(e) => handleTextColorSelect((e.currentTarget as HTMLInputElement).value)}
-                    onChange={(e) => handleTextColorSelect(e.target.value)}
-                    className="hidden-color-input"
-                  />
-                </label>
-              </div>
+                    <label
+                      className="native-picker-trigger"
+                      title={activeText ? 'Custom Text Color' : 'Select a text overlay first'}
+                      style={{
+                        opacity: activeText ? 1 : 0.45,
+                        cursor: activeText ? 'pointer' : 'not-allowed',
+                        pointerEvents: activeText ? 'auto' : 'none',
+                      }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      <input
+                        type="color"
+                        disabled={!activeText}
+                        value={activeText?.textColor || selectedTextColor}
+                        onInput={(e) => {
+                          if (!activeText) return;
+                          handleTextColorSelect((e.currentTarget as HTMLInputElement).value);
+                        }}
+                        onChange={(e) => {
+                          if (!activeText) return;
+                          handleTextColorSelect(e.target.value);
+                        }}
+                        className="hidden-color-input"
+                      />
+                    </label>
+                  </div>
+                );
+              })()}
 
               {textCount > 0 && (
                 <div className="chips-scroller" style={{ marginTop: '8px' }}>
@@ -1315,6 +1385,21 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
             </svg>
           </div>
           <span className="dock-label">Fabric</span>
+        </button>
+
+        {/* 4b. Appearance Button */}
+        <button
+          className={`mobile-dock-btn ${activePanel === 'appearance' ? 'active' : ''}`}
+          onClick={() => togglePanel('appearance')}
+          aria-label="Appearance"
+        >
+          <div className="dock-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </div>
+          <span className="dock-label">Appearance</span>
         </button>
 
         {/* 5. Logo Button */}
