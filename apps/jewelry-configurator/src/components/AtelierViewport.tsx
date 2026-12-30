@@ -135,7 +135,25 @@ interface CachedPiece {
   hasPearl: boolean;
   coloredLabel: string;
   targetCenter: THREE.Vector3;
-  targetDist: number;
+  boxSize: THREE.Vector3;
+  baseDist: number;
+}
+
+function computeFrameDistance(
+  camera: THREE.PerspectiveCamera,
+  boxSize: THREE.Vector3,
+  baseDist: number,
+): number {
+  const fovRad = THREE.MathUtils.degToRad(camera.fov || 32);
+  const aspect = camera.aspect > 0 ? camera.aspect : 1;
+  const tanHalfV = Math.tan(fovRad / 2);
+  const tanHalfH = tanHalfV * aspect;
+  const distV = boxSize.y / (2 * tanHalfV);
+  const distH = Math.max(boxSize.x, boxSize.z) / (2 * tanHalfH);
+  const fitDist = Math.max(distV, distH);
+  // Generous margin on portrait phones so the piece stays clear of top/bottom controls
+  const pad = aspect < 0.85 ? 1.55 : 1.35;
+  return Math.max(baseDist, fitDist * pad) + Math.max(boxSize.x, boxSize.z) * 0.25;
 }
 
 interface ViewportInternals {
@@ -232,10 +250,11 @@ export const AtelierViewport = forwardRef<AtelierViewportHandle, AtelierViewport
       state.activeColoredMats = cached.coloredMats;
       state.activePieceId = pieceId;
 
+      const framedDist = computeFrameDistance(state.camera, cached.boxSize, cached.baseDist);
       state.camera.position.set(
         cached.targetCenter.x,
         cached.targetCenter.y,
-        cached.targetCenter.z + cached.targetDist,
+        cached.targetCenter.z + framedDist,
       );
       state.controls.target.copy(cached.targetCenter);
       state.controls.update();
@@ -329,12 +348,10 @@ export const AtelierViewport = forwardRef<AtelierViewportHandle, AtelierViewport
       result.root.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(result.root);
       const targetCenter = new THREE.Vector3(0, 0, 0);
-      let targetDist = dist;
+      const boxSize = new THREE.Vector3(10, 10, 10);
       if (!box.isEmpty()) {
-        const size = box.getSize(new THREE.Vector3());
+        box.getSize(boxSize);
         box.getCenter(targetCenter);
-        const maxDim = Math.max(size.x, size.y, size.z);
-        targetDist = maxDim * 1.5;
       }
 
       const cached: CachedPiece = {
@@ -344,7 +361,8 @@ export const AtelierViewport = forwardRef<AtelierViewportHandle, AtelierViewport
         hasPearl,
         coloredLabel,
         targetCenter,
-        targetDist,
+        boxSize,
+        baseDist: dist,
       };
       state.pieceCache.set(targetPiece.id, cached);
 
