@@ -58,6 +58,8 @@ interface PersistedSnapshot {
   showAo: boolean;
   innerWhite: boolean;
   showStitches: boolean;
+  envMapId?: string;
+  showEnvMap?: boolean;
   roster: RosterEntry[];
   activeRosterId: string | null;
   overlays?: OverlaySnapshot[];
@@ -155,6 +157,8 @@ export class ConfiguratorStore {
       showAo: this.showAo,
       innerWhite: this.innerWhite,
       showStitches: this.showStitches,
+      envMapId: this.envMapId,
+      showEnvMap: this.showEnvMap,
       roster: this.roster.map((r) => ({ ...r })),
       activeRosterId: this.activeRosterId,
       overlays: this.overlayBridge ? this.overlayBridge.get() : undefined,
@@ -180,6 +184,8 @@ export class ConfiguratorStore {
       this.showAo = snap.showAo;
       this.innerWhite = snap.innerWhite;
       this.showStitches = snap.showStitches;
+      if (snap.envMapId !== undefined) this.envMapId = snap.envMapId;
+      if (snap.showEnvMap !== undefined) this.showEnvMap = snap.showEnvMap;
       this.roster = snap.roster.map((r) => ({ ...r }));
       this.activeRosterId = snap.activeRosterId;
       if (snap.overlays && this.overlayBridge) {
@@ -351,11 +357,17 @@ export class ConfiguratorStore {
   }
 
   setEnvMapId(id: string) {
+    if (this.envMapId === id) return;
+    this.recordChange();
     this.envMapId = id;
+    this.persist();
   }
 
   setShowEnvMap(show: boolean) {
+    if (this.showEnvMap === show) return;
+    this.recordChange();
     this.showEnvMap = show;
+    this.persist();
   }
 
   setActivePlacement(placementId: string) {
@@ -382,6 +394,9 @@ export class ConfiguratorStore {
   }
 
   setCategoryColors(colors: string[], category: GarmentCategory = this.garmentCategory) {
+    const prev = this.colorsByCategory[category];
+    if (prev && prev.length === colors.length && prev.every((c, i) => c === colors[i])) return;
+    this.recordChange();
     this.colorsByCategory[category] = [...colors];
     this.persist();
   }
