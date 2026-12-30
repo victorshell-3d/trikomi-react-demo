@@ -502,3 +502,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Always force fixed A4 desktop layout during PDF export regardless of device width */
+.tech-pack-a4.exporting-pdf {
+  width: 210mm !important;
+  max-width: none !important;
+  min-height: 297mm !important;
+  padding: 15mm !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-header {
+  flex-direction: row !important;
+  align-items: flex-end !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-meta {
+  text-align: right !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-meta-item {
+  justify-content: flex-end !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-brand h1 {
+  font-size: 24px !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-row {
+  flex-direction: row !important;
+  gap: 30px !important;
+}
+
+.tech-pack-a4.exporting-pdf .tp-renders-grid,
+.tech-pack-a4.exporting-pdf .tp-colors-grid,
+.tech-pack-a4.exporting-pdf .tp-assets-list {
+  grid-template-columns: repeat(2, 1fr) !important;
+}

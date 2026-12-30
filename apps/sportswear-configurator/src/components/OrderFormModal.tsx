@@ -2,7 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { GARMENT_SIZES, useConfigStore } from '../store/ConfiguratorStore';
 import { getPatternById, getWearById } from '../catalog/garmentCatalog';
-import { BOTTOM_STYLE_OPTIONS } from '../catalog/garmentPresets';
+import { BOTTOM_STYLE_OPTIONS, FABRIC_OPTIONS } from '../catalog/garmentPresets';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import './OrderFormModal.css';
 
@@ -33,7 +33,9 @@ export const OrderFormModal: React.FC = observer(() => {
   const parts = sportswearPlugin?.parts ?? [];
   const logos = sportswearPlugin?.logos ?? [];
   const texts = sportswearPlugin?.texts ?? [];
-  const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
+  const fabricLabel =
+    FABRIC_OPTIONS.find((f) => f.id === configStore.fabricMode)?.label ??
+    configStore.fabricMode;
   const currentWear = getWearById(configStore.selectedWearId);
   const currentPattern = getPatternById(currentWear, configStore.selectedPatternId);
   const garmentLabel =
@@ -43,21 +45,28 @@ export const OrderFormModal: React.FC = observer(() => {
 
   const generateAndDownloadPDF = () => {
     if (window.kendo && window.kendo.drawing) {
+      const sheet = document.getElementById('TechPackExport');
+      sheet?.classList.add('exporting-pdf');
+      const cleanup = () => sheet?.classList.remove('exporting-pdf');
       window.kendo.drawing
         .drawDOM("#TechPackExport", {
           scale: 1,
           height: "297mm",
           width: "210mm",
         })
-        .then(function(group: Record<string, unknown> | string | number | boolean) {
-          window.kendo.drawing.pdf.toBlob(group, (blob: Blob) => {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Sinalli_Tech_Pack.pdf';
-            a.click();
-          });
-        });
+        .then(
+          (group: Record<string, unknown> | string | number | boolean) => {
+            window.kendo.drawing.pdf.toBlob(group, (blob: Blob) => {
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'Sinalli_Tech_Pack.pdf';
+              a.click();
+              cleanup();
+            });
+          },
+          cleanup
+        );
     } else {
       console.error("Kendo not loaded. Make sure kendo.all.min.js is in index.html");
     }
@@ -117,7 +126,7 @@ export const OrderFormModal: React.FC = observer(() => {
                 <h3 className="tp-section-title">Material Spec</h3>
                 <div className="tp-box">
                   <span className="tp-label">Fabric Type:</span>
-                  <span className="tp-value">{fabricType.toUpperCase()}</span>
+                  <span className="tp-value">{fabricLabel}</span>
                 </div>
               </div>
 
