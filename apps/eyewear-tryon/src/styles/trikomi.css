@@ -2164,8 +2164,9 @@ body.xr-tryon-active .trikomi-backdrop {
   transform: translateX(-50%);
   z-index: 32;
   pointer-events: auto;
-  max-width: calc(100vw - 24px);
+  max-width: min(620px, calc(100vw - 720px));
   overflow-x: auto;
+  scrollbar-width: none;
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -2176,6 +2177,17 @@ body.xr-tryon-active .trikomi-backdrop {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.trikomi-collections-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .trikomi-collections-bar {
+    top: 128px;
+    max-width: calc(100vw - 24px);
+  }
 }
 
 .trikomi-empty-state {
