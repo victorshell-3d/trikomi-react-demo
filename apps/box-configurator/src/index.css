@@ -961,11 +961,11 @@ button.primary-btn:hover {
   }
 }
 
-/* Subtle bottom-left preset name watermark */
+/* Subtle top-left preset name watermark (clear of bottom toolbar) */
 .preset-watermark {
   position: absolute;
-  bottom: 16px;
-  left: 16px;
+  top: 18px;
+  left: 18px;
   z-index: 20;
   background: transparent;
   border: none;
@@ -1032,7 +1032,7 @@ button.primary-btn:hover {
 /* Mobile responsive styles */
 @media (max-width: 768px) {
   .preset-watermark {
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    top: 62px;
     left: 12px;
     font-size: 10px;
   }
@@ -1071,7 +1071,7 @@ button.primary-btn:hover {
     right: 8px;
     width: auto;
     height: min(44dvh, calc(100dvh - 140px));
-    max-height: calc(100dvh - 140px);
+    max-height: 40dvh;
     z-index: 100;
     background: rgba(12, 14, 30, 0.96);
     border-radius: 18px;
