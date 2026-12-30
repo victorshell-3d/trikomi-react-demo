@@ -85,6 +85,8 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
   const [activePanel, setActivePanel] = useState<ActivePanel>('color');
   const popupRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const patternRowRef = useRef<HTMLDivElement>(null);
+  const quickPatternStripRef = useRef<HTMLDivElement>(null);
 
   const [newTextStr, setNewTextStr] = useState('');
   const [selectedFont, setSelectedFont] = useState('Anton');
@@ -93,6 +95,24 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
   const [rosterName, setRosterName] = useState('');
   const [rosterNumber, setRosterNumber] = useState('');
   const [rosterSize, setRosterSize] = useState<GarmentSize>('L');
+
+  // Keep the selected pattern scrolled into view in both the Pattern panel and quick strip
+  useEffect(() => {
+    const scrollActiveIntoView = (container: HTMLDivElement | null) => {
+      if (!container) return;
+      const activeEl = container.querySelector<HTMLElement>('.active');
+      if (!activeEl) return;
+      const targetLeft = activeEl.offsetLeft - (container.clientWidth - activeEl.offsetWidth) / 2;
+      container.scrollLeft = Math.max(0, targetLeft);
+    };
+    const raf = requestAnimationFrame(() => {
+      if (activePanel === 'pattern') {
+        scrollActiveIntoView(patternRowRef.current);
+      }
+      scrollActiveIntoView(quickPatternStripRef.current);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activePanel, configStore.selectedPatternId, configStore.garmentCategory]);
 
   const togglePanel = (panel: ActivePanel) => {
     setActivePanel((prev) => (prev === panel ? null : panel));
@@ -401,7 +421,7 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
                   Open 2D UV Pattern Studio
                 </button>
               )}
-              <div className="thumb-cards-row">
+              <div className="thumb-cards-row" ref={patternRowRef}>
                 <button
                   type="button"
                   className={`thumb-card ${configStore.selectedPatternId === 'custom' || showCustomPattern ? 'active' : ''}`}
@@ -1507,7 +1527,7 @@ export const MobileConfigDock: React.FC<MobileConfigDockProps> = observer(({ onO
       )}
 
       {/* Bottom-Center Auto-Width Quick WebP Pattern Swatch Strip */}
-      <div className="quick-pattern-strip" role="region" aria-label="Quick Patterns">
+      <div className="quick-pattern-strip" ref={quickPatternStripRef} role="region" aria-label="Quick Patterns">
         {getPatternsForCategory(configStore.garmentCategory).map((pattern) => {
           const isSelected = configStore.selectedPatternId === pattern.id;
           return (
