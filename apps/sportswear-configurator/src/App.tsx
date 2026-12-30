@@ -30,6 +30,28 @@ const App = observer(() => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [configStore]);
 
+  useEffect(() => {
+    if (!isUVEditorOpen) return;
+    const pushedState = { ...(window.history.state || {}), uvEditor: true };
+    window.history.pushState(pushedState, '');
+
+    const onPopState = () => {
+      setIsUVEditorOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [isUVEditorOpen]);
+
+  const handleCloseUVEditor = () => {
+    if (window.history.state?.uvEditor) {
+      window.history.back();
+    } else {
+      setIsUVEditorOpen(false);
+    }
+  };
+
   return (
     <div className={`luxury-studio-stage ${isUVEditorOpen ? 'split-uv-active' : ''}`}>
       {/* 1. High-Key Softbox Studio Backdrop */}
@@ -94,7 +116,7 @@ const App = observer(() => {
       {/* Side-by-Side 2D SVG Pattern Studio Panel */}
       <UVPatternEditorModal
         isOpen={isUVEditorOpen}
-        onClose={() => setIsUVEditorOpen(false)}
+        onClose={handleCloseUVEditor}
       />
 
       {/* Order Form Modal Overlay */}
