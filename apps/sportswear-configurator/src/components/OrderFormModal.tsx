@@ -2,6 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { GARMENT_SIZES, useConfigStore } from '../store/ConfiguratorStore';
 import { getPatternById, getWearById } from '../catalog/garmentCatalog';
+import { BOTTOM_STYLE_OPTIONS } from '../catalog/garmentPresets';
 import { useViewerPlugins } from '../hooks/useViewerPlugins';
 import './OrderFormModal.css';
 
@@ -35,6 +36,10 @@ export const OrderFormModal: React.FC = observer(() => {
   const fabricType = sportswearPlugin?.fabricType ?? 'mesh';
   const currentWear = getWearById(configStore.selectedWearId);
   const currentPattern = getPatternById(currentWear, configStore.selectedPatternId);
+  const garmentLabel =
+    configStore.garmentCategory === 'bottom'
+      ? (BOTTOM_STYLE_OPTIONS.find((b) => b.id === configStore.bottomStyle)?.label ?? 'Shorts')
+      : currentWear.name;
 
   const generateAndDownloadPDF = () => {
     if (window.kendo && window.kendo.drawing) {
@@ -88,7 +93,7 @@ export const OrderFormModal: React.FC = observer(() => {
                 </div>
                 <div className="tp-meta-item">
                   <span className="tp-meta-label">Garment &amp; Pattern</span>
-                  <span className="tp-meta-value">{currentWear.name} — {currentPattern.name}</span>
+                  <span className="tp-meta-value">{garmentLabel} — {currentPattern.name}</span>
                 </div>
               </div>
             </div>
