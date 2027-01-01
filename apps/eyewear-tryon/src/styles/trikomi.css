@@ -327,6 +327,13 @@ body.xr-tryon-active .trikomi-backdrop {
   min-height: 0;
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .trikomi-customizer-wrapper {
+    min-height: 220px;
+    max-height: calc(100vh - 96px);
+  }
+}
+
 .trikomi-customizer {
   flex: 1;
   min-height: 0;

@@ -350,7 +350,9 @@ export const TryOnStage: React.FC<TryOnStageProps> = observer(({
       showcaseRadiusRef.current = Math.max(size.x, size.y, size.z, 0.5);
     }
 
-    const dist = showcaseRadiusRef.current * (zoomed ? 1.15 : 1.65);
+    const aspect = Math.max(viewer.camera.aspect || 1, 0.35);
+    const aspectFactor = aspect < 1 ? Math.min(1 / aspect, 2.2) : 1;
+    const dist = showcaseRadiusRef.current * (zoomed ? 1.15 : 1.65) * aspectFactor;
     viewer.camera.fov = 38;
     viewer.camera.position.set(
       showcaseRadiusRef.current * 0.25,
