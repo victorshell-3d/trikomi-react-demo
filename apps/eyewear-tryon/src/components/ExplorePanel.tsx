@@ -50,7 +50,7 @@ export const ExplorePanel: React.FC<ExplorePanelProps> = ({
             className="trikomi-explore__count-btn"
             onClick={() => onFilterChange('All')}
           >
-            {totalStylesCount} styles <span aria-hidden="true">›</span>
+            {products.length} styles <span aria-hidden="true">›</span>
           </button>
         </div>
 
