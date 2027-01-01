@@ -875,7 +875,7 @@ export const App: React.FC<AppProps> = ({ trackingBackend = 'mediapipe' }) => {
         </div>
       )}
 
-      <FooterBar />
+      {activeNav !== 'Builder' && <FooterBar />}
 
       <CartDrawer
         open={cartOpen}
