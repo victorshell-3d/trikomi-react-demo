@@ -2192,8 +2192,9 @@ body.xr-tryon-active .trikomi-backdrop {
 
 @media (max-width: 1024px) {
   .trikomi-collections-bar {
-    top: 128px;
-    max-width: calc(100vw - 24px);
+    top: auto;
+    bottom: 116px;
+    max-width: min(272px, calc(100vw - 32px));
   }
 }
 
