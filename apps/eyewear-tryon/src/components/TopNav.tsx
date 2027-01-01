@@ -77,7 +77,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           {cartCount > 0 && <span className="trikomi-cart-badge">{cartCount}</span>}
         </button>
 
-        <button type="button" className="trikomi-avatar-btn" aria-label="Account profile">
+        <button type="button" className="trikomi-avatar-btn" aria-label="Account profile" title="Account profile (demo only)">
           <img src={avatarUrl} alt="User avatar" className="trikomi-avatar-btn__img" />
         </button>
       </div>
