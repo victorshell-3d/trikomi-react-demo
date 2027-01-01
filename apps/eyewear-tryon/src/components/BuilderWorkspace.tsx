@@ -185,7 +185,7 @@ export const BuilderWorkspace: React.FC<BuilderWorkspaceProps> = observer(({
         <div className="trikomi-builder-toolbar__info">
           <span className="trikomi-builder-badge">{eyewearStore.frameMode}</span>
           <span className="trikomi-builder-active-name">
-            {activePreset?.name ?? product.name}
+            {activePreset?.name ?? 'Untitled Frame'}
           </span>
         </div>
 
