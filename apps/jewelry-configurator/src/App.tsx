@@ -65,9 +65,14 @@ function readInitialState(): ConfigState {
   }
   const hash = window.location.hash.replace('#', '');
   if (hash) {
-    const [pieceId, metal, gem, diamond, pearl] = hash.split('-');
+    const [pieceId, metal, gem, diamond, pearl, polishStr, fireStr, lightStr] = hash.split('-');
     const idx = CATALOG.findIndex((p) => p.id === pieceId);
     if (idx >= 0) {
+      const parseSlider = (v: string | undefined, fallback: number) => {
+        if (v === undefined || v === '') return fallback;
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 && n <= 100 ? n : fallback;
+      };
       return {
         ...DEFAULT_STATE,
         ringIndex: idx,
@@ -75,6 +80,9 @@ function readInitialState(): ConfigState {
         gem: isGemId(gem) ? gem : CATALOG[idx].defaultGem,
         diamond: isGemId(diamond) ? diamond : DEFAULT_STATE.diamond,
         pearl: isPearlId(pearl) ? pearl : DEFAULT_STATE.pearl,
+        polish: parseSlider(polishStr, DEFAULT_STATE.polish),
+        fire: parseSlider(fireStr, DEFAULT_STATE.fire),
+        light: parseSlider(lightStr, DEFAULT_STATE.light),
       };
     }
   }
@@ -245,7 +253,7 @@ export default function App() {
 
   const handleShare = () => {
     const base = window.location.href.split('#')[0].split('?')[0];
-    const link = `${base}#${activePiece.id}-${state.metal}-${state.gem}-${state.diamond}-${state.pearl}`;
+    const link = `${base}#${activePiece.id}-${state.metal}-${state.gem}-${state.diamond}-${state.pearl}-${state.polish}-${state.fire}-${state.light}`;
     if (navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(link);
     } else {
