@@ -142,7 +142,7 @@ export const ThreeCanvas: React.FC = observer(() => {
         });
         await plugin.refreshCompositorTexture();
       } else {
-        configStore.setCategoryColors(plugin.parts.map((p) => p.color), initialSide);
+        configStore.setCategoryColors(plugin.parts.map((p) => p.color), initialSide, false);
       }
 
       // Restore independent per-side overlays (seed default back number "09" for top only on first visit)
@@ -294,7 +294,7 @@ export const ThreeCanvas: React.FC = observer(() => {
       isSwitchingSideRef.current = true;
       // 1. Save outgoing side's live overlays & colors independently
       overlaysBySideRef.current[prevSide] = sportswearPlugin.logos.map((l) => ({ ...l }));
-      configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), prevSide);
+      configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), prevSide, false);
 
       // 2. Restore incoming side's independent overlays
       sportswearPlugin.selectedLogoId = null;
@@ -317,7 +317,7 @@ export const ThreeCanvas: React.FC = observer(() => {
             });
             await sportswearPlugin.refreshCompositorTexture();
           } else {
-            configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), side);
+            configStore.setCategoryColors(sportswearPlugin.parts.map((p) => p.color), side, false);
           }
         } finally {
           isSwitchingSideRef.current = false;
@@ -422,7 +422,28 @@ export const ThreeCanvas: React.FC = observer(() => {
         lastSnapshot = items.map((it) => ({ ...it }));
         lastJson = JSON.stringify(lastSnapshot);
         persistBySide();
-        restoringOverlay = false;
+        const restoredPatternId = configStore.selectedPatternByCategory[activeSide];
+        const restoredSvg =
+          restoredPatternId === 'custom' && configStore.customPatternSvgByCategory[activeSide]
+            ? configStore.customPatternSvgByCategory[activeSide]!
+            : getPatternSvgForCategory(restoredPatternId, activeSide);
+        const restoredColors = configStore.getCategoryColors(activeSide);
+        void (async () => {
+          restoringOverlay = true;
+          try {
+            await sportswearPlugin.setPattern(restoredSvg, false);
+            if (restoredColors && restoredColors.length > 0) {
+              sportswearPlugin.parts.forEach((p, idx) => {
+                if (restoredColors[idx]) {
+                  sportswearPlugin.setPartColor(p.id, restoredColors[idx]);
+                }
+              });
+              await sportswearPlugin.refreshCompositorTexture();
+            }
+          } finally {
+            restoringOverlay = false;
+          }
+        })();
       },
     });
 

@@ -198,6 +198,7 @@ export class ConfiguratorStore {
   }
 
   private recordChange(): void {
+    if (this.isRestoring) return;
     this.past.push(this.captureSnapshot());
     if (this.past.length > MAX_HISTORY) this.past.shift();
     this.future = [];
@@ -393,10 +394,10 @@ export class ConfiguratorStore {
     this.persist();
   }
 
-  setCategoryColors(colors: string[], category: GarmentCategory = this.garmentCategory) {
+  setCategoryColors(colors: string[], category: GarmentCategory = this.garmentCategory, recordHistory = true) {
     const prev = this.colorsByCategory[category];
     if (prev && prev.length === colors.length && prev.every((c, i) => c === colors[i])) return;
-    this.recordChange();
+    if (recordHistory) this.recordChange();
     this.colorsByCategory[category] = [...colors];
     this.persist();
   }
