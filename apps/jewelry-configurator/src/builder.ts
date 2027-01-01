@@ -217,8 +217,8 @@ async function init(): Promise<void> {
   const exrLoader = new EXRLoader();
   const texLoader = new THREE.TextureLoader();
   const [diamondEnvTex, pearlEnvTex] = await Promise.all([
-    exrLoader.loadAsync('/environments/diamond_env.exr').catch(() => null),
-    texLoader.loadAsync('/environments/afc401b1-755d-4c92-a16c-29fc8a318432.webp').catch(() => null),
+    exrLoader.loadAsync(`${import.meta.env.BASE_URL}environments/diamond_env.exr`).catch(() => null),
+    texLoader.loadAsync(`${import.meta.env.BASE_URL}environments/afc401b1-755d-4c92-a16c-29fc8a318432.webp`).catch(() => null),
   ]);
 
   if (diamondEnvTex) {

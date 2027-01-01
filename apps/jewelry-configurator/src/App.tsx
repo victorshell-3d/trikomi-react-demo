@@ -327,7 +327,7 @@ export default function App() {
       <div className="hud">
         {/* 1. Top Navigation Bar */}
         <header className="top-bar">
-          <div className="brand hud-interactive" title="TRIKOMI Atelier">
+          <div className="brand" style={{ cursor: 'default' }}>
             <img
               src={`${import.meta.env.BASE_URL}logos/jewel.png`}
               className="brand-mark"
