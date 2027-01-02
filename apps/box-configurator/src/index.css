@@ -989,7 +989,16 @@ button.primary-btn:hover {
 /* Tablet layout polish: free up the 3D canvas next to the docked rail */
 @media (max-width: 960px) {
   .manufacturing-estimator-overlay {
-    display: none !important;
+    position: fixed !important;
+    top: 60px !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 72px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 132px) !important;
+    overflow-y: auto !important;
+    z-index: 60 !important;
   }
 
   .three-canvas-toolbar {
@@ -1060,7 +1069,16 @@ button.primary-btn:hover {
 
   /* TRIK-33: Mobile bottom-sheet drawer keeps top half of 3D preview visible */
   .manufacturing-estimator-overlay {
-    display: none !important;
+    position: fixed !important;
+    top: 60px !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 72px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 132px) !important;
+    overflow-y: auto !important;
+    z-index: 60 !important;
   }
 
   .editor-panel {
