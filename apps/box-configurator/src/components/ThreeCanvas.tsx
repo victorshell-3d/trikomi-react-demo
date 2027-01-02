@@ -43,6 +43,11 @@ const ThreeCanvasToolbar = observer(({
   const activeExportPlugin = exportPlugin ?? viewer?.getPlugin(ExportPlugin) ?? null;
   const showGrid = gridHelperPlugin?.enabled ?? false;
   const useEnvAsBackground = activeEnvPlugin?.useEnvAsBackground ?? false;
+
+  useEffect(() => {
+    const t = window.setTimeout(() => configStore.clearHistory(), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
   const wireframe = boxPlugin?.wireframe ?? false;
   const showDimensions3D = boxPlugin?.showDimensions3D ?? false;
 
