@@ -2065,22 +2065,21 @@ button.primary-btn:hover {
   .bs-nav-links {
     display: none;
   }
-  /* TRIK-31 / TRIK-82: Frame hero background box cleanly below buttons on mobile */
+  /* TRIK-31: Frame hero background box cleanly below copy on mobile */
   .bs-hero {
     padding-top: 28px;
-    padding-bottom: 62%;
+    padding-bottom: 52%;
   }
   .bs-hero-bg-layer {
-    background-position: center bottom;
-    background-size: contain;
-    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: cover;
     background-color: #060714;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 56%, #000 72%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, transparent 56%, #000 72%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 44%, #000 62%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 44%, #000 62%, #000 100%);
   }
   .bs-hero-bg-vignette {
     background:
-      linear-gradient(180deg, #060714 0%, rgba(6, 7, 20, 0.96) 54%, rgba(6, 7, 20, 0.1) 74%, rgba(6, 7, 20, 0.85) 100%);
+      linear-gradient(180deg, #060714 0%, rgba(6, 7, 20, 0.92) 38%, rgba(6, 7, 20, 0.15) 68%, rgba(6, 7, 20, 0.88) 100%);
   }
   .bs-hero-title {
     font-size: 40px;
