@@ -233,8 +233,10 @@ const AdvancedShadersCard = observer(() => {
 
 const CameraViewportsCard = observer(() => {
   const { orbitControlsPlugin } = useViewerPlugins();
+  const [activeView, setActiveView] = React.useState<'reset' | 'X' | '-X' | 'Y' | '-Y' | 'Z' | '-Z'>('reset');
 
   const snapCamera = (view: 'reset' | 'X' | '-X' | 'Y' | '-Y' | 'Z' | '-Z') => {
+    setActiveView(view);
     if (!orbitControlsPlugin) return;
     if (view === 'reset') {
       orbitControlsPlugin.resetView();
@@ -253,10 +255,10 @@ const CameraViewportsCard = observer(() => {
         Camera Viewports
       </div>
       <div className="camera-grid">
-        <button className="camera-btn" onClick={() => snapCamera('reset')}>Perspective</button>
-        <button className="camera-btn" onClick={() => snapCamera('Y')}>Top View</button>
-        <button className="camera-btn" onClick={() => snapCamera('Z')}>Front View</button>
-        <button className="camera-btn" onClick={() => snapCamera('X')}>Side View</button>
+        <button className={`camera-btn${activeView === 'reset' ? ' active' : ''}`} aria-pressed={activeView === 'reset'} onClick={() => snapCamera('reset')}>Perspective</button>
+        <button className={`camera-btn${activeView === 'Y' ? ' active' : ''}`} aria-pressed={activeView === 'Y'} onClick={() => snapCamera('Y')}>Top View</button>
+        <button className={`camera-btn${activeView === 'Z' ? ' active' : ''}`} aria-pressed={activeView === 'Z'} onClick={() => snapCamera('Z')}>Front View</button>
+        <button className={`camera-btn${activeView === 'X' ? ' active' : ''}`} aria-pressed={activeView === 'X'} onClick={() => snapCamera('X')}>Side View</button>
       </div>
     </div>
   );
