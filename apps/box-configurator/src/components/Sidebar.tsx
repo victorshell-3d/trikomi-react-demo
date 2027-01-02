@@ -26,10 +26,10 @@ export const Sidebar = observer(() => {
   }, [configStore.selectedNodeId]);
 
   useEffect(() => {
-    if (configStore.selectedDesignElementId) {
+    if (configStore.selectedDesignElementId && !configStore.selectedNodeId) {
       setActiveTab('appearance');
     }
-  }, [configStore.selectedDesignElementId]);
+  }, [configStore.selectedDesignElementId, configStore.selectedNodeId]);
 
   return (
     <>
@@ -86,6 +86,8 @@ export const Sidebar = observer(() => {
             </button>
             <button
               onClick={() => setIsControlsOpen(false)}
+              aria-label="Close Controls"
+              title="Close Controls"
               style={{
                 background: 'none', border: 'none', color: 'var(--color-text-muted)',
                 cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center'
