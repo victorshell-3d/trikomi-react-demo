@@ -82,6 +82,7 @@ export default defineConfig(({ command }) => {
     plugins: [react(), ...(useLocalSdk ? [serveSecurityTxtPlugin()] : [])],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.exr', '**/*.obj'],
     optimizeDeps: {
+      include: ['svg2pdf.js > svgpath', 'svg2pdf.js > cssesc'],
       exclude: ['@trikomi/core']
     }
   };
