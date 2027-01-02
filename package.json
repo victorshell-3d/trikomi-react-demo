@@ -1,6 +1,6 @@
 {
   "name": "trikomi-platform",
-  "description": "Trikomi 3D Platform \u2014 monorepo for WebGPU 3D SDK and configurator apps",
+  "description": "Trikomi 3D Platform — monorepo for WebGPU 3D SDK and configurator apps",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -62,9 +62,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798612843086.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798868766763.tgz"
   },
   "resolutions": {
-    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798612843086.tgz"
+    "@trikomi/core": "file:./npm-staging/trikomi-core-1.0.6-dev.1798868766763.tgz"
   }
 }
