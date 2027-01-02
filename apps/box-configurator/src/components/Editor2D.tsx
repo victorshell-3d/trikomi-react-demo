@@ -167,10 +167,12 @@ function buildDielineData(includeHoles: boolean = true): {
       creases.push({ x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y });
     }
 
-    // Measurement lines
+    // Measurement lines (kept inside each panel so adjacent flap labels don't overlap)
     if (showMeasurements) {
-      const h1 = rotatePt(-pw / 2, 14, ox, oy, rotation);
-      const h2 = rotatePt(pw / 2, 14, ox, oy, rotation);
+      const hOffset = ph > 36 ? -12 : 14;
+      const vOffset = pw > 36 ? 12 : -14;
+      const h1 = rotatePt(-pw / 2, hOffset, ox, oy, rotation);
+      const h2 = rotatePt(pw / 2, hOffset, ox, oy, rotation);
       dimensions.push({
         x1: h1.x,
         y1: h1.y,
@@ -178,8 +180,8 @@ function buildDielineData(includeHoles: boolean = true): {
         y2: h2.y,
         label: configStore.getFormattedValue(w),
       });
-      const v1 = rotatePt(-pw / 2 - 14, -ph, ox, oy, rotation);
-      const v2 = rotatePt(-pw / 2 - 14, 0, ox, oy, rotation);
+      const v1 = rotatePt(-pw / 2 + vOffset, -ph, ox, oy, rotation);
+      const v2 = rotatePt(-pw / 2 + vOffset, 0, ox, oy, rotation);
       dimensions.push({
         x1: v1.x,
         y1: v1.y,
