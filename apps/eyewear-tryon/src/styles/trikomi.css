@@ -1789,8 +1789,10 @@ body.xr-tryon-active .trikomi-backdrop {
 
 @media (max-width: 768px) {
   .trikomi-builder-shell {
-    padding: 6px 12px 12px;
+    padding: 6px 12px 24px;
     gap: 8px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .trikomi-builder-toolbar {
