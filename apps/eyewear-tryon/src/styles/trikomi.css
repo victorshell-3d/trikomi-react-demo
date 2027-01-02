@@ -1787,6 +1787,36 @@ body.xr-tryon-active .trikomi-backdrop {
   flex-wrap: wrap;
 }
 
+@media (max-width: 768px) {
+  .trikomi-builder-shell {
+    padding: 6px 12px 12px;
+    gap: 8px;
+  }
+
+  .trikomi-builder-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .trikomi-builder-toolbar__actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .trikomi-builder-toolbar__actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trikomi-builder-toolbar__actions > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
 .trikomi-builder-seg {
   display: inline-flex;
   padding: 3px;
